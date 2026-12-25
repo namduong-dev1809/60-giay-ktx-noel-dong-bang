@@ -49,6 +49,15 @@ test("bản lưu hỏng hoặc không khớp content thì bỏ qua", () => {
   for (const raw of ["{", "null", "[]", "1"]) store.set("save", raw), assert.equal(loadSave(c), null);
 });
 
+test("bản lưu cũ chưa có đồ hỏng và vỏ rỗng vẫn chơi tiếp được", () => {
+  use(memory);
+  const s: any = structuredClone(start());
+  delete s.wrecks;
+  delete s.used;
+  save(s);
+  assert.deepEqual([loadSave(c)!.wrecks, loadSave(c)!.used], [[], { food: 0, water: 0, power: 0 }]);
+});
+
 test("localStorage bị chặn: không ném lỗi", () => {
   const deny = () => { throw new Error("blocked"); };
   use({ getItem: deny, setItem: deny, removeItem: deny });

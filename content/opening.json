@@ -1,5 +1,5 @@
 {
-  "story": "Đêm Noel, bão lạnh ập xuống khu ký túc xá. Tám giờ tối, trạm biến áp đầu khu nổ một tiếng đùng, cả mấy tòa nhà tắt phụt cùng tiếng hú của hàng trăm sinh viên. Ban quản lý khóa cổng tòa nhà, ai muốn ra phải năn nỉ bảo vệ ghi sổ. Nam, Minh và Chân kẹt lại trong phòng với một cây nến, chẳng biết hôm nào mới có điện. Riêng đồ án thì không kẹt ở đâu cả, nó vẫn treo lơ lửng trên đầu ba đứa.",
+  "story": "Đêm 24/12, siêu bão băng kỳ dị ập xuống, cả thành phố đóng băng, không ai biết tới bao giờ. Loa KTX hú còi báo còn đúng 60 giây rồi cắt cầu dao tổng, cửa chống băng ở khu sinh hoạt chung đóng sập ngay sau lưng. Nam, Minh và Chân về kịp phòng KTX với một cây nến, từ giờ muốn ra ngoài phải năn nỉ bác bảo vệ mở cửa phụ. Trước khi mất mạng, điện thoại còn kịp nhận đúng một tin của giảng viên: \"Bão thì bão, có sóng lại là phải nộp đồ án ngay!\"",
   "remarks": [
     [
       { "text": "May mà kịp vớ cái laptop, còn đường mà cày tiếp.", "conditions": [{ "hasItem": "laptop" }] },

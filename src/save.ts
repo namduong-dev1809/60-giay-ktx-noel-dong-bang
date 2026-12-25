@@ -20,7 +20,10 @@ export function clearSave(): void {
 export function loadSave(c: Content): GameState | null {
   try {
     const s = JSON.parse(localStorage.getItem(KEY) ?? "null") as GameState | null;
-    return s && playable(s, c) ? s : null;
+    if (!s) return null;
+    s.wrecks ??= []; // bản lưu từ trước khi có đồ hỏng
+    s.used ??= { food: 0, water: 0, power: 0 };
+    return playable(s, c) ? s : null;
   } catch {
     return null; // JSON hỏng, thiếu trường hoặc localStorage bị chặn
   }
@@ -32,12 +35,12 @@ function playable(s: GameState, c: Content): boolean {
   const event = (id: string) => c.events.some((e) => e.id === id);
   return (
     s.phase === "journal" &&
-    num(s.day, s.progress, s.rngState, ...RESOURCES.map((r) => s.resources[r]), ...Object.values(s.lastSeen)) &&
+    num(s.day, s.progress, s.rngState, ...RESOURCES.flatMap((r) => [s.resources[r], s.used[r]]), ...Object.values(s.lastSeen)) &&
     typeof s.flags === "object" && s.flags !== null &&
-    s.items.every((id) => c.items.some((it) => it.id === id)) &&
+    [...s.items, ...s.wrecks, ...s.survivors.flatMap((x) => x.away?.gear ?? [])].every((id) => c.items.some((it) => it.id === id)) &&
     s.scheduled.every((x) => event(x.event) && num(x.day)) &&
     (s.currentEvent === null || event(s.currentEvent)) &&
-    s.journal.every((j) => typeof j.text === "string" && num(j.day)) &&
+    s.journal.every((j) => typeof j.text === "string" && num(j.day, ...(j.changes ?? []).map((x) => x.delta))) &&
     s.survivors.length === c.balance.characters.length &&
     s.survivors.every((x, i) => x.id === c.balance.characters[i]!.id && typeof x.collapsed === "boolean" && num(...STATS.map((k) => x.stats[k]), ...STREAKS.map((k) => x.streaks[k])) && (x.away === null || num(x.away.days, x.away.left))) &&
     s.survivors.some((x) => !x.collapsed)

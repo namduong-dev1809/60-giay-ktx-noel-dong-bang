@@ -1,7 +1,7 @@
 // Luật chơi Phase 2. Không đụng DOM, không có hằng số cân bằng: mọi con số lấy từ balance.json.
 // Hàm export nhận state và trả state mới, không sửa state truyền vào.
 import { RESOURCES, STATS } from "./types.ts";
-import type { Condition, Conditions, Content, DayAction, DayPlan, Effect, Ending, GameEvent, GameState, ItemId, ModifierId, Survivor } from "./types.ts";
+import type { Change, Condition, Conditions, Content, DayAction, DayPlan, Effect, Ending, GameEvent, GameState, ItemId, JournalEntry, ModifierId, Survivor, Trip } from "./types.ts";
 
 export function newGame(c: Content, seed: number): GameState {
   return {
@@ -9,6 +9,8 @@ export function newGame(c: Content, seed: number): GameState {
     day: 1,
     resources: { food: 0, water: 0, power: 0 },
     items: [],
+    wrecks: [],
+    used: { food: 0, water: 0, power: 0 },
     survivors: c.balance.characters.map((ch) => ({ id: ch.id, stats: { ...ch.start }, collapsed: false, streaks: { hungry: 0, work: 0 }, away: null })),
     progress: 0,
     flags: {},
@@ -75,13 +77,13 @@ function applyEffects(s: GameState, effects: Effect[], c: Content, actor?: Survi
       case "resource": s.resources[e.resource] = Math.max(0, s.resources[e.resource] + e.delta); break;
       case "progress": s.progress = clamp(s.progress + e.delta, c.balance.progressMax); break;
       case "addItem": if (!s.items.includes(e.item)) s.items.push(e.item); break;
-      case "removeItem": s.items = s.items.filter((x) => x !== e.item); break;
+      case "removeItem": drop(s, e.item, e.broken); break;
       case "setFlag": s.flags[e.flag] = e.value; break;
       case "scheduleEvent": s.scheduled.push({ event: e.event, day: s.day + e.inDays }); break;
       case "sendOut": {
         // Người cuối cùng ở phòng không bao giờ bị đẩy đi.
         const x = home(s).length >= 2 ? home(s).find((y) => y.id === e.who) : undefined;
-        if (x) leave(s, x, e.days, c), (x.away!.errand = true);
+        if (x) leave(s, x, e.days, c, e.gear), (x.away!.errand = true);
         break;
       }
       case "stat":
@@ -89,6 +91,28 @@ function applyEffects(s: GameState, effects: Effect[], c: Content, actor?: Survi
         break;
     }
   }
+}
+
+/** Mất một món. broken thì xác nó còn nằm lại trong phòng. */
+function drop(s: GameState, id: ItemId, broken = false): void {
+  if (broken && s.items.includes(id) && !s.wrecks.includes(id)) s.wrecks.push(id);
+  s.items = s.items.filter((x) => x !== id);
+}
+
+/** Kho, đồ án và chỉ số của những người đang ở phòng lúc trước đã đổi bao nhiêu. */
+function diff(a: GameState, b: GameState): Change[] {
+  const carried = new Set(b.survivors.map((x) => x.away?.gear)); // đang cầm theo, không phải mất
+  const people = home(a);
+  return [
+    ...RESOURCES.map((r) => ({ what: r, delta: b.resources[r] - a.resources[r] })),
+    { what: "progress", delta: b.progress - a.progress },
+    ...b.items.filter((x) => !a.items.includes(x)).map((what) => ({ what, delta: 1 })),
+    ...a.items.filter((x) => !b.items.includes(x) && !carried.has(x)).map((what) => ({ what, delta: -1 })),
+    ...STATS.flatMap((what): Change[] => {
+      const each = people.map((x) => ({ what, delta: Math.round(b.survivors.find((y) => y.id === x.id)!.stats[what] - x.stats[what]), who: x.id }));
+      return each.length && each.every((x) => x.delta === each[0]!.delta) ? [{ what, delta: each[0]!.delta }] : each;
+    }),
+  ].filter((x) => x.delta);
 }
 
 /** Chặn chỉ số về khoảng hợp lệ, rồi ghi nhận ai gục. */
@@ -102,7 +126,12 @@ function settle(s: GameState, c: Content): void {
   }
 }
 
-const log = (s: GameState, text: string) => void s.journal.push({ day: s.day, text });
+/** Chuyện của hôm nay nằm ở trang nhật ký sáng mai. */
+function log(s: GameState, text: string, page = s.day + 1): JournalEntry {
+  const entry: JournalEntry = { day: page, text };
+  s.journal.push(entry);
+  return entry;
+}
 export const nameOf = (c: Content, id: string): string => c.balance.characters.find((x) => x.id === id)!.name;
 
 export function modifier(s: GameState, c: Content, id: ModifierId): number {
@@ -138,11 +167,11 @@ function drawEvent(s: GameState, c: Content): void {
 
 /** Ghi một câu cho ngày yên bình, tránh lặp câu vừa dùng gần đây. */
 function quietDay(s: GameState, c: Content): void {
-  const recent = new Set(s.journal.slice(-30).map((j) => j.text));
+  const recent = new Set(s.journal.slice(-60).map((j) => j.text));
   const lines = c.quiet.filter((q) => checkAll(q.conditions ?? [], s));
   const fresh = lines.filter((q) => !recent.has(q.text));
   const line = pickWeighted(s, fresh.length ? fresh : lines, () => 1);
-  if (line) log(s, line.text);
+  if (line) log(s, line.text, s.day);
 }
 
 /** Hết Phase 1: đưa đồ đã cất vào kho và mở ngày 1. */
@@ -154,7 +183,7 @@ export function startJournal(prev: GameState, stored: ItemId[], c: Content): Gam
     else if (!s.items.includes(id)) s.items.push(id);
   }
   s.phase = "journal";
-  log(s, [c.opening.story, ...c.opening.remarks.map((group) => group.find((r) => checkAll(r.conditions ?? [], s))!.text)].join(" "));
+  log(s, [c.opening.story, ...c.opening.remarks.map((group) => group.find((r) => checkAll(r.conditions ?? [], s))!.text)].join(" "), s.day);
   drawEvent(s, c);
   return s;
 }
@@ -166,9 +195,10 @@ export function choose(prev: GameState, choiceId: string, c: Content): GameState
   if (!ev || !choice || !checkAll(choice.conditions, s)) throw new Error(`Lựa chọn không hợp lệ: ${s.currentEvent}/${choiceId}`);
   const out = pickWeighted(s, choice.outcomes.filter((o) => checkAll(o.conditions ?? [], s)), (o) => o.weight)!;
   s.currentEvent = null;
-  log(s, `${ev.title}: ${out.text}`);
+  const entry = log(s, `${ev.title}: ${out.text}`);
   applyEffects(s, out.effects, c);
   settle(s, c);
+  entry.changes = diff(prev, s);
   return alive(s).length ? s : finish(s, c);
 }
 
@@ -188,10 +218,20 @@ export function planError(s: GameState, plan: DayPlan, c: Content): string | nul
   for (const r of RESOURCES) if (cost[r] > s.resources[r]) return `Không đủ ${label[r]}: cần ${cost[r]}, còn ${s.resources[r]}.`;
   const actions = home(s).map((x) => plan.survivors[x.id]!.action);
   if (actions.includes("work") && !s.items.includes(c.balance.work.requiresItem)) return "Không có laptop nên không làm đồ án được.";
+  for (const p of home(s).map((x) => plan.survivors[x.id]!))
+    if (p.action === "expedition" && p.gear && (!s.items.includes(p.gear) || !tripOf(c, p.gear))) return "Món định mang theo không còn trong phòng.";
   const { maxAway } = c.balance.expedition;
   if (actions.includes("expedition") && actions.filter((a) => a === "expedition").length + alive(s).length - home(s).length > maxAway) return `Cùng lúc chỉ ${maxAway} người được ra ngoài.`;
   return null;
 }
+
+export function tripOf(c: Content, id: ItemId | undefined): Trip | undefined {
+  const it = c.items.find((x) => x.id === id);
+  return it?.kind === "tool" ? it.trip : undefined;
+}
+
+/** Warmth mất lúc lên đường, tuỳ món mang theo. */
+export const tripCold = (c: Content, gear?: ItemId): number => Math.max(0, c.balance.expedition.warmthCost + (tripOf(c, gear)?.warmth ?? 0));
 
 /** Warmth mỗi người ở phòng mất đêm nay. Càng về sau càng lạnh. */
 export function nightCold(s: GameState, c: Content): number {
@@ -238,8 +278,13 @@ function night(s: GameState, plan: DayPlan, c: Content): void {
 
   if (team.length) {
     const cost = planCost(s, plan, c);
-    for (const r of RESOURCES) s.resources[r] -= cost[r];
+    for (const r of RESOURCES) (s.resources[r] -= cost[r]), (s.used[r] += cost[r]);
   }
+  const names = (label: string, pick: (p: DayPlan["survivors"][string]) => boolean) => {
+    const who = team.filter((t) => pick(t.p)).map((t) => nameOf(c, t.x.id));
+    return who.length ? [`${label}: ${who.join(", ")}.`] : [];
+  };
+  const did = [...names("Ăn mì", (p) => p.eat), ...names("Uống nước", (p) => p.drink), ...names("Làm đồ án", (p) => p.action === "work"), ...(plan.heat && team.length ? ["Cả phòng bật túi sưởi."] : [])];
 
   for (const { x, p } of team) {
     if (p.eat) x.stats.satiety = Math.min(b.statMax, x.stats.satiety + b.rationGain.food);
@@ -253,21 +298,25 @@ function night(s: GameState, plan: DayPlan, c: Content): void {
     x.streaks.work = p.action === "work" ? x.streaks.work + 1 : 0;
   }
 
-  const before = s.progress;
+  const start = s.progress;
   for (const { x } of team.filter((t) => t.p.action === "work")) {
     const tired = Math.min(...STATS.map((k) => x.stats[k])) < b.work.tiredBelow;
     s.progress = Math.min(b.progressMax, s.progress + Math.floor(b.work.progress * (tired ? b.work.tiredMultiplier : 1)));
     x.stats.warmth -= b.work.warmthCost;
   }
-  if (s.progress !== before) log(s, `Đồ án: ${before}% lên ${s.progress}%.`);
+  if (did.length) {
+    const cost = planCost(s, plan, c);
+    log(s, did.join(" ")).changes = [...RESOURCES.map((r) => ({ what: r, delta: -cost[r] })), { what: "progress", delta: s.progress - start }].filter((x) => x.delta);
+  }
 
   const cold = nightCold(s, c);
   for (const { x, p } of team) {
     if (p.action === "expedition") {
       const { min, max } = b.expedition.days;
       const days = min + Math.floor(random(s) * (max - min + 1));
-      leave(s, x, days, c);
-      log(s, `${nameOf(c, x.id)} ra ngoài kiếm đồ, hẹn vài hôm nữa về.`);
+      const gear = c.items.find((it) => it.id === p.gear);
+      leave(s, x, days, c, p.gear);
+      log(s, `${nameOf(c, x.id)} ra ngoài kiếm đồ${gear ? `, mang theo ${low(gear.name)}` : ""}, hẹn vài hôm nữa về.`);
       continue;
     }
     x.stats.satiety -= b.decay.satiety;
@@ -284,10 +333,12 @@ function night(s: GameState, plan: DayPlan, c: Content): void {
 }
 
 /** Rời phòng, đêm đầu tiên tính ngay đêm nay. */
-function leave(s: GameState, x: Survivor, days: number, c: Content): void {
-  x.away = { days, left: days };
+function leave(s: GameState, x: Survivor, days: number, c: Content, wanted?: ItemId): void {
+  const gear = s.items.find((id) => id === wanted);
+  x.away = { days, left: days, ...(gear && { gear }) };
+  if (gear) drop(s, gear); // món mang theo rời phòng cùng người
   x.streaks.work = 0;
-  wear(x, c, () => void (x.stats.warmth -= Math.max(0, c.balance.expedition.warmthCost + modifier(s, c, "expeditionWarmthCost"))));
+  wear(x, c, () => void (x.stats.warmth -= tripCold(c, gear)));
 }
 
 /** Chuyện trên đường không làm ai gục: chỉ số không tụt dưới roadFloor, hoặc dưới mức sẵn có nếu đã thấp hơn. */
@@ -299,18 +350,32 @@ function wear(x: Survivor, c: Content, hurt: () => void): void {
 
 function comeBack(s: GameState, x: Survivor, c: Content): void {
   const { loot, outcomes } = c.balance.expedition;
-  const { days, errand } = x.away!;
-  x.away = null;
-  const had = { ...s.resources };
+  const { days, errand, gear } = x.away!;
+  const trip = tripOf(c, gear);
+  giveBack(s, x);
+  const had = structuredClone(s);
   // Đi vì event thì lời dẫn của event đã kể lý do, không bốc thêm chuyện của chuyến expedition.
-  const out = errand ? undefined : pickWeighted(s, outcomes.filter((o) => checkAll(o.conditions, s)), (o) => o.weight)!;
+  const out = errand ? undefined : pickWeighted(s, outcomes.filter((o) => (!o.gear || o.gear === gear) && checkAll(o.conditions, s)), (o) => o.weight * (o.noLoot ? (trip?.risk ?? 1) : 1))!;
   if (out) wear(x, c, () => applyEffects(s, out.effects, c, x));
-  const amount = out?.noLoot ? 0 : days * loot.perDay * Math.max(loot.min, 1 - Math.max(0, s.day - loot.fadeFrom) * loot.fadePerDay);
+  const amount = out?.noLoot ? 0 : days * loot.perDay * Math.max(loot.min, 1 - Math.max(0, s.day - loot.fadeFrom) * loot.fadePerDay) + (trip?.loot ?? 0);
   for (let n = Math.floor(amount) + (random(s) < amount % 1 ? 1 : 0); n > 0; n--) s.resources[pickWeighted(s, [...RESOURCES], (r) => loot.weights[r])!]++;
-  const label = { food: "mì", water: "nước", power: "pin" };
-  const haul = RESOURCES.filter((r) => s.resources[r] > had[r]).map((r) => `${s.resources[r] - had[r]} ${label[r]}`);
-  log(s, `${nameOf(c, x.id)} về sau ${days} ngày${haul.length ? `, mang theo ${haul.join(", ")}` : ""}.${out ? ` ${out.text}` : ""}`);
+  let fate = "";
+  if (trip && gear) {
+    const roll = random(s), name = c.items.find((it) => it.id === gear)!.name;
+    if (roll < trip.breaks) drop(s, gear, true), (fate = ` ${name} hỏng mất rồi, chỉ còn cái xác mang về.`);
+    else if (roll < trip.breaks + trip.lost) drop(s, gear), (fate = ` ${name} rơi đâu mất dọc đường.`);
+  }
+  log(s, `${nameOf(c, x.id)} về sau ${days} ngày.${out ? ` ${out.text}` : ""}${fate}`).changes = diff(had, s);
 }
+
+/** Người đi vắng về phòng, cất lại món mang theo. */
+function giveBack(s: GameState, x: Survivor): void {
+  const { gear } = x.away!;
+  if (gear && !s.items.includes(gear)) s.items.push(gear);
+  x.away = null;
+}
+
+const low = (name: string) => name.charAt(0).toLowerCase() + name.slice(1);
 
 export const canSubmit = (s: GameState, c: Content): boolean => s.phase === "journal" && !s.currentEvent && s.progress >= c.balance.submitFrom;
 
@@ -320,7 +385,7 @@ export function submit(prev: GameState, c: Content): GameState {
   const s = structuredClone(prev);
   for (const x of alive(s)) {
     if (!x.away) continue;
-    x.away = null;
+    giveBack(s, x);
     log(s, `${nameOf(c, x.id)} về tới phòng vừa kịp lúc bấm nộp.`);
   }
   return finish(s, c);

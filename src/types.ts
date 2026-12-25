@@ -46,15 +46,24 @@ export type Effect =
   | { type: "stat"; stat: StatId; target: EffectTarget; delta: number }
   | { type: "progress"; delta: number }
   | { type: "addItem"; item: ItemId }
-  | { type: "removeItem"; item: ItemId }
+  | { type: "removeItem"; item: ItemId; broken?: true } // broken: hỏng hoặc dùng hết, xác còn nằm lại trong phòng. Bỏ trống = cho đi, mất hẳn
   | { type: "setFlag"; flag: FlagId; value: boolean }
   | { type: "scheduleEvent"; event: EventId; inDays: number } // inDays >= 1, tạo event chain
-  | { type: "sendOut"; who: CharacterId; days: number }; // 1..2, người này rời phòng ngay như đi expedition. Phòng phải còn từ 2 người ở nhà
+  | { type: "sendOut"; who: CharacterId; days: number; gear?: ItemId }; // 1..2, người này rời phòng ngay như đi expedition, cầm theo gear nếu có. Phòng phải còn từ 2 người ở nhà
 
 // ---------- Item ----------
 
 /** Cộng thẳng vào hằng số cùng tên trong balance.json khi item có trong kho. */
-export type ModifierId = "warmthDecay" | "expeditionWarmthCost";
+export type ModifierId = "warmthDecay";
+
+/** Mang món này theo khi ra ngoài thì được gì, và rủi ro của chính nó. */
+export interface Trip {
+  warmth?: number; // cộng vào expedition.warmthCost, số âm là đỡ lạnh
+  loot?: number; // thêm trung bình bấy nhiêu món mỗi chuyến
+  risk?: number; // 0..1, nhân vào weight của các kết quả noLoot
+  breaks: number; // 0..1, khả năng hỏng, xác mang về phòng
+  lost: number; // 0..1, khả năng rơi mất
+}
 
 interface ItemBase {
   id: ItemId;
@@ -70,6 +79,7 @@ export type Item =
   | (ItemBase & {
       kind: "tool";
       modifiers?: Partial<Record<ModifierId, number>>;
+      trip?: Trip; // có thì chọn mang theo được khi ra ngoài
       oddity?: true; // đồ lạ: mỗi ván chỉ rải ngẫu nhiên balance.scavenge.oddities món trong nhóm này
     });
 
@@ -124,6 +134,7 @@ export interface Character {
 
 export interface ExpeditionOutcome extends Outcome {
   conditions: Conditions;
+  gear?: ItemId; // chỉ bốc được khi người đi có mang món này
   noLoot?: true; // về tay không: bỏ phần đồ kiếm được theo số ngày đi
 }
 
@@ -220,7 +231,20 @@ export interface Survivor {
   stats: Record<StatId, number>;
   collapsed: boolean;
   streaks: Record<StreakId, number>; // số ngày liền tính tới hôm qua
-  away: { days: number; left: number; errand?: true } | null; // đang đi expedition hoặc bị event đẩy ra ngoài (errand): chuyến dài mấy ngày, còn mấy ngày
+  away: { days: number; left: number; errand?: true; gear?: ItemId } | null; // đang đi expedition hoặc bị event đẩy ra ngoài (errand): chuyến dài mấy ngày, còn mấy ngày
+}
+
+/** Một biến động, tính từ kho và chỉ số thật trước và sau. who bỏ trống = cả phòng. */
+export interface Change {
+  what: ResourceId | StatId | "progress" | ItemId;
+  delta: number;
+  who?: CharacterId;
+}
+
+export interface JournalEntry {
+  day: number; // trang nhật ký chứa mục này: chuyện của ngày N nằm ở trang N + 1
+  text: string;
+  changes?: Change[];
 }
 
 /**
@@ -233,13 +257,15 @@ export interface GameState {
   day: number; // từ 1, không có giới hạn trên
   resources: Record<ResourceId, number>;
   items: ItemId[]; // chỉ item kind "tool", không trùng
+  wrecks: ItemId[]; // đồ đã hỏng còn nằm trong phòng, chỉ để vẽ
+  used: Record<ResourceId, number>; // số đã dùng qua các đêm, để vẽ vỏ rỗng
   survivors: Survivor[];
   progress: number; // 0..balance.progressMax
   flags: Record<FlagId, boolean>;
   scheduled: { event: EventId; day: number }[];
   lastSeen: Record<EventId, number>; // ngày gần nhất gặp event này
   currentEvent: EventId | null;
-  journal: { day: number; text: string }[];
+  journal: JournalEntry[];
   ending: EndingId | null;
   rngState: number; // RNG có seed, để tái hiện lỗi và test
 }
@@ -247,5 +273,5 @@ export interface GameState {
 /** Quyết định người chơi gửi khi bấm "Qua ngày". */
 export interface DayPlan {
   heat: boolean;
-  survivors: Record<CharacterId, { eat: boolean; drink: boolean; action: DayAction }>;
+  survivors: Record<CharacterId, { eat: boolean; drink: boolean; action: DayAction; gear?: ItemId }>;
 }

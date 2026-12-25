@@ -1,5 +1,5 @@
 // Khung cảnh phòng KTX nhìn ngang ở Phase 2. Chỉ đọc GameState, không sửa.
-import { drawBare, drawIcon, supplyOf } from "./icons.ts";
+import { drawBare, drawIcon, drawWreck, EMPTY, supplyOf } from "./icons.ts";
 import { bake, calm, curve, INK, oval, Pen, RATIO, rect, shade } from "./sketch.ts";
 import type { Pt } from "./sketch.ts";
 import type { Content, GameState, Item, ResourceId, StatId, Survivor } from "./types.ts";
@@ -124,7 +124,8 @@ function paint(ctx: CanvasRenderingContext2D, c: Content, s: GameState, t: numbe
   const up = (i: number) => s.survivors.some((x, j) => j % 3 === i && !x.collapsed && !x.away);
   const worn = new Set([...(up(0) ? ["laptop"] : []), ...(up(1) ? ["chan-bong"] : [])]); // đã nằm trên người ai đó
   const tools = placeTools(c, s, worn);
-  drawTools(ctx, tools);
+  drawTools(ctx, tools, t);
+  drawEmpties(ctx, s, "back");
   wallShadows(ctx, people.filter((q) => !q.x.collapsed && !q.x.away).map((q) => q.seat), t);
   people.sort((a, b) => DEPTH.indexOf(a.i % 3) - DEPTH.indexOf(b.i % 3));
   for (const { x, seat, shift } of people) {
@@ -138,6 +139,7 @@ function paint(ctx: CanvasRenderingContext2D, c: Content, s: GameState, t: numbe
     ctx.restore();
   }
   drawCandle(ctx, t);
+  drawEmpties(ctx, s, "front");
   drawPiles(ctx, c, s);
   light(ctx, t, v);
 
@@ -155,7 +157,7 @@ function paint(ctx: CanvasRenderingContext2D, c: Content, s: GameState, t: numbe
   const tool = tools.findLast((q) => Math.hypot(q.x - mx, q.y - my) < 19 * q.scale);
   const who = people.findLast(({ seat, shift, x }) => Math.abs(seat.x + shift - mx) < 78 && my < seat.y + 14 && my > seat.y + (x.collapsed || x.away ? -84 : seat.head[1] - 56));
   if (pile) tag(p, `${supplyOf(c, pile)?.name ?? ""} ×${s.resources[pile]}`, mx, my - 30);
-  else if (tool && !who) tag(p, tool.it.name, mx, my - 30);
+  else if (tool && !who) tag(p, tool.wreck ? `${tool.it.name} (hỏng)` : tool.it.name, mx, my - 30);
   else if (who) tag(p, c.balance.characters.find((ch) => ch.id === who.x.id)!.name, who.seat.x + who.shift, who.seat.y + 22); // dưới chân để không che mặt
 }
 
@@ -341,15 +343,15 @@ const PILES: Record<ResourceId, { spots: Spot[] }> = {
 };
 
 const baked = new Map<string, HTMLCanvasElement>();
-/** Vẽ item không viền giấy, xoay và phóng tuỳ ý. */
-function prop(ctx: CanvasRenderingContext2D, it: Item, x: number, y: number, turn: number, scale: number, onFloor = true): void {
-  const img = baked.get(it.id) ?? bake(104, 104, 52, 52, 11, (p) => (p.ctx.scale(2, 2), drawBare(p, it)));
-  baked.set(it.id, img);
+/** Vẽ một món không viền giấy, xoay và phóng tuỳ ý. key để dùng lại hình đã vẽ. foot: từ tâm hình xuống mặt sàn, 0 = treo tường. */
+function prop(ctx: CanvasRenderingContext2D, key: string, art: (p: Pen) => void, x: number, y: number, turn: number, scale: number, foot = 16): void {
+  const img = baked.get(key) ?? bake(104, 104, 52, 52, 11, (p) => (p.ctx.scale(2, 2), art(p)));
+  baked.set(key, img);
   ctx.save();
   ctx.translate(x, y);
-  if (onFloor) {
+  if (foot) {
     ctx.translate(-x, -y);
-    floorShadow(ctx, x, y + 16 * scale, 15 * scale, 5 * scale);
+    floorShadow(ctx, x, y + foot * scale, 15 * scale, 5 * scale);
     ctx.translate(x, y);
   } else {
     // Bóng lên tường của đồ treo. shadowOffset tính bằng pixel thật nên phải nhân tỉ lệ canvas.
@@ -370,11 +372,23 @@ function drawPiles(ctx: CanvasRenderingContext2D, c: Content, s: GameState): voi
     const it = supplyOf(c, r);
     if (!it) continue;
     const spots = PILES[r].spots.slice(0, s.resources[r]).sort((a, b) => a[1] - b[1]);
-    for (const [x, y, turn] of spots) prop(ctx, it, x, y - 6, turn, r === "water" ? 1.35 : 1.15);
+    for (const [x, y, turn] of spots) prop(ctx, it.id, (p) => drawBare(p, it), x, y - 6, turn, r === "water" ? 1.35 : 1.15);
   }
 }
 
-interface Placed { it: Item; x: number; y: number; turn: number; scale: number; wall: boolean }
+/** Chỗ nằm của vỏ rỗng, xen giữa các đống đồ. back: khuất sau người, front: phía trước. */
+const EMPTIES: Record<ResourceId, [...Spot, "back" | "front"][]> = {
+  food: [[92, 588, 0.3, "front"], [-66, 580, -0.4, "front"], [256, 446, 0.5, "back"], [118, 592, 2.6, "front"], [-60, 536, 1.1, "front"], [288, 540, -0.3, "front"]],
+  water: [[560, 566, 0.25, "front"], [736, 572, -0.35, "front"], [596, 474, 2.8, "back"], [520, 590, 0.1, "front"], [764, 588, 0.5, "front"]],
+  power: [[300, 566, 0.2, "front"], [150, 590, -0.5, "front"], [336, 588, 0.4, "front"], [226, 548, -0.15, "front"]],
+};
+
+function drawEmpties(ctx: CanvasRenderingContext2D, s: GameState, layer: "back" | "front"): void {
+  for (const r of RESOURCES)
+    EMPTIES[r].slice(0, s.used[r]).forEach(([x, y, turn, at], i) => at === layer && prop(ctx, `${r}/${i % 2}`, EMPTY[r][i % 2]!, x, y - 6, turn, r === "water" ? 1.3 : 1.05, 7));
+}
+
+interface Placed { it: Item; wreck: boolean; x: number; y: number; turn: number; scale: number; wall: boolean }
 type Place = [x: number, y: number, turn: number, scale: number, wall?: boolean];
 /** Chỗ riêng của từng món. Món không có ở đây nằm lần lượt vào LOOSE. */
 const PLACES: Record<string, Place> = {
@@ -388,18 +402,36 @@ const PLACES: Record<string, Place> = {
   "cuon-bang-keo": [574, 450, -0.1, 1.05],
   "ca-phe-goi": [474, 446, 0.06, 1.25],
 };
+const DEAD_LAPTOP: Place = [34, 434, -0.05, 1.7]; // có máy mới thì máy hỏng vẫn nằm đó
 const LOOSE: Spot[] = [[326, 396, -0.2], [430, 404, 0.25], [570, 410, -0.1], [180, 420, 0.2]];
 
 /** Đồ tool đang có mà không ai mặc hay ôm, kèm chỗ đặt trong phòng. */
 function placeTools(c: Content, s: GameState, worn: Set<string>): Placed[] {
   let next = 0;
-  return s.items.filter((id) => !worn.has(id)).flatMap((id) => {
+  const put = (it: Item, [x, y, turn, scale, wall]: Place, wreck = false): Placed => ({ it, wreck, x, y, turn, scale, wall: wall === true });
+  const wrecks = s.wrecks.filter((id) => id === "laptop" || !s.items.includes(id)).flatMap((id) => {
+    const it = c.items.find((x) => x.id === id)!;
+    const spot = id === "laptop" ? DEAD_LAPTOP : PLACES[id];
+    return spot ? [put(it, spot, true)] : [];
+  });
+  const tools = s.items.filter((id) => !worn.has(id)).flatMap((id) => {
     const it = c.items.find((x) => x.id === id)!;
     const own = PLACES[id];
-    if (own) return [{ it, x: own[0], y: own[1], turn: own[2], scale: own[3], wall: own[4] === true }];
+    if (own) return [put(it, own)];
     const spot = LOOSE[next++];
-    return spot ? [{ it, x: spot[0], y: spot[1], turn: spot[2], scale: 1.4, wall: false }] : [];
+    return spot ? [put(it, [...spot, 1.4])] : [];
   });
+  return [...wrecks, ...tools];
+}
+
+/** Khói mỏng bốc từ khe tản nhiệt. */
+function smoke(ctx: CanvasRenderingContext2D, x: number, y: number, t: number): void {
+  const p = new Pen(ctx, 90 + (Math.floor(t * 3) % 3));
+  for (const k of [0, 1, 2]) {
+    const f = (t * 0.22 + k / 3) % 1;
+    const at = (u: number): Pt => [x + k * 5 - 5 + Math.sin(u * 5 + t * 1.3 + k * 2) * (3 + u * 8), y - 14 - (f * 40 + u * 26)];
+    p.line(curve([at(0), at(0.35), at(0.7), at(1)], true), 3.4 * (1 - f) + 0.8, `rgba(206,204,198,${0.62 * (1 - f)})`);
+  }
 }
 
 /** Đinh mũ to và vòng dây treo. Áo mưa nặng nên có cả thanh gỗ với móc sắt. */
@@ -417,9 +449,10 @@ function drawHook(p: Pen, q: Placed): void {
   p.shape(oval(x, top - 7, 3.6), { fill: "#c3cbcb", line: 2 });
 }
 
-function drawTools(ctx: CanvasRenderingContext2D, tools: Placed[]): void {
+function drawTools(ctx: CanvasRenderingContext2D, tools: Placed[], t: number): void {
   for (const q of [...tools].sort((a, b) => a.y - b.y)) {
-    prop(ctx, q.it, q.x, q.y, q.turn, q.scale, !q.wall);
+    prop(ctx, `${q.it.id}/${q.wreck}`, (p) => (q.wreck ? drawWreck : drawBare)(p, q.it), q.x, q.y, q.turn, q.scale, q.wall ? 0 : 16);
+    if (q.wreck && q.it.id === "laptop") smoke(ctx, q.x + 14, q.y, t);
     if (q.wall) drawHook(new Pen(ctx, 4), q);
   }
 }

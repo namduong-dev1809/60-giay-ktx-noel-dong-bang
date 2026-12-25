@@ -1,14 +1,15 @@
 // Phase 2: phòng KTX toàn màn hình, sổ tay bung đè lên khi cần. Mọi thay đổi state đi qua rules.ts.
 import { music, sfx } from "./audio.ts";
 import { el } from "./dom.ts";
-import { iconEl, supplyOf } from "./icons.ts";
-import { alive, canSubmit, checkAll, choose, endDay, home, modifier, nameOf, nightCold, planCost, planError, submit, suggestPlan } from "./rules.ts";
+import { iconEl, supplyOf, whatIcon } from "./icons.ts";
+import { changeLabel, choiceTags, labelText, RES } from "./labels.ts";
+import type { Label } from "./labels.ts";
+import { alive, canSubmit, checkAll, choose, endDay, home, nameOf, nightCold, planCost, planError, submit, suggestPlan, tripCold, tripOf } from "./rules.ts";
 import { clearSave, save } from "./save.ts";
 import { sceneView } from "./scene.ts";
 import { RESOURCES } from "./types.ts";
-import type { Content, DayAction, DayPlan, GameState, ResourceId, StatId } from "./types.ts";
+import type { Content, DayAction, DayPlan, GameState, JournalEntry, StatId, Trip } from "./types.ts";
 
-const RES: Record<ResourceId, string> = { food: "Mì", water: "Nước", power: "Pin" };
 const STAT: Record<StatId, string> = { satiety: "No", hydration: "Nước", warmth: "Ấm" };
 const TABS = { log: "Nhật ký", event: "Sự kiện", plan: "Kế hoạch" };
 type Tab = keyof typeof TABS;
@@ -19,6 +20,7 @@ export function runJournal(root: HTMLElement, c: Content, start: GameState, onEn
   let plan = suggestPlan(s, c);
   const b = c.balance;
   let tab: Tab = "log";
+  let page = s.day; // trang nhật ký đang xem
   let news = s.day > 1 ? s.journal.slice(-1) : []; // ngày 1 đã mở sẵn trang Nhật ký. Chuyện đêm qua, hiện ngay trong phòng để khỏi phải mở sổ; chơi tiếp thì nhắc lại mục cuối
   let sure = false; // đã bấm nộp bài dở một lần
   // <dialog> lo sẵn Esc để đóng, giữ focus trong sổ và lớp nền tối.
@@ -39,11 +41,11 @@ export function runJournal(root: HTMLElement, c: Content, start: GameState, onEn
 
   function open(at?: Tab): void {
     tab = at ?? (s.currentEvent ? "event" : "plan");
+    page = s.day;
     sure = false;
     sfx.page();
     render();
     book.showModal();
-    shrink();
     document.getElementById("journal-title")?.focus();
   }
 
@@ -65,7 +67,7 @@ export function runJournal(root: HTMLElement, c: Content, start: GameState, onEn
     if (!s.currentEvent && s.progress >= b.progressMax) buttons.push(button("Nộp bài", hand));
     morning.replaceChildren(
       el("header", {}, el("h2", {}, `Ngày ${s.day}`), ...buttons), // nút nằm trên cùng để không nhảy chỗ khi chữ dài ngắn khác nhau
-      ...news.slice(-4).map((j) => el("p", {}, j.text)),
+      ...news.slice(-4).map((j) => el("div", {}, el("p", {}, j.text), ...chips(j, c))),
       ...(s.currentEvent ? [] : [planNote()]),
     );
     if (!book.open) morning.querySelector("button")?.focus({ preventScroll: true });
@@ -91,6 +93,7 @@ export function runJournal(root: HTMLElement, c: Content, start: GameState, onEn
   function turnTo(next: Tab, focusId = "journal-title"): void {
     if (next === tab) return;
     tab = next;
+    page = s.day;
     sfx.page();
     render(focusId);
     book.querySelector(".leaf")!.classList.add("turn");
@@ -113,36 +116,32 @@ export function runJournal(root: HTMLElement, c: Content, start: GameState, onEn
     shelter.append(el("div", { class: "dawn", "aria-hidden": "true", animationend: (e) => (e.target as HTMLElement).remove() }, `Ngày ${s.day}`));
   }
 
-  /** Trang không cuộn: chữ dài quá khổ giấy thì thu nhỏ cho vừa. */
-  function shrink(): void {
-    const page = book.querySelector<HTMLElement>(".page"), leaf = book.querySelector<HTMLElement>(".leaf");
-    if (!book.open || !page || !leaf) return;
-    // Không dùng getBoundingClientRect: lúc sổ đang bung ra, transform làm số đo nhỏ hơn thật.
-    for (let z = 1; z >= 0.4; z -= 0.03) {
-      leaf.style.zoom = String(z);
-      if (page.scrollHeight <= page.clientHeight) return;
-    }
-  }
-  window.addEventListener("resize", function onResize() {
-    if (!shelter.isConnected) return window.removeEventListener("resize", onResize);
-    shrink();
-  });
-
+  /** Tiêu đề và nút cố định, chỉ phần thân cuộn. */
   function render(focusId?: string): void {
-    const page = el("div", { class: "page", id: "page", role: "tabpanel", "aria-labelledby": `tab-${tab}` },
+    const old = book.querySelector<HTMLElement>(".body");
+    const key = `${tab} ${page} ${s.day} ${s.currentEvent}`;
+    const top = old?.dataset.key === key ? old.scrollTop : 0; // vẽ lại vì vừa đánh dấu một ô thì giữ nguyên chỗ đang đọc
+    const view = { log: logView, event: eventView, plan: planView }[tab]();
+    const body = el("div", { class: "body", tabindex: "0", "aria-label": TABS[tab] }, ...view.body);
+    body.dataset.key = key;
+    const sheet = el("div", { class: "page", id: "page", role: "tabpanel", "aria-labelledby": `tab-${tab}` },
       el("div", { class: "leaf" },
-        el("h1", { id: "journal-title", tabindex: "-1" }, `Ngày ${s.day}`),
-        stock(),
-        ...{ log: logView, event: eventView, plan: planView }[tab](),
+        el("header", { class: "head" }, el("h1", { id: "journal-title", tabindex: "-1" }, `Ngày ${tab === "log" ? page : s.day}`), ...(tab === "log" ? [turner(-1, "← Ngày trước"), turner(1, "Ngày sau →")] : [])),
+        ...(tab === "log" && page < s.day ? [] : [stock()]), // kho là của hôm nay, xem trang cũ thì không hiện
+        body,
+        el("div", { class: "go" }, ...view.foot),
       ),
     );
     const tabs = el("div", { class: "tabs", role: "tablist", "aria-label": "Các trang sổ" }, ...(Object.keys(TABS) as Tab[]).map((k) =>
       el("button", { type: "button", role: "tab", id: `tab-${k}`, "aria-controls": "page", "aria-selected": String(k === tab), click: () => turnTo(k, `tab-${k}`) },
         TABS[k], ...(k === "event" && s.currentEvent ? [el("b", {}, "!")] : []))));
-    book.replaceChildren(page, tabs, el("button", { type: "button", class: "shut", "aria-label": "Đóng sổ", click: () => book.close() }, "Đóng (Esc)"));
+    book.replaceChildren(sheet, tabs, el("button", { type: "button", class: "shut", "aria-label": "Đóng sổ", click: () => book.close() }, "Đóng (Esc)"));
+    body.scrollTo({ top, behavior: "instant" });
     if (focusId) document.getElementById(focusId)?.focus({ preventScroll: true });
-    shrink();
   }
+
+  const turner = (step: 1 | -1, text: string) =>
+    el("button", { type: "button", class: "turner", hidden: page + step < 1 || page + step > s.day, click: () => ((page += step), sfx.page(), render("journal-title")) }, text);
 
   function stock(): HTMLElement {
     const cost = tab !== "plan" ? { food: 0, water: 0, power: 0 } : planCost(s, plan, c);
@@ -153,14 +152,14 @@ export function runJournal(root: HTMLElement, c: Content, start: GameState, onEn
         return el("span", { class: cost[r] > s.resources[r] ? "bad" : "" }, ...(it ? [iconEl(it)] : []), `${RES[r]} ${s.resources[r]}${cost[r] ? ` (dùng ${cost[r]})` : ""}`);
       }),
       ...tools.map((it) => el("span", {}, iconEl(it), it.name)),
-      bar("Đồ án", s.progress, b.progressMax, "progress"),
+      bar("Đồ án", "progress", s.progress, b.progressMax, "progress"),
     );
   }
 
-  function bar(label: string, value: number, max: number, kind = ""): HTMLElement {
+  function bar(label: string, what: string, value: number, max: number, kind = ""): HTMLElement {
     const low = !kind && value < b.work.tiredBelow;
     return el("div", { class: `bar ${kind} ${low ? "low" : ""}` },
-      el("span", {}, label),
+      el("span", {}, whatIcon(c, what, 22), label),
       el("div", { class: "track" }, el("div", { class: "fill", style: `width:${(value / max) * 100}%` })),
       el("span", { class: "n" }, String(Math.round(value))),
     );
@@ -171,71 +170,93 @@ export function runJournal(root: HTMLElement, c: Content, start: GameState, onEn
     const ch = b.characters.find((y) => y.id === x.id)!;
     return el("fieldset", { class: "person", style: `--shirt:${ch.color}` },
       el("legend", {}, ch.name),
-      x.collapsed ? el("p", {}, "Đang ở trạm y tế.") : x.away ? el("p", {}, "Đang ở ngoài, chưa biết hôm nào về.") : el("div", { class: "bars" }, ...(Object.keys(STAT) as StatId[]).map((k) => bar(STAT[k], x.stats[k], b.statMax))),
+      x.collapsed ? el("p", {}, "Đang ở trạm y tế.") : x.away ? el("p", {}, "Đang ở ngoài, chưa biết hôm nào về.") : el("div", { class: "bars" }, ...(Object.keys(STAT) as StatId[]).map((k) => bar(STAT[k], k, x.stats[k], b.statMax))),
       ...controls,
     );
   }
 
-  const next = (text: string, to: Tab) => el("div", { class: "go" }, el("button", { type: "button", class: "primary", click: () => turnTo(to) }, text));
+  const next = (text: string, to: Tab) => el("button", { type: "button", class: "primary", click: () => turnTo(to) }, text);
+  interface View { body: Node[]; foot: Node[] }
 
-  function logView(): HTMLElement[] {
-    return [el("h2", {}, "Nhật ký"), journalLog(s), next(s.currentEvent ? "Hôm nay có chuyện" : "Chia đồ", s.currentEvent ? "event" : "plan")];
+  function logView(): View {
+    const entries = s.journal.filter((j) => j.day === page);
+    return {
+      body: entries.length ? entries.map((j) => story(j, c)) : [el("p", { class: "story" }, "Một đêm trôi qua, không có gì đáng ghi.")],
+      foot: page < s.day ? [] : [next(s.currentEvent ? "Hôm nay có chuyện" : "Chia đồ", s.currentEvent ? "event" : "plan")],
+    };
   }
 
-  function eventView(): HTMLElement[] {
+  function eventView(): View {
+    const people = () => el("div", { class: "status" }, ...s.survivors.map((x) => person(x)));
     const ev = c.events.find((e) => e.id === s.currentEvent);
     if (!ev) {
-      // Mục 0 là lời mở đầu, đã có ở trang Nhật ký.
-      const today = s.journal.filter((j, i) => i > 0 && j.day === s.day).map((j) => el("p", { class: "story" }, j.text));
-      return [
-        el("h2", {}, today.length ? "Chuyện hôm nay" : "Hôm nay yên ắng"),
-        ...(today.length ? today : [el("p", { class: "story" }, "Không có chuyện gì xảy ra.")]),
-        el("div", { class: "status" }, ...s.survivors.map((x) => person(x))),
-        planNote(),
-        risky() ? next("Chia đồ", "plan") : el("div", { class: "go" }, el("button", { type: "button", class: "primary", click: pass }, "Qua ngày"), el("button", { type: "button", click: () => turnTo("plan") }, "Chia đồ lại")),
-      ];
+      const done = s.journal.filter((j) => j.day > s.day); // vừa chọn xong, sáng mai mới sang trang nhật ký
+      return {
+        body: [
+          el("h2", {}, done.length ? "Chuyện hôm nay" : "Hôm nay yên ắng"),
+          ...(done.length ? done.map((j) => story(j, c)) : [el("p", { class: "story" }, "Không có chuyện gì xảy ra.")]),
+          people(),
+          planNote(),
+        ],
+        foot: risky() ? [next("Chia đồ", "plan")] : [el("button", { type: "button", class: "primary", click: pass }, "Qua ngày"), el("button", { type: "button", click: () => turnTo("plan") }, "Chia đồ lại")],
+      };
     }
-    return [
-      el("h2", {}, ev.title),
-      el("p", { class: "story" }, ev.text),
-      el("div", { class: "choices" }, ...ev.choices.map((ch) => {
-        const ok = checkAll(ch.conditions, s);
-        return el("button", { type: "button", class: "choice", disabled: !ok, click: () => update(choose(s, ch.id, c)) }, el("span", {}, ch.text), ...(ok ? [] : [el("small", {}, "chưa đủ điều kiện")]));
-      })),
-      el("div", { class: "status" }, ...s.survivors.map((x) => person(x))),
-    ];
+    return {
+      body: [
+        el("h2", {}, ev.title),
+        el("p", { class: "story" }, ev.text),
+        el("div", { class: "choices" }, ...ev.choices.map((ch) => {
+          const ok = checkAll(ch.conditions, s);
+          const tags = choiceTags(ch, s, c);
+          return el("button", { type: "button", class: "choice", disabled: !ok, click: () => update(choose(s, ch.id, c)) },
+            el("span", {}, ch.text, ...tags.map((x) => el("i", { class: `tag ${x.missing ? "missing" : ""}`, title: labelText(x) }, ...face(x, c, x.spell)))),
+            ...(ok || tags.some((x) => x.missing) ? [] : [el("small", {}, "chưa đủ điều kiện")]));
+        })),
+        people(),
+      ],
+      foot: [],
+    };
   }
 
-  function planView(): HTMLElement[] {
+  function planView(): View {
     const err = s.currentEvent ? "Giải quyết chuyện hôm nay ở trang Sự kiện đã." : planError(s, plan, c);
     const hasTool = s.items.includes(b.work.requiresItem);
     const check = (id: string, label: string, value: boolean, set: (v: boolean) => void) =>
       el("label", {}, el("input", { type: "checkbox", id, checked: value, change: (e) => (set((e.target as HTMLInputElement).checked), render(id)) }), el("span", {}, label));
+    const radio = (id: string, name: string, checked: boolean, disabled: boolean, pick: () => void, ...label: (Node | string)[]) =>
+      el("label", {}, el("input", { type: "radio", id, name, checked, disabled, change: () => (pick(), render(id)) }), el("span", {}, ...label));
+    const packable = c.items.filter((it) => s.items.includes(it.id) && tripOf(c, it.id));
     const rows = s.survivors.map((x) => {
       if (x.collapsed || x.away) return person(x);
       const p = plan.survivors[x.id]!;
-      return person(x, el("div", { class: "controls" },
-        el("div", {},
-          check(`${x.id}-eat`, "Ăn mì", p.eat, (v) => (p.eat = v)),
-          check(`${x.id}-drink`, "Uống nước", p.drink, (v) => (p.drink = v))),
-        el("div", {}, ...(Object.keys(ACTION) as DayAction[]).map((a) =>
-          el("label", {},
-            el("input", {
-              type: "radio", id: `${x.id}-${a}`, name: `${x.id}-action`, checked: p.action === a, disabled: a === "work" && (!hasTool || s.progress >= b.progressMax),
-              change: () => ((p.action = a), render(`${x.id}-${a}`)),
-            }), el("span", {}, ACTION[a])))),
-      ));
+      const trip = tripOf(c, p.gear);
+      return person(x,
+        el("div", { class: "controls" },
+          el("div", {},
+            check(`${x.id}-eat`, "Ăn mì", p.eat, (v) => (p.eat = v)),
+            check(`${x.id}-drink`, "Uống nước", p.drink, (v) => (p.drink = v))),
+          el("div", {}, ...(Object.keys(ACTION) as DayAction[]).map((a) =>
+            radio(`${x.id}-${a}`, `${x.id}-action`, p.action === a, a === "work" && (!hasTool || s.progress >= b.progressMax), () => (p.action = a), ACTION[a])))),
+        ...(p.action !== "expedition" ? [] : [el("div", { class: "pack", role: "radiogroup", "aria-label": `${nameOf(c, x.id)} mang theo` },
+          el("b", {}, packable.length ? "Mang theo:" : "Không có món nào đáng mang theo."),
+          ...(packable.length ? [radio(`${x.id}-gear-none`, `${x.id}-gear`, !p.gear, false, () => delete p.gear, "Không mang")] : []),
+          ...packable.map((it) => radio(`${x.id}-gear-${it.id}`, `${x.id}-gear`, p.gear === it.id, false, () => (p.gear = it.id), iconEl(it, 28), it.name)),
+          el("p", { class: "note" }, `Mất ${tripCold(c, p.gear)} ấm lúc đi.${trip ? ` ${tripText(trip)}` : ""}`))]),
+      );
     });
-    return [
-      el("h2", {}, "Kế hoạch hôm nay"),
-      ...rows,
-      check("heat", `Bật túi sưởi cho cả phòng (${b.heat.powerCost} pin, ấm +${b.heat.warmthGain})`, plan.heat, (v) => (plan.heat = v)),
-      el("p", { class: "note" }, `Mì: no +${b.rationGain.food}. Nước: +${b.rationGain.water}. Làm đồ án tốn ${b.work.powerCost} pin cho cả nhóm, mỗi người thêm ${b.work.progress}% (một nửa nếu có chỉ số dưới ${b.work.tiredBelow}), mất thêm ${b.work.warmthCost} ấm. Ra ngoài mất ${b.expedition.warmthCost + modifier(s, c, "expeditionWarmthCost")} ấm, đi ${b.expedition.days.min} tới ${b.expedition.days.max} ngày. Mỗi đêm mất: no ${b.decay.satiety}, nước ${b.decay.hydration}, ấm ${nightCold(s, c)}.`),
-      el("div", { class: "go" },
+    return {
+      body: [
+        el("h2", {}, "Kế hoạch hôm nay"),
+        ...rows,
+        check("heat", `Bật túi sưởi cho cả phòng (${b.heat.powerCost} pin, ấm +${b.heat.warmthGain})`, plan.heat, (v) => (plan.heat = v)),
+        el("p", { class: "note" }, `Mì: no +${b.rationGain.food}. Nước: +${b.rationGain.water}. Làm đồ án tốn ${b.work.powerCost} pin cho cả nhóm, mỗi người thêm ${b.work.progress}% (một nửa nếu có chỉ số dưới ${b.work.tiredBelow}), mất thêm ${b.work.warmthCost} ấm. Ra ngoài mất ${tripCold(c)} ấm, đi ${b.expedition.days.min} tới ${b.expedition.days.max} ngày. Mỗi đêm mất: no ${b.decay.satiety}, nước ${b.decay.hydration}, ấm ${nightCold(s, c)}.`),
+      ],
+      foot: [
         el("button", { type: "button", class: "primary", disabled: err !== null || !alive(s).length, click: pass }, "Qua ngày"),
         ...(canSubmit(s, c) ? [submitButton()] : []),
-        el("p", { class: "error", role: "status" }, err ?? "")),
-    ];
+        el("p", { class: "error", role: "status" }, err ?? ""),
+      ],
+    };
   }
 
   function submitButton(): HTMLElement {
@@ -248,8 +269,32 @@ export function runJournal(root: HTMLElement, c: Content, start: GameState, onEn
   if (s.day === 1) open("log");
 }
 
-/** Ngày mới nhất nằm trên, chuyện trong cùng một ngày xếp theo thứ tự xảy ra. */
-export function journalLog(s: GameState): HTMLElement {
-  if (!s.journal.length) return el("p", { class: "note" }, "Chưa có gì để ghi.");
-  return el("ol", { class: "log", tabindex: "0" }, ...[...s.journal].sort((x, y) => y.day - x.day).map((j) => el("li", {}, el("b", {}, s.phase !== "ended" && j.day === s.day ? "Hôm nay. " : `Ngày ${j.day}. `), j.text)));
+/** Món mang theo giúp gì và dễ mất tới đâu. */
+function tripText(t: Trip): string {
+  const pct = (x: number) => `${Math.round(x * 100)}%`;
+  return [
+    ...(t.loot ? ["Dễ kiếm thêm đồ."] : []),
+    ...((t.risk ?? 1) < 1 ? ["Ít khi phải về tay không."] : []),
+    ...(t.breaks ? [`${pct(t.breaks)} bị hỏng.`] : []),
+    ...(t.lost ? [`${pct(t.lost)} bị rơi mất.`] : []),
+  ].join(" ");
+}
+
+/** Dãy nhãn +/- của một mục nhật ký, rỗng nếu không có gì thay đổi. */
+/** Chữ + icon. Tên bị icon thay vẫn nằm trong DOM cho trình đọc màn hình. */
+const face = (x: Label, c: Content, spell = false): (Node | string)[] =>
+  x.what ? [`${x.text} `, whatIcon(c, x.what, 25), el("span", { class: spell ? "" : "sr" }, x.name!)] : [x.text];
+
+function chips(j: JournalEntry, c: Content): HTMLElement[] {
+  return j.changes?.length ? [el("ul", { class: "chips" }, ...j.changes.map((x) => {
+    const label = changeLabel(x, c);
+    return el("li", { class: x.delta > 0 ? "up" : "down", title: labelText(label) }, ...face(label, c));
+  }))] : [];
+}
+
+const story = (j: JournalEntry, c: Content): HTMLElement => el("div", { class: "entry" }, el("p", { class: "story" }, j.text), ...chips(j, c));
+
+/** Cả ván, cho màn kết. Ngày mới nhất nằm trên, chuyện trong cùng một ngày xếp theo thứ tự xảy ra. */
+export function journalLog(s: GameState, c: Content): HTMLElement {
+  return el("ol", { class: "log", tabindex: "0" }, ...[...s.journal].sort((x, y) => y.day - x.day).map((j) => el("li", {}, el("b", {}, `Ngày ${Math.min(j.day, s.day)}. `), j.text, ...chips(j, c))));
 }

@@ -31,7 +31,7 @@ test("một ngày đủ khẩu phần, sưởi, cả ba làm đồ án", () => {
   const n = endDay(s, plan(s, { eat: true, drink: true, heat: true, action: "work" }), c);
   assert.deepEqual(n.resources, { food: 0, water: 0, power: 0 });
   assert.deepEqual(n.survivors[0]!.stats, { satiety: 92, hydration: 88, warmth: 89 }); // hồi bị chặn ở 100 trước khi trừ
-  assert.equal(n.progress, 15);
+  assert.equal(n.progress, 30);
   assert.equal(n.day, 2);
   assert.equal(s.day, 1, "không sửa state cũ");
 });
@@ -39,7 +39,7 @@ test("một ngày đủ khẩu phần, sưởi, cả ba làm đồ án", () => {
 test("người kiệt sức chỉ làm được nửa năng suất", () => {
   const { c, s } = quiet({ power: 1 }, ["laptop"]);
   s.survivors[0]!.stats.hydration = 29;
-  assert.equal(endDay(s, plan(s, { action: "work" }), c).progress, 12);
+  assert.equal(endDay(s, plan(s, { action: "work" }), c).progress, 25);
 });
 
 const NOTHING = { weight: 1, conditions: [], text: "x", effects: [], noLoot: true as const };
@@ -59,7 +59,11 @@ const send = (s: GameState, who = "nam") => {
 test("chăn và áo mưa giảm mất nhiệt", () => {
   const a = trip(2), b = trip(2, ["chan-bong", "ao-mua"]);
   assert.deepEqual(endDay(a.s, send(a.s), a.c).survivors.map((x) => x.stats.warmth), [60.5, 71, 71]); // 80 - 15 - nửa của 9
-  assert.deepEqual(endDay(b.s, send(b.s), b.c).survivors.map((x) => x.stats.warmth), [70.5, 74, 74]);
+  // Áo mưa để ở phòng thì không giúp gì cho người đi, phải mang theo mới đỡ lạnh.
+  assert.deepEqual(endDay(b.s, send(b.s), b.c).survivors.map((x) => x.stats.warmth), [60.5, 74, 74]);
+  const packed = send(b.s);
+  packed.survivors.nam!.gear = "ao-mua";
+  assert.deepEqual(endDay(b.s, packed, b.c).survivors.map((x) => x.stats.warmth), [70.5, 74, 74]);
 });
 
 test("đi ba ngày: vắng phòng, không ăn, không làm việc được, về kèm đồ theo số ngày", () => {
@@ -78,7 +82,7 @@ test("đi ba ngày: vắng phòng, không ăn, không làm việc được, về
   s = endDay(s, plan(s), c);
   assert.equal(home(s).length, 3);
   assert.equal(s.resources.food, 9 + 6);
-  assert.ok(s.journal.some((j) => j.day === 3 && j.text.startsWith("Nam về sau 3 ngày, mang theo 6 mì.")));
+  assert.deepEqual(s.journal.find((j) => j.text.startsWith("Nam về sau 3 ngày.")), { day: 4, text: "Nam về sau 3 ngày. x", changes: [{ what: "food", delta: 6 }] });
 });
 
 test("đồ kiếm được giảm dần sau ngày fadeFrom, không dưới mức min", () => {
