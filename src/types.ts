@@ -113,7 +113,7 @@ export interface GameEvent {
    * random: bốc theo weight. scheduled: chỉ xuất hiện qua effect scheduleEvent.
    * grudge: thù dai, conditions phải có streak; đủ điều kiện thì có balance.grudgeChance chen trước event random.
    */
-  trigger: { type: "random" | "grudge"; weight: number } | { type: "scheduled" };
+  trigger: { type: "random" | "grudge"; weight: number; repeat?: true } | { type: "scheduled" };
   conditions: Conditions; // event hẹn trước mà không đạt điều kiện thì bị bỏ
   choices: Choice[]; // ít nhất một choice có conditions rỗng
 }
@@ -203,7 +203,7 @@ export interface Balance {
   signal: { event: EventId; days: { min: number; max: number }; text: string }; // đồ án đủ progressMax thì chờ từng này ngày mới có sóng để nộp
   cold: { everyDays: number; max: number }; // mỗi everyDays ngày, warmth mất thêm 1 mỗi đêm, tối đa max
   quietChance: number; // 0..1, ngày không có event dù còn event để bốc
-  eventCooldown: number; // số ngày trước khi một event được gặp lại
+  eventCooldown: number; // số ngày tối thiểu trước khi một event được gặp lại
   submitFrom: number; // progress tối thiểu để nộp bài
   grudgeChance: number; // 0..1, mỗi ngày có event thù dai đủ điều kiện
   effectLimits: { resource: number; stat: number; progress: number }; // biên độ một effect, chỉ validator dùng
@@ -252,6 +252,7 @@ export interface Survivor {
   sick: { left: number } | null; // đang ốm, còn mấy đêm được chăm đủ thì khỏi
   streaks: Record<StreakId, number>; // số ngày liền tính tới hôm qua
   away: { days: number; left: number; errand?: true; gear?: ItemId } | null; // đang đi expedition hoặc bị event đẩy ra ngoài (errand): chuyến dài mấy ngày, còn mấy ngày
+  justBack?: true; // vừa về sáng nay, phải ở phòng một đêm rồi mới đi tiếp được
 }
 
 /** Một biến động, tính từ kho và chỉ số thật trước và sau. who bỏ trống = cả phòng. */

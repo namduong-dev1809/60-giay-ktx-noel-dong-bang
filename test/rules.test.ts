@@ -187,6 +187,23 @@ test("event gặp lại sau eventCooldown ngày, ngày yên bình có một câu
   assert.equal(endDay({ ...s, currentEvent: null }, plan(s), c).currentEvent, null);
 });
 
+test("bốc hết event chưa gặp rồi mới lặp lại, trừ event có repeat", () => {
+  const met = (repeat: boolean) => {
+    let { c, s } = quiet({ food: 999, water: 999, power: 999 });
+    c.balance.quietChance = 0;
+    c.balance.eventCooldown = 1;
+    c.events = realContent().events.filter((e) => e.trigger.type === "random").slice(0, 8).map((e, i) => ({ ...e, conditions: [], trigger: { type: "random" as const, weight: i ? 1 : 999, ...(repeat && !i && { repeat: true as const }) }, choices: [{ id: "x", text: "x", conditions: [], outcomes: [{ weight: 1, text: "x", effects: [] }] }] }));
+    const ids: string[] = [];
+    for (let i = 0; i < 9; i++) {
+      if (s.currentEvent) ids.push(s.currentEvent), (s = choose(s, "x", c));
+      s = endDay(s, plan(s, { eat: true, drink: true, heat: true }), c);
+    }
+    return new Set(ids).size;
+  };
+  assert.equal(met(false), 8);
+  assert.ok(met(true) < 8);
+});
+
 test("kế hoạch điền sẵn: chỉ lo người sắp kiệt sức, giữ việc hôm qua, luôn hợp lệ", () => {
   const { c, s } = quiet({ food: 1, water: 1, power: 1 }, ["laptop"]);
   const yesterday = plan(s, { eat: true, action: "work" });

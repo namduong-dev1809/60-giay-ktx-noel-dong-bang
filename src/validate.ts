@@ -274,7 +274,8 @@ export function validateContent(raw: RawContent): { errors: string[]; warnings: 
     const o = obj(v, at, ["id", "title", "text", "trigger", "conditions", "choices"]);
     str(o.title, `${at}.title`);
     str(o.text, `${at}.text`);
-    const t = obj(o.trigger, `${at}.trigger`, ["type", "weight"]);
+    const t = obj(o.trigger, `${at}.trigger`, ["type", "weight", "repeat"]);
+    if ("repeat" in t && (t.repeat !== true || t.type === "scheduled")) fail(`${at}.trigger.repeat`, "chỉ nhận true, và chỉ cho event random hoặc grudge");
     oneOf(t.type, ["random", "scheduled", "grudge"], `${at}.trigger.type`);
     if (t.type === "random" || t.type === "grudge") num(t.weight, `${at}.trigger.weight`, 0.001), roots.push(id);
     else scheduledOnly.push(id);

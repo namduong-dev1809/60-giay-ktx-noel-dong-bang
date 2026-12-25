@@ -11,9 +11,9 @@ Bản đầy đủ đầu tiên của 60 Giây KTX: Noel Đóng Băng.
 
 **Phase 2, sống qua từng ngày**
 - Chia mì, nước, pin và phân việc cho Nam, Minh, Chân trong cuốn sổ tay ba trang.
-- 55 sự kiện. Chọn hôm nay, sáng hôm sau mới biết kết quả và mới được hoặc mất đồ.
+- 80 sự kiện, gặp hết chuyện mới rồi mới lặp lại chuyện cũ. Chọn hôm nay, sáng hôm sau mới biết kết quả và mới được hoặc mất đồ.
 - Bệnh: để lạnh hoặc dầm tuyết là ốm, có thể lây. Người ốm phải nằm nghỉ, cần túi sưởi hoặc thuốc cảm.
-- Ra ngoài kiếm đồ là canh bạc: hao nặng sức, có thể gặp tai nạn hoặc về tay trắng. Món mang theo giúp được nhưng dễ hỏng, dễ mất.
+- Ra ngoài kiếm đồ là canh bạc: hao nặng sức, có thể gặp tai nạn hoặc về tay trắng. Món mang theo giúp được nhưng dễ hỏng, dễ mất. Vừa về thì phải ở phòng một đêm mới đi tiếp được.
 - Đồ án đủ 100% vẫn phải trụ thêm vài ngày chờ có sóng, và chừa một cục pin để nộp.
 
 **Kết thúc**

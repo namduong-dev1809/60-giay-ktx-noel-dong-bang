@@ -175,6 +175,7 @@ export function runJournal(root: HTMLElement, c: Content, start: GameState, onEn
       el("legend", {}, ch.name, ...(x.sick && !x.collapsed ? [el("b", { class: "sick" }, "Ốm")] : [])),
       x.collapsed ? el("p", {}, "Đang ở trạm y tế.") : x.away ? el("p", {}, "Đang ở ngoài, chưa biết hôm nào về.") : el("div", { class: "bars" }, ...(Object.keys(STAT) as StatId[]).map((k) => bar(STAT[k], k, x.stats[k], b.statMax))),
       ...controls,
+      ...(x.justBack && !x.sick && !x.collapsed ? [el("p", { class: "note" }, "Vừa về sáng nay, ở phòng một đêm rồi mới đi tiếp được.")] : []),
       ...(x.sick && !x.collapsed ? [el("p", { class: "note" }, `Đang sốt, chỉ nằm nghỉ được. Cần thêm ${x.sick.left} đêm được ăn hoặc uống và có túi sưởi thì khỏi.`)] : []),
     );
   }
@@ -241,7 +242,7 @@ export function runJournal(root: HTMLElement, c: Content, start: GameState, onEn
             check(`${x.id}-drink`, "Uống nước", p.drink, (v) => (p.drink = v)),
             ...(x.sick && s.items.includes(b.sick.cureItem) ? [check(`${x.id}-medicine`, "Uống thuốc cảm", p.medicine === true, (v) => (v ? (p.medicine = true) : delete p.medicine))] : [])),
           el("div", {}, ...(Object.keys(ACTION) as DayAction[]).map((a) =>
-            radio(`${x.id}-${a}`, `${x.id}-action`, p.action === a, (x.sick !== null && a !== "rest") || (a === "work" && (!hasTool || s.progress >= b.progressMax)), () => (p.action = a), ACTION[a])))),
+            radio(`${x.id}-${a}`, `${x.id}-action`, p.action === a, (x.sick !== null && a !== "rest") || (a === "expedition" && x.justBack === true) || (a === "work" && (!hasTool || s.progress >= b.progressMax)), () => (p.action = a), ACTION[a])))),
         ...(p.action !== "expedition" ? [] : [el("div", { class: "pack", role: "radiogroup", "aria-label": `${nameOf(c, x.id)} mang theo` },
           el("b", {}, packable.length ? "Mang theo:" : "Không có món nào đáng mang theo."),
           ...(packable.length ? [radio(`${x.id}-gear-none`, `${x.id}-gear`, !p.gear, false, () => delete p.gear, "Không mang")] : []),

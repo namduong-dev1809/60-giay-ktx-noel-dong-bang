@@ -64,8 +64,8 @@ Lấy đồ lạ là đánh đổi, đo ở tốc độ 160: bot lấy cả đ�
 - Lối đi hẹp nhất là 28 px. Nhặt đồ theo bán kính 28 px tính từ chân, không cần chạm đúng sprite.
 
 ### Phase 2: Journal, mỗi ngày
-1. **Event** (tối đa 1): event hẹn trước đã tới ngày được ưu tiên. Nếu không có, `quietChance` (35%) là ngày yên bình. Còn lại, event thù dai (`grudge`) đủ điều kiện có `grudgeChance` (60%) xảy ra, rồi mới tới event `random` bốc theo `weight`. Event đã gặp thì sau `eventCooldown` (25) ngày mới gặp lại; event hẹn trước không bị giới hạn này. Ngày yên bình ghi một câu ngắn lấy từ `quiet.json`.
-2. **Kế hoạch:** mỗi người ăn hay không, uống hay không, và một việc: nghỉ, làm đồ án hoặc expedition (tối đa `maxAway` = 1 người vắng phòng cùng lúc). Cả phòng chọn sưởi hay không.
+1. **Event** (tối đa 1): event hẹn trước đã tới ngày được ưu tiên. Nếu không có, `quietChance` (35%) là ngày yên bình. Còn lại, event thù dai (`grudge`) đủ điều kiện có `grudgeChance` (60%) xảy ra, rồi mới tới event `random` bốc theo `weight`. Event chưa gặp luôn được bốc trước; chỉ khi không còn event mới nào đủ điều kiện mới kể lại event cũ, và phải cách lần trước ít nhất `eventCooldown` (25) ngày. Event có `"repeat": true` trong `trigger` (`phong-ben-du-laptop`, `xin-thuoc-cam`) là đường cứu nên hết cooldown là quay lại được ngay. Event hẹn trước không bị các giới hạn này. Ngày yên bình ghi một câu ngắn lấy từ `quiet.json`.
+2. **Kế hoạch:** mỗi người ăn hay không, uống hay không, và một việc: nghỉ, làm đồ án hoặc expedition (tối đa `maxAway` = 1 người vắng phòng cùng lúc; ai vừa về sáng nay thì phải ở phòng một đêm rồi mới đi tiếp, `justBack`). Cả phòng chọn sưởi hay không.
 3. **Qua đêm:** engine tính theo mục 2, ghi nhật ký, kiểm tra kết thúc.
 
 **Chuyện hôm nay, sáng mai mới tính.** Mọi được mất của event (đồ, tiến độ, chỉ số) nằm trong `state.arriving` tới sáng hôm sau, kết quả cũng chỉ hiện ở trang nhật ký sáng hôm sau. Đồ đã hứa đưa đi thì đêm nay không dùng được (`owed`). Ngoại lệ tính ngay: `submit`, và `stat` đi cùng `sendOut`.
@@ -122,8 +122,8 @@ Kho không bao giờ âm. Cả nhóm cùng làm vẫn chỉ tốn nửa power. �
 
 | Cách chơi | Thắng | Một phần | Thua | Làm xong đồ án | Ngày thắng (p10 / trung vị / p90) | Ngày thua (trung vị) |
 |---|---|---|---|---|---|---|
-| Mới chơi | 0,7% | 1,1% | 98,2% | 3,6% | 24 / 36 / 47 | 34 |
-| Khá | 24,5% | 10,7% | 64,8% | 41% | 20 / 26 / 36 | 33 |
+| Mới chơi | 0,4% | 1,8% | 97,8% | 3,7% | 20 / 28 / 31 | 32 |
+| Khá | 31,1% | 9,7% | 59,2% | 53% | 20 / 26 / 36 | 34 |
 
 Một chuyến tay không trung bình mang về 2,7 món (gồm cả phần của outcome), người đi mất khoảng 49 ấm, 25 no, 31 nước và 24% về là ốm.
 

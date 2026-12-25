@@ -130,3 +130,21 @@ test("trang nhật ký ngày N chỉ chứa chuyện dẫn vào sáng ngày N", 
   assert.ok(c.quiet.some((q) => q.text === page.at(-1)));
   assert.ok(s.journal.every((j) => j.day <= s.day));
 });
+
+test("vừa về thì phải ở phòng một đêm mới đi tiếp, người cuối cùng không sống mãi ngoài đường", () => {
+  const c = realContent();
+  c.balance.quietChance = 1;
+  c.balance.sick.tripChance = c.balance.sick.coldChance = 0;
+  c.balance.expedition.outcomes = [{ weight: 1, conditions: [], text: "x", effects: [], noLoot: true }];
+  let s = start(c, []);
+  s.survivors[1]!.collapsed = s.survivors[2]!.collapsed = true;
+  const go = (n: GameState, action: "expedition" | "rest") => {
+    const p = suggestPlan(n, c);
+    p.survivors.nam = { eat: false, drink: false, action };
+    return p;
+  };
+  s = endDay(s, go(s, "expedition"), c);
+  assert.match(planError(s, go(s, "expedition"), c)!, /vừa về/);
+  for (let i = 0; i < 60 && s.phase === "journal"; i++) s = endDay(s, go(s, s.survivors[0]!.justBack ? "rest" : "expedition"), c);
+  assert.equal(s.phase, "ended");
+});

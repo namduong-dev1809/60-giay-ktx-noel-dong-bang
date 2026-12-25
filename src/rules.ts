@@ -162,9 +162,11 @@ function drawEvent(s: GameState, c: Content): void {
   const due = s.scheduled.filter((x) => x.day <= s.day).map((x) => c.events.find((e) => e.id === x.event)!).filter(usable);
   // Event hẹn trước đã tới ngày mà không đạt điều kiện thì bỏ; đạt nhưng bị xếp sau thì chờ hôm sau.
   s.scheduled = s.scheduled.filter((x) => x.day > s.day || due.slice(1).some((e) => e.id === x.event));
-  const pick = (type: "random" | "grudge") =>
-    pickWeighted(s, c.events.filter((e) => e.trigger.type === type && usable(e)), (e) => ("weight" in e.trigger ? e.trigger.weight : 0));
-  const draw = () => (random(s) < c.balance.quietChance ? undefined : (random(s) < c.balance.grudgeChance ? pick("grudge") : undefined) ?? pick("random"));
+  // Chuyện chưa gặp luôn được bốc trước; hết sạch mới kể lại chuyện cũ. `repeat` là đường cứu nên không phải chờ.
+  const fresh = (e: GameEvent) => !(e.id in s.lastSeen) || ("repeat" in e.trigger && e.trigger.repeat);
+  const pick = (type: "random" | "grudge", old = false) =>
+    pickWeighted(s, c.events.filter((e) => e.trigger.type === type && usable(e) && (old || fresh(e))), (e) => ("weight" in e.trigger ? e.trigger.weight : 0));
+  const draw = () => (random(s) < c.balance.quietChance ? undefined : (random(s) < c.balance.grudgeChance ? pick("grudge") : undefined) ?? pick("random") ?? pick("random", true));
   const ev = due[0] ?? draw();
   s.currentEvent = ev?.id ?? null;
   if (ev) s.lastSeen[ev.id] = s.day;
@@ -262,6 +264,7 @@ export function planError(s: GameState, plan: DayPlan, c: Content): string | nul
   for (const x of home(s)) {
     const p = plan.survivors[x.id]!;
     if (x.sick && p.action !== "rest") return `${nameOf(c, x.id)} đang ốm, chỉ nằm nghỉ được.`;
+    if (x.justBack && p.action === "expedition") return `${nameOf(c, x.id)} vừa về, phải ở phòng một đêm rồi mới đi tiếp được.`;
     if (p.medicine && (!x.sick || !s.items.includes(c.balance.sick.cureItem))) return "Không có thuốc, hoặc người này không ốm.";
   }
   if (home(s).filter((x) => plan.survivors[x.id]!.medicine).length > 1) return "Chỉ còn đủ thuốc cho một người.";
@@ -331,6 +334,7 @@ function night(s: GameState, plan: DayPlan, c: Content): void {
   applyEffects(s, s.arriving.filter(stats), c); // trước khi có ai rời phòng
   for (const x of home(s)) for (const k of STATS) x.stats[k] = Math.min(b.statMax, x.stats[k]);
   const team = home(s).map((x) => ({ x, p: plan.survivors[x.id]! }));
+  for (const { x } of team) delete x.justBack;
 
   if (team.length) {
     const cost = planCost(s, plan, c);
@@ -454,6 +458,7 @@ function giveBack(s: GameState, x: Survivor): void {
   const { gear } = x.away!;
   if (gear && !s.items.includes(gear)) s.items.push(gear);
   x.away = null;
+  x.justBack = true;
 }
 
 const low = (name: string) => name.charAt(0).toLowerCase() + name.slice(1);

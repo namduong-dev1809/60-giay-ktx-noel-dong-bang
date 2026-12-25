@@ -18,7 +18,7 @@ Game web 2D chơi một mình, tiếng Việt, lấy cảm hứng từ "60 Secon
 
 - Pin vừa để sưởi vừa để làm đồ án, nên đêm nào cũng phải chọn.
 - Không có laptop thì không làm đồ án được.
-- Cử một người ra ngoài kiếm đồ, mang theo được một món. Món đó giúp chuyến đi nhưng có thể hỏng hoặc mất.
+- Cử một người ra ngoài kiếm đồ, mang theo được một món. Món đó giúp chuyến đi nhưng có thể hỏng hoặc mất. Vừa về thì phải ở phòng một đêm mới đi tiếp được.
 - Để lạnh quá hoặc dầm tuyết là ốm. Người ốm chỉ nằm nghỉ, phải có túi sưởi hoặc thuốc mới khỏi.
 - Xong đồ án vẫn phải trụ thêm vài ngày chờ có sóng, và chừa một cục pin để nộp.
 - Đồ án từ 50% là được chốt bản dở. Càng để lâu trời càng lạnh và đồ càng khó kiếm.
@@ -29,7 +29,7 @@ Căn phòng thay đổi theo ván chơi: vỏ mì, chai rỗng và đồ hỏng 
 
 ![Phòng KTX ngày 9: laptop bốc khói, áo mưa rách, vỏ mì và chai rỗng](docs/phong.jpg)
 
-Phiên bản hiện tại: V1.0.0, xem [CHANGELOG.md](CHANGELOG.md). Hiện có 55 sự kiện và 19 ending, ending chưa mở có gợi ý trong Bộ sưu tập. Ván đang chơi tự lưu trong trình duyệt từ Phase 2.
+Phiên bản hiện tại: V1.0.0, xem [CHANGELOG.md](CHANGELOG.md). Hiện có 80 sự kiện và 19 ending, ending chưa mở có gợi ý trong Bộ sưu tập. Ván đang chơi tự lưu trong trình duyệt từ Phase 2.
 
 ![Màn kết: ending "Phòng tối" sau 18 ngày](docs/man-ket.jpg)
 
