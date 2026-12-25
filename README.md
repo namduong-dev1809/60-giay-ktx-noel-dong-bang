@@ -1,0 +1,71 @@
+# 60 Giây KTX: Noel Đóng Băng
+
+Đêm 24/12, siêu bão băng ập xuống. Loa KTX hú còi: 60 giây nữa cắt cầu dao tổng, cửa chống băng ở khu sinh hoạt chung đóng sập. Nam, Minh và Chân phải vơ đồ chạy về phòng, rồi sống bằng những gì vơ được. Còn đồ án thì có sóng lại là phải nộp ngay.
+
+Game web 2D chơi một mình, tiếng Việt, lấy cảm hứng từ "60 Seconds!". Toàn bộ hình là nét mực vẽ bằng code trên Canvas.
+
+![Màn đầu: ba sinh viên trong phòng KTX tối, chỉ có một ngọn nến](docs/man-dau.jpg)
+
+## Cách chơi
+
+**Phase 1, vơ đồ trong 60 giây.** Cầm đèn pin mò trong bóng tối, tay ôm tối đa 4 slot, ôm càng nhiều chạy càng chậm. Đồ mang về tới thảm PHÒNG KTX mới tính, đồ còn trên tay lúc hết giờ thì mất.
+
+![Phase 1: đèn pin rọi trong khu sinh hoạt chung tối om](docs/vo-do.jpg)
+
+**Phase 2, sống qua từng ngày.** Mọi việc nằm trong cuốn sổ tay: đọc nhật ký, chọn cách xử lý sự kiện, rồi chia mì, nước, pin và phân việc cho từng người.
+
+- Pin vừa để sưởi vừa để làm đồ án, nên đêm nào cũng phải chọn.
+- Không có laptop thì không làm đồ án được.
+- Cử một người ra ngoài kiếm đồ, mang theo được một món. Món đó giúp chuyến đi nhưng có thể hỏng hoặc mất.
+- Đồ án từ 50% là nộp dở được. Càng để lâu trời càng lạnh và đồ càng khó kiếm.
+
+![Phase 2: trang Sự kiện trong sổ tay, mỗi lựa chọn có nhãn giá](docs/so-tay.jpg)
+
+Căn phòng thay đổi theo ván chơi: vỏ mì, chai rỗng và đồ hỏng cứ dồn lại dưới sàn.
+
+![Phòng KTX ngày 9: laptop bốc khói, áo mưa rách, vỏ mì và chai rỗng](docs/phong.jpg)
+
+Hiện có 53 sự kiện và 12 ending, ending đã mở nằm trong Bộ sưu tập. Ván đang chơi tự lưu trong trình duyệt từ Phase 2.
+
+![Màn kết: ending "Phòng tối" sau 18 ngày](docs/man-ket.jpg)
+
+| Phím | Tác dụng |
+|---|---|
+| WASD hoặc phím mũi tên | Chạy |
+| Chuột | Rọi đèn pin |
+| Space hoặc E | Nhặt đồ |
+| Tab | Mở sổ tay (Phase 2) |
+| Esc | Cài đặt, tạm dừng, đóng sổ |
+
+Phase 1 cần bàn phím nên chưa chơi được trên điện thoại.
+
+## Chạy trên máy
+
+Cần Node.js 22.18 trở lên (đang phát triển trên bản 24).
+
+```bash
+git clone https://github.com/namduong-dev1809/noel-cup-dien.git
+cd noel-cup-dien
+npm install
+npm run dev
+```
+
+Mở địa chỉ Vite in ra. Thêm `?seed=1` vào URL để chơi lại đúng một ván.
+
+| Lệnh | Việc |
+|---|---|
+| `npm test` | Chạy unit test của luật chơi, content và bản lưu |
+| `npm run validate:content` | Kiểm tra các file JSON trong `content/` |
+| `npm run build` | Kiểm tra content, kiểm tra kiểu rồi build ra `dist/` |
+
+## Thêm nội dung
+
+Sự kiện, đồ vật, ending và mọi hằng số cân bằng nằm trong `content/*.json`, phần lớn thay đổi không cần đụng tới code. Sửa xong chạy `npm run validate:content` để bắt lỗi. Luật chơi, định dạng dữ liệu, số liệu cân bằng và cấu trúc thư mục ghi trong [SPEC.md](SPEC.md).
+
+Viết bằng TypeScript, Canvas 2D và DOM, build bằng Vite, không dùng game engine.
+
+## Nguồn âm thanh
+
+- Hiệu ứng trong `public/sfx/`: CC0 từ OpenGameArt, tác giả StarNinjas, Kenney và CleytonKauffman.
+- **Nhạc nền `bgm-scavenge.mp3` và `bgm-shelter.mp3` là nhạc tạm lấy từ game "60 Seconds!", có bản quyền.** Phải thay hai file này và gỡ khỏi lịch sử git trước khi công khai repo hoặc phát hành game.
+- Font Patrick Hand, giấy phép SIL OFL.
