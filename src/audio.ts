@@ -2,7 +2,11 @@
 type Clip = "page-flip" | "pickup" | "drop" | "power-out";
 type Track = "bgm-scavenge" | "bgm-shelter";
 // Vite liệt kê sẵn file đang có, nhờ vậy không gọi file thiếu và không sinh lỗi 404 trong console.
-const files = Object.keys(import.meta.glob("/public/sfx/*.mp3"));
+const shipped = Object.keys(import.meta.glob("/public/sfx/*.mp3"));
+// Nhạc có bản quyền để nghe riêng khi chạy `npm run dev`: thư mục nằm ngoài git, bản build không dùng tới.
+const own = import.meta.env.DEV ? Object.keys(import.meta.glob("/nhac-rieng/*.mp3")) : [];
+const nameOf = (path: string) => path.slice(path.lastIndexOf("/") + 1, -4);
+const files = [...shipped.filter((f) => !own.some((o) => nameOf(o) === nameOf(f))), ...own];
 const clips = new Map<string, AudioBuffer>();
 const FADE = 1.2; // giây chuyển nhạc
 let track: Track | null = null; // bản nhạc màn hiện tại cần
@@ -19,6 +23,7 @@ export const volume: Record<Bus, number> = { sfx: 100, music: 100 }; // phần t
 const LEVEL: Partial<Record<Clip | Track, number>> = {
   "page-flip": 0.44, pickup: 0.48, // mức chọn lúc nghe duyệt
 };
+if (own.length) Object.assign(LEVEL, { "bgm-scavenge": 0.42, "bgm-shelter": 0.25 }); // hai bản riêng to hơn bản CC0
 let muted = false;
 try {
   muted = localStorage.getItem("muted") === "1";
@@ -75,8 +80,8 @@ function ready(): AudioContext | null {
 async function load(a: AudioContext): Promise<void> {
   await Promise.all(files.map(async (path) => {
     try {
-      const res = await fetch(import.meta.env.BASE_URL + path.slice("/public/".length));
-      if (res.ok) clips.set(path.slice(path.lastIndexOf("/") + 1, -4), await a.decodeAudioData(await res.arrayBuffer()));
+      const res = await fetch(import.meta.env.BASE_URL + path.replace(/^\/(public\/)?/, ""));
+      if (res.ok) clips.set(nameOf(path), await a.decodeAudioData(await res.arrayBuffer()));
     } catch {} // file hỏng thì coi như thiếu file
     syncMusic(); // nhạc nạp xong sau khi vào màn thì phát luôn
   }));
