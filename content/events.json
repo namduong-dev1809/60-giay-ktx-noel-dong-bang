@@ -5694,7 +5694,7 @@
     "text": "Phòng bên qua xin lửa mồi nến, thấy cả phòng ngồi chép đồ án bằng tay thì tròn mắt. Hóa ra bên đó có một đứa về quê trước bão, bỏ lại cái laptop cũ mất nút Enter nhưng vẫn lên nguồn. Bản nháp đồ án thì may vẫn còn nằm trong mail. Cho mượn được, có điều mùa bão này chẳng ai cho mượn không cái gì bao giờ.",
     "trigger": {
       "type": "random",
-      "weight": 40
+      "weight": 15
     },
     "conditions": [
       {

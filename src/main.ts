@@ -72,7 +72,7 @@ function play(): void {
       el("h1", {}, "Hết giờ!"),
       el("p", {}, `Bạn chạy được ${g.trips} lượt, cất ${slotsOf(g.stored, c)} slot đồ.${g.carry.length ? ` Rơi mất ${g.carry.length} món còn trên tay.` : ""}`),
       el("ul", { class: "haul" }, ...count.map(({ it, n }) => el("li", {}, iconEl(it, 44), `${it.name} × ${n}`))),
-      button("Vào phòng trú ẩn", () => shelter(state),
+      button("Vào phòng KTX", () => shelter(state),
         false, // đang bấm Space lúc hết giờ thì không được nhảy qua màn tổng kết
       ),
     );

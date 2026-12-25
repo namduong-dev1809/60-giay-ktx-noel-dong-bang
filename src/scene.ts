@@ -1,4 +1,4 @@
-// Khung cảnh phòng trú ẩn nhìn ngang ở Phase 2. Chỉ đọc GameState, không sửa.
+// Khung cảnh phòng KTX nhìn ngang ở Phase 2. Chỉ đọc GameState, không sửa.
 import { drawBare, drawIcon, supplyOf } from "./icons.ts";
 import { bake, calm, curve, INK, oval, Pen, RATIO, rect, shade } from "./sketch.ts";
 import type { Pt } from "./sketch.ts";
@@ -29,7 +29,7 @@ export function sceneView(c: Content, get: () => GameState): HTMLCanvasElement {
   const cv = document.createElement("canvas");
   cv.className = "scene";
   cv.setAttribute("role", "img");
-  cv.setAttribute("aria-label", `Phòng trú ẩn của ${c.balance.characters.map((x) => x.name).join(", ")}. Chỉ số từng người ghi trong sổ tay.`);
+  cv.setAttribute("aria-label", `Phòng KTX của ${c.balance.characters.map((x) => x.name).join(", ")}. Chỉ số từng người ghi trong sổ tay.`);
   const ctx = cv.getContext("2d")!;
   const still = calm();
   let drawn = -1;

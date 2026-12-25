@@ -1,4 +1,4 @@
-// Phase 2: phòng trú ẩn toàn màn hình, sổ tay bung đè lên khi cần. Mọi thay đổi state đi qua rules.ts.
+// Phase 2: phòng KTX toàn màn hình, sổ tay bung đè lên khi cần. Mọi thay đổi state đi qua rules.ts.
 import { music, sfx } from "./audio.ts";
 import { el } from "./dom.ts";
 import { iconEl, supplyOf } from "./icons.ts";

@@ -121,7 +121,7 @@ function parcel(p: Pen, sprite: string): void {
   p.text(sprite, 0, 2, 17);
 }
 
-/** Chỉ hình, không viền giấy, để xếp đống trong phòng trú ẩn. */
+/** Chỉ hình, không viền giấy, để xếp đống trong phòng KTX. */
 export function drawBare(p: Pen, it: Item): void {
   (ART[it.id] ?? ((q) => parcel(q, it.sprite)))(p);
 }

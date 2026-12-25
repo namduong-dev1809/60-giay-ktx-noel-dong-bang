@@ -446,7 +446,7 @@ function drawFloor(p: Pen, c: Content): void {
   p.shape(rect(664, -88, 50, 58), { fill: "#fbf1da", line: 2.6 });
   p.shape(rect(664, -88, 50, 15), { fill: "#c8453a", line: 2 });
   p.text("24", 689, -51, 28);
-  // Thảm và ngách trú ẩn
+  // Thảm và ngách cất đồ
   p.shape([[d.x - 6, d.y - 10], [d.x + d.w + 12, d.y - 6], [d.x + d.w + 16, d.y + d.h + 8], [d.x - 6, d.y + d.h + 12]], { fill: "#b5402f", line: 3.2 });
   p.shape([[d.x - 6, d.y + 2], [d.x + d.w + 2, d.y + 4], [d.x + d.w + 5, d.y + d.h - 3], [d.x - 6, d.y + d.h]], { fill: "#f2c55c", line: 2 });
   for (let y = d.y; y < d.y + d.h + 6; y += 12) p.line([[d.x + d.w + 14, y], [d.x + d.w + 22, y + 1]], 2.2);

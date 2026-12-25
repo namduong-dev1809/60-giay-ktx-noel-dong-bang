@@ -19,18 +19,19 @@ Phase 1 (điện chớp tắt 3s -> 60s) --resources, items--> [Ngày: Event -> 
 - Đèn pin rọi theo hướng chạy; di chuột thì theo con trỏ trong `mouseAimSeconds`.
 - Bản đồ chia bốn khu bằng vách: khu cửa và để xe, khu ngủ, gác lửng (chỉ có một lối cầu thang), bếp. Cùng một màn hình. Trong `room.json`, vật cản có `label` bắt đầu bằng "Vách" là vách; `floors` là các mảng sàn chỉ để vẽ.
 - Món từ 2 slot trở lên có nhãn tròn ghi số slot ngay trên món, vẽ trên lớp tối.
-- Trọng lượng: mỗi slot trên tay giảm `encumbrance` (7%) tốc độ, đầy tay còn 72%.
+- Trọng lượng: mỗi slot trên tay giảm `encumbrance` (12%) tốc độ, đầy tay còn 52%.
 - Từ `rushSeconds` (20s) cuối đồng hồ đỏ và rung nhẹ. Từ `panicSeconds` (10s) cuối đồng hồ và viền đỏ đập theo nhịp, rung mạnh hơn. Cả hai chỉ là hình, không có tiếng đếm ngược.
-- Hết 60 giây: đồ đã cất được giữ, đồ còn trên tay mất. Nhân vật luôn vào được chỗ trú, không thua ở phase này.
+- Hết 60 giây: đồ đã cất được giữ, đồ còn trên tay mất. Nhân vật luôn về được phòng, không thua ở phase này.
 - Người chơi điều khiển nhân vật đầu tiên trong `balance.characters` (Nam).
-- Tổng đồ thường trong phòng là 27 slot, tức ít nhất 7 lượt. Mỗi ván có thêm 3 món đồ lạ, mỗi món 1-3 slot. Mốc cân bằng là 4 lượt. Bot chỉ biết món đã rọi đèn tới, nhặt chậm 0,7 giây mỗi món, bỏ qua đồ lạ (120 seed mỗi dòng). Người thật chưa đo.
+- Tổng đồ thường trong phòng là 27 slot, tức ít nhất 7 lượt. Mỗi ván có thêm 3 món đồ lạ, mỗi món 1-3 slot. Mốc cân bằng là 4 lượt. Bot chỉ biết món đã rọi đèn tới, nhặt chậm 0,7 giây mỗi món, bỏ qua đồ lạ (120 seed mỗi dòng, riêng dòng cuối 80). Người thật chơi thử 2 ván ở tốc độ 160: 5 lượt, 19-20 slot, sát với bot vơ cả đồ lạ (19,3). Ở mức đang dùng, bot đó cất 14,1 slot.
 
-| Bản đồ | `moveSpeed` | Slot cất được (trung bình) | Cất từ 16 slot | Tìm được laptop |
+| Bản đồ | `moveSpeed` / `encumbrance` | Slot cất được (trung bình) | Cất từ 16 slot | Tìm được laptop |
 |---|---|---|---|---|
-| Cũ, một phòng trống | 145 | 16,4 | 93% | 88% |
-| Chia phòng | 145 | 16,4 | 93% | 70% |
-| Chia phòng | 160 | 17,4 | 99% | 74% |
-| **Chia phòng, laptop không lên gác (đang dùng)** | **160** | **17,5** | **99%** | **85%** |
+| Cũ, một phòng trống | 145 / 0,07 | 16,4 | 93% | 88% |
+| Chia phòng | 145 / 0,07 | 16,4 | 93% | 70% |
+| Chia phòng | 160 / 0,07 | 17,4 | 99% | 74% |
+| Chia phòng, laptop không lên gác | 160 / 0,07 | 17,5 | 99% | 85% |
+| **Như trên, siết nhịp (đang dùng)** | **120 / 0,12** | **13,1** | **0%** | **79%** |
 
 | Item | Slot | Số lượng | Tác dụng |
 |---|---|---|---|
@@ -54,12 +55,12 @@ Phase 1 (điện chớp tắt 3s -> 60s) --resources, items--> [Ngày: Event -> 
 | Cuộn băng keo | `cuon-bang-keo` | 1 | Không |
 | Hộp cà phê gói | `ca-phe-goi` | 1 | Không |
 
-Lấy đồ lạ là đánh đổi: bot lấy cả đồ lạ chỉ còn gom đủ 16 slot sống còn (laptop, chăn, 4 mì, 6 nước, 2 pin) ở 13% số ván, so với 28% khi bỏ qua (120 seed).
+Lấy đồ lạ là đánh đổi, đo ở tốc độ 160: bot lấy cả đồ lạ chỉ còn gom đủ 16 slot sống còn (laptop, chăn, 4 mì, 6 nước, 2 pin) ở 13% số ván, so với 28% khi bỏ qua (120 seed).
 
 **Va chạm (bắt buộc):**
 - Sprite 32x32, hitbox 16x10 đặt ở chân. Vật cản là AABB.
 - Wall-sliding: di chuyển và xử lý va chạm trục X trước, rồi tới trục Y. Bị chặn một trục thì trục kia vẫn đi tiếp. Chuẩn hoá vector khi đi chéo.
-- `dt` tối đa 1/30 giây. Tốc độ 160 px/s nên mỗi bước không quá 5,4 px; vật cản mỏng nhất là 16 px để không bị xuyên.
+- `dt` tối đa 1/30 giây. Tốc độ 120 px/s nên mỗi bước không quá 4 px; vật cản mỏng nhất là 16 px để không bị xuyên.
 - Lối đi hẹp nhất là 28 px. Nhặt đồ theo bán kính 28 px tính từ chân, không cần chạm đúng sprite.
 
 ### Phase 2: Journal, mỗi ngày
@@ -164,7 +165,7 @@ Mỗi câu là `{ "text": "...", "conditions": [...] }`, một tới hai câu ng
 
 ### Đường kiếm lại laptop
 
-Quên laptop ở Phase 1 thì có event `phong-ben-du-laptop` (chỉ ra khi thiếu laptop, `weight` 40 nên thường gặp trong tuần đầu): đổi 2 mì, đổi 1 pin, hoặc trả công bằng 12 ấm và 12 nước mỗi người. Chuyến expedition cũng có thể nhặt được laptop. Lựa chọn trả công không có điều kiện, nên phòng hết đồ vẫn mượn được.
+Quên laptop ở Phase 1 thì có event `phong-ben-du-laptop` (chỉ ra khi thiếu laptop, `weight` 15 bot gặp trong 7 ngày đầu ở khoảng một nửa số ván): đổi 2 mì, đổi 1 pin, hoặc trả công bằng 12 ấm và 12 nước mỗi người. Chuyến expedition cũng có thể nhặt được laptop. Lựa chọn trả công không có điều kiện, nên phòng hết đồ vẫn mượn được.
 
 ### Đẩy người ra ngoài: `sendOut`
 
@@ -240,7 +241,7 @@ noel-cup-dien/
     validate.ts        kiểm tra content
     content.ts         load JSON
     scavenge.ts        Phase 1: bàn phím, ánh sáng, HUD (Canvas)
-    scene.ts           Phase 2: phòng trú ẩn toàn màn hình (Canvas)
+    scene.ts           Phase 2: phòng KTX toàn màn hình (Canvas)
     journal.ts         Phase 2: sổ tay bung ra, ba trang (DOM, <dialog>)
     sketch.ts          bộ cọ mực dùng chung
     furniture.ts       tranh nội thất, tra theo phần đầu của label trong room.json
@@ -264,7 +265,7 @@ Lệnh: `npm run dev`, `npm test`, `npm run validate:content`, `npm run build`. 
 - Biểu cảm nhân vật suy từ chỉ số: dưới `work.tiredBelow` là kiệt sức (kèm bong bóng nhu cầu), dưới nửa `statMax` là mệt. Không có chỉ số mood riêng.
 - Ba chỗ ngồi trong `scene.ts` (`SEATS`) dùng lần lượt theo thứ tự nhân vật: gù lưng ôm laptop, cuộn trong chăn, tựa tường. Có chăn bông thì người thứ hai quấn chăn vá dày thay cho tấm ga mỏng.
 - Mì, nước, pin xếp đống dưới sàn đúng theo kho, vẽ tối đa 8-10 món mỗi loại. Phòng không có nhãn cố định: rê chuột vào người, đồ vật hoặc đống đồ mới hiện tên và số lượng, còn lại xem trong sổ.
-- Ảnh nền phòng trú ẩn: đặt file `public/assets/shelter-bg.png`, tỉ lệ 16:9 (ví dụ 1920x1080), màn khác tỉ lệ sẽ bị cắt mép. Đống đồ, nhân vật, nến và lớp ánh sáng vẫn vẽ đè lên. Không có file thì dùng nền vẽ tay.
+- Ảnh nền phòng KTX: đặt file `public/assets/shelter-bg.png`, tỉ lệ 16:9 (ví dụ 1920x1080), màn khác tỉ lệ sẽ bị cắt mép. Đống đồ, nhân vật, nến và lớp ánh sáng vẫn vẽ đè lên. Không có file thì dùng nền vẽ tay.
 - Hệ điều hành bật giảm chuyển động thì game bỏ rung, nháy và hiệu ứng chuyển trang.
 - Sổ tay không bao giờ có thanh cuộn: khung giấy cao cố định, nội dung dài hơn thì thu nhỏ cho vừa (`shrink` trong `journal.ts`). Riêng danh sách nhật ký vẫn lăn chuột được để xem ngày cũ.
 - Cài đặt (`settings.ts`): nút góc màn hình hoặc Esc. Mở ra là đồng hồ Phase 1 và nhạc dừng và phòng bị che kín để không ngắm đồ lúc tạm dừng. Có âm lượng hiệu ứng, âm lượng nhạc nền và tắt hết tiếng, nhớ trong localStorage. Khi sổ đang mở, Esc đóng sổ trước.
