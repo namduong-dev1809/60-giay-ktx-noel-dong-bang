@@ -223,7 +223,7 @@ Lệnh: `npm run dev`, `npm test`, `npm run validate:content`, `npm run build`. 
 - Hệ điều hành bật giảm chuyển động thì game bỏ rung, nháy và hiệu ứng chuyển trang.
 - Sổ tay không bao giờ có thanh cuộn: khung giấy cao cố định, nội dung dài hơn thì thu nhỏ cho vừa (`shrink` trong `journal.ts`). Riêng danh sách nhật ký vẫn lăn chuột được để xem ngày cũ.
 - Cài đặt (`settings.ts`): nút góc màn hình hoặc Esc. Mở ra là đồng hồ Phase 1 dừng và phòng bị che kín để không ngắm đồ lúc tạm dừng. Có âm lượng hiệu ứng, âm lượng mưa gió và tắt hết tiếng, nhớ trong localStorage. Khi sổ đang mở, Esc đóng sổ trước.
-- Âm thanh: `audio.ts` ưu tiên `public/sfx/{page-flip,pickup,drop,power-out,tick,alarm,ambient-storm}.mp3`. Thiếu file nào thì dùng tiếng tổng hợp, riêng bão nền thì im. `tick.mp3` là một tiếng tích duy nhất vì game tự điều nhịp. Mức to nhỏ từng file nằm ở `LEVEL`. Nguồn (đều CC0, OpenGameArt): StarNinjas, Kenney, CleytonKauffman, AntumDeluge, Dub, Tsorthan Grove. Trang nghe lại ứng viên: `/sfx-review/index.html` khi chạy dev, không vào bản build.
+- Âm thanh: `audio.ts` ưu tiên `public/sfx/{page-flip,pickup,drop,power-out,tick,alarm,ambient-storm,heart,power-on,power-off}.mp3`. Thiếu file nào thì dùng tiếng tổng hợp, riêng bão nền thì im. Tiếng "tay đầy" (`sfx.full`) chỉ có bản tổng hợp, chủ ý. `tick.mp3` là một tiếng tích duy nhất vì game tự điều nhịp. Mức to nhỏ từng file nằm ở `LEVEL`. Nguồn (đều CC0, OpenGameArt): StarNinjas, Kenney, CleytonKauffman, AntumDeluge, Dub, Tsorthan Grove, bart, FunnyDude. Trang nghe lại ứng viên: `/sfx-review/index.html` (thêm `?cu` cho 7 âm chốt đợt đầu) khi chạy dev, không vào bản build.
 
 ## 7. Chưa làm trong slice
 

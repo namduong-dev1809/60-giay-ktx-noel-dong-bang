@@ -1,5 +1,5 @@
 // Ưu tiên file trong public/sfx/, file nào chưa có thì dùng tiếng tổng hợp bằng Web Audio.
-type Clip = "page-flip" | "pickup" | "drop" | "power-out" | "tick" | "alarm" | "ambient-storm";
+type Clip = "page-flip" | "pickup" | "drop" | "power-out" | "tick" | "alarm" | "ambient-storm" | "heart" | "power-on" | "power-off";
 // Vite liệt kê sẵn file đang có, nhờ vậy không gọi file thiếu và không sinh lỗi 404 trong console.
 const files = Object.keys(import.meta.glob("/public/sfx/*.mp3"));
 const clips = new Map<string, AudioBuffer>();
@@ -162,9 +162,9 @@ export const sfx = {
     for (const d of [0, 0.5]) tone("sawtooth", 520, 1040, 0.25, 0.3, d), tone("sawtooth", 1040, 520, 0.25, 0.3, d + 0.25);
     tone("sine", 140, 45, 0.5, 0.9, 1);
   },
-  heart: () => (tone("sine", 78, 42, 0.13, 0.9), tone("sine", 66, 38, 0.16, 0.7, 0.19)),
-  powerOn: () => (tone("sawtooth", 100, 104, 0.22, 0.14), noise(5200, 3000, 0.06, 0.25)),
-  powerOff: () => noise(2600, 500, 0.07, 0.3),
+  heart: () => void (play("heart") || (tone("sine", 78, 42, 0.13, 0.9), tone("sine", 66, 38, 0.16, 0.7, 0.19))),
+  powerOn: () => void (play("power-on") || (tone("sawtooth", 100, 104, 0.22, 0.14), noise(5200, 3000, 0.06, 0.25))),
+  powerOff: () => void (play("power-off") || noise(2600, 500, 0.07, 0.3)),
   /** Cầu dao sập: tiếng BỤP rồi điện tụt dần. */
   blackout: () => void (play("power-out") || (tone("sine", 150, 34, 0.5, 1), noise(900, 120, 0.22, 0.8), tone("sawtooth", 210, 28, 0.9, 0.16, 0.04))),
   page: () => void (play("page-flip", vary()) || (noise(900, 4200, 0.2, 0.4), noise(3200, 700, 0.18, 0.3, 0.16))),
