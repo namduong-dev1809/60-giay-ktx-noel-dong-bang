@@ -1,5 +1,7 @@
 # 60 Giây KTX: Noel Đóng Băng
 
+**[▶ Chơi ngay trên trình duyệt](https://60-giay-ktx-noel-dong-bang.vercel.app)** (cần máy tính có bàn phím, nên bật tiếng)
+
 Đêm 24/12, siêu bão băng ập xuống. Loa KTX hú còi: 60 giây nữa cắt cầu dao tổng, cửa chống băng ở khu sinh hoạt chung đóng sập. Nam, Minh và Chân phải vơ đồ chạy về phòng, rồi sống bằng những gì vơ được. Còn đồ án thì có sóng lại là phải nộp ngay.
 
 Game web 2D chơi một mình, tiếng Việt, lấy cảm hứng từ "60 Seconds!". Toàn bộ hình là nét mực vẽ bằng code trên Canvas.

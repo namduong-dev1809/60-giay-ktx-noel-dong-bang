@@ -20,7 +20,7 @@ const CANDLE: Pt = [306, 478];
 
 // Ảnh nền tuỳ chọn: thả file vào public/assets/shelter-bg.png. Không có thì dùng nền vẽ tay.
 const custom = new Image();
-custom.src = `${import.meta.env.BASE_URL}assets/shelter-bg.png`;
+if (Object.keys(import.meta.glob("/public/assets/shelter-bg.png")).length) custom.src = `${import.meta.env.BASE_URL}assets/shelter-bg.png`;
 
 let backdrop: HTMLCanvasElement | null = null;
 
