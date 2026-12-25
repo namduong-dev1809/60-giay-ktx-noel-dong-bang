@@ -4,7 +4,7 @@
 
 **Thắng là thoát được khỏi bão**
 - Nộp đồ án không còn kết thúc ván. Tin kêu cứu gửi kèm bài sẽ gọi đoàn cứu hộ tới sau vài ngày, đủ ba người lên xe mới là thắng.
-- Đường thắng thứ hai: bắt liên lạc với đội cứu hộ qua radio, không cần đồ án hay laptop.
+- Ba đường thắng khác không cần đồ án hay laptop: bắt liên lạc qua radio, ra hiệu cho xe phá băng, mở hành lang sang tòa đối diện có điện.
 - Bỏ nút chốt bản dở.
 
 **Nhân vật**
@@ -13,7 +13,7 @@
 
 **Khác**
 - Có người gõ cửa thì nghe tiếng gõ và thấy cửa phòng rung.
-- Thêm 5 sự kiện và 2 ending.
+- Thêm 24 sự kiện và 4 ending, nâng tổng số lên 104 và 23.
 
 ## V1.0.0
 

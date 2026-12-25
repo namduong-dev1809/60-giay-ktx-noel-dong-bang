@@ -117,3 +117,19 @@ test("validator: stress, knock, trait và fun sai kiểu", () => {
   assert.match(errors((c) => (c.items[0].fun = 1)), /chỉ dành cho tool/);
   assert.match(errors((c) => c.balance.expedition.outcomes[0].effects.push({ type: "rescue" })), /rescue chỉ dùng trong event/);
 });
+
+test("mỗi chuỗi cứu hộ: đi trọn đường không cần laptop, tốn ít nhất 10 ngày, ra đúng ending của nó", () => {
+  const chains = { "tan-so-cuu-ho": "song-truoc-hoc-sau", "xe-pha-bang-cong-truong": "xe-pha-bang-don-di", "lien-lac-toa-doi-dien": "lien-minh-lien-toa" };
+  for (const [first, ending] of Object.entries(chains)) {
+    const { c, s } = room(() => {}, []);
+    c.events.find((e) => e.id === "tan-so-cuu-ho")!.choices[0]!.outcomes.splice(1); // bỏ kết quả không ai nghe máy
+    let x: GameState = { ...s, day: 12, currentEvent: first };
+    while (x.phase === "journal" && x.day < 40) {
+      if (!x.currentEvent) { x = night(x, c, "rest"); continue; }
+      const open = c.events.find((e) => e.id === x.currentEvent)!.choices.filter((ch) => ch.conditions.every((k) => check(k, x)));
+      x = choose(x, (open.find((ch) => ch.outcomes.some((o) => o.effects.some((e) => e.type === "scheduleEvent" || e.type === "rescue"))))!.id, c);
+    }
+    assert.equal(x.ending, ending);
+    assert.ok(x.day - 12 >= 10, `${first}: ${x.day - 12} ngày`);
+  }
+});

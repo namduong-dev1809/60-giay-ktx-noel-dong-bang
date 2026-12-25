@@ -132,12 +132,12 @@ Kho không bao giờ âm. Cả nhóm cùng làm vẫn chỉ tốn nửa power. �
 
 **Phòng trống.** Mọi người ở phòng đều gục mà còn một người ngoài đường thì các ngày tự trôi tới khi người đó về.
 
-**Ngưỡng cân bằng.** Bot chạy trên `rules.ts`, không phải người thật. "Mới chơi": 14 slot đồ, chọn event ngẫu nhiên, gần cạn đồ mới đi kiếm, 1.000 ván. "Khá": 16 slot có 5 pin, mỗi ngày thử vài phương án trên ván giả lập rồi mới chọn, 196 ván, sai số khoảng ±6 điểm. Cả hai đều có sẵn laptop và chăn, và luôn kịp về cửa ở Phase 1. Thắng là đủ cả ba người lúc được cứu. Bot khá bị ngáo trung bình 1,7 lần mỗi ván, và bắt được liên lạc radio ở 6% số ván.
+**Ngưỡng cân bằng.** Bot chạy trên `rules.ts`, không phải người thật. "Mới chơi": 14 slot đồ, chọn event ngẫu nhiên, gần cạn đồ mới đi kiếm, 1.000 ván. "Khá": 16 slot có 5 pin, mỗi ngày thử vài phương án trên ván giả lập rồi mới chọn, 196 ván, sai số khoảng ±6 điểm. Cả hai đều có sẵn laptop và chăn, và luôn kịp về cửa ở Phase 1. Thắng là đủ cả ba người lúc được cứu. Bot khá bị ngáo trung bình 1,8 lần mỗi ván, mở được ít nhất một chuỗi cứu hộ ở 19% số ván, và 5% số ván thắng mà không nộp bài.
 
 | Cách chơi | Thắng | Một phần | Thua | Làm xong đồ án | Ngày thắng (p10 / trung vị / p90) | Ngày thua (trung vị) |
 |---|---|---|---|---|---|---|
-| Mới chơi | 1,9% | 5,6% | 92,5% | 6,8% | 24 / 29 / 43 | 33 |
-| Khá | 27,6% | 16,8% | 55,1% | 51% | 23 / 29 / 37 | 33 |
+| Mới chơi | 1,4% | 4,4% | 94,2% | 5,5% | 23 / 30 / 39 | 33 |
+| Khá | 32,7% | 16,3% | 51,0% | 46% | 23 / 29 / 35 | 32 |
 
 Một chuyến tay không trung bình mang về 2,7 món (gồm cả phần của outcome), người đi mất khoảng 49 ấm, 25 no, 31 nước và 24% về là ốm.
 
@@ -145,9 +145,13 @@ Một chuyến tay không trung bình mang về 2,7 món (gồm cả phần củ
 
 Không có giới hạn ngày. Game kết thúc khi mọi người đều gục, khi được cứu (effect `rescue`), hoặc khi kẹt ngoài cửa ở Phase 1. Nộp đồ án không kết thúc ván: bão vẫn còn đó.
 
-Có hai đường tới `rescue`, đi đường nào trước cũng được:
+Có bốn đường tới `rescue`, đi đường nào trước cũng được. Ba đường sau không cần laptop hay đồ án:
 1. **Đồ án:** làm đủ 100%, chờ sóng, nộp bài kèm tin kêu cứu (flag `da-nop-bai`), 3 ngày sau xe tới.
-2. **Cứu hộ:** `tan-so-cuu-ho` (từ ngày 12, 2 pin, 60% có người nghe, flag `cuu-ho-da-ghi-ten`), 5 ngày sau `den-hieu-san-thuong` (2 pin hoặc mất chăn bông), 6 ngày sau xe tới. Không cần laptop hay đồ án.
+2. **Radio:** `tan-so-cuu-ho` (từ ngày 12, 2 pin, 60% có người nghe, flag `cuu-ho-da-ghi-ten`), 5 ngày sau `den-hieu-san-thuong` (2 pin hoặc mất chăn bông), 6 ngày sau xe tới.
+3. **Xe phá băng:** `xe-pha-bang-cong-truong` (từ ngày 12, 1 pin), 5 ngày sau `phat-tin-hieu-xe-pha-bang` (mũ Noel, loa kẹo kéo hoặc 2 pin), 6 ngày sau xe tới.
+4. **Tòa đối diện:** `lien-lac-toa-doi-dien` (từ ngày 10, 1 mì), 5 ngày sau `mo-hanh-lang-tang-bon` (băng keo hoặc 2 pin), 6 ngày sau hành lang mở.
+
+Flag của ending riêng từng đường bật ngay trong kết quả có `rescue`, để ending luôn khớp với đường vừa đi.
 
 **Chờ sóng** (`balance.signal`). Đồ án đủ 100% thì chưa nộp được ngay: 2-4 ngày sau mới có event `co-song-tro-lai`, nộp tốn 1 pin và cần laptop. Không nộp được thì event hẹn lại sau 2-4 ngày nữa. Nộp xong thì tiến độ đứng yên và các event random có effect `progress` không ra nữa.
 
@@ -172,6 +176,8 @@ Người đang đi vắng lúc xe tới vẫn được đón. Xét ending theo `
 | Khách VIP khu KTX | Thắng | Cả 3 còn trụ, đã nộp bài, flag `chu-tro-quy-men` và `da-giup-hang-xom` |
 | Huyền thoại khu KTX | Thắng | Cả 3 còn trụ, đã nộp bài, flag `du-tiec-xom-tro`, được đón từ ngày 30 |
 | Noel trọn vẹn | Thắng | Cả 3 còn trụ, đã nộp bài |
+| Liên minh KTX liên tòa | Thắng | Cả 3 còn trụ, đi đường tòa đối diện (xét trước mọi ending thắng khác) |
+| Đoàn xe phá băng tới cổng | Thắng | Cả 3 còn trụ, chưa nộp bài, đi đường xe phá băng |
 | Sống trước, học sau | Thắng | Cả 3 còn trụ, chưa nộp bài, flag `cuu-ho-da-ghi-ten` |
 | Nộp bài thiếu người | Một phần | Được cứu, đã nộp bài, còn 1-2 người |
 | Hiệp ước gói mì | Một phần | Được cứu, chưa nộp bài, còn 1-2 người, flag `hoi-nhin-doi-noi-day` |
@@ -286,7 +292,7 @@ Thêm `"knock": true` vào event (cùng cấp với `title`). Khi event hiện r
 `{ "type": "rescue" }` kết thúc ván ngay, ending chọn theo `priority`. Mọi chuỗi nên kết ở event có sẵn `cuu-ho-toi-cong`: bước cuối chỉ cần `scheduleEvent` tới nó.
 
 - Mở đầu bằng event random, bật flag `cuu-ho-da-ghi-ten` (ending "Sống trước, học sau" cần flag này) rồi hẹn các bước sau.
-- Phải tốn hơn làm đồ án: ít nhất 10 ngày và 3-4 món từ lúc mở đầu. Rẻ hơn thì không ai làm đồ án nữa.
+- Phải tốn hơn làm đồ án: ít nhất 10 ngày và 2-4 món từ lúc mở đầu. Rẻ hơn thì không ai làm đồ án nữa.
 - Bước hẹn trước mà không đạt `conditions` thì bị bỏ, chuỗi đứt luôn. Nên để `conditions` của bước giữa rỗng và cho một lựa chọn miễn phí hẹn lại chính nó, như `den-hieu-san-thuong`.
 
 ### Đồ lạ: viết chỗ dùng
