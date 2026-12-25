@@ -101,8 +101,8 @@
     "id": "chu-tro-go-cua",
     "title": "Bác chủ trọ gõ cửa",
     "text": "Bác chủ trọ đi kiểm tra cầu dao, đèn pin yếu ớt, hỏi mượn tạm một cục sạc dự phòng. Cả phòng nháy nhau sợ bác nhắc tiền nhà.",
-    "trigger": { "type": "random", "weight": 3 },
-    "conditions": [{ "var": "day", "op": "<=", "value": 2 }],
+    "trigger": { "type": "random", "weight": 5 },
+    "conditions": [{ "var": "day", "op": "<=", "value": 3 }],
     "choices": [
       {
         "id": "cho-muon-pin",
@@ -115,7 +115,8 @@
             "effects": [
               { "type": "resource", "resource": "power", "delta": -1 },
               { "type": "setFlag", "flag": "cho-chu-tro-muon-pin", "value": true },
-              { "type": "scheduleEvent", "event": "chu-tro-tra-pin", "inDays": 2 }
+              { "type": "scheduleEvent", "event": "chu-tro-tra-pin", "inDays": 2 },
+              { "type": "setFlag", "flag": "chu-tro-quy-men", "value": true }
             ]
           },
           {
@@ -126,7 +127,8 @@
               { "type": "resource", "resource": "power", "delta": -1 },
               { "type": "resource", "resource": "food", "delta": 1 },
               { "type": "setFlag", "flag": "cho-chu-tro-muon-pin", "value": true },
-              { "type": "scheduleEvent", "event": "chu-tro-tra-pin", "inDays": 2 }
+              { "type": "scheduleEvent", "event": "chu-tro-tra-pin", "inDays": 2 },
+              { "type": "setFlag", "flag": "chu-tro-quy-men", "value": true }
             ]
           }
         ]
@@ -316,7 +318,7 @@
           {
             "weight": 4,
             "text": "Thấy mặt ai cũng phờ phạc vì đói, anh dúi vội gói bánh quy ăn dở vào tay trước khi phóng xe.",
-            "conditions": [{ "var": "min.satiety", "op": "<", "value": 45 }],
+            "conditions": [{ "var": "min.satiety", "op": "<=", "value": 50 }],
             "effects": [
               { "type": "resource", "resource": "power", "delta": -1 },
               { "type": "stat", "stat": "satiety", "target": "all", "delta": 10 },
@@ -616,7 +618,7 @@
           {
             "weight": 4,
             "text": "Người còn đủ ấm nên đầu óc tỉnh táo, tự vẽ thêm được cả bảng so sánh đẹp mắt.",
-            "conditions": [{ "var": "min.warmth", "op": ">=", "value": 60 }],
+            "conditions": [{ "var": "min.warmth", "op": ">=", "value": 45 }],
             "effects": [{ "type": "progress", "delta": 15 }]
           }
         ]
@@ -1018,7 +1020,7 @@
           {
             "weight": 4,
             "text": "Bụng no nên giữ nhiệt tốt hơn, thức đêm gõ xong mà không bị mất sức mấy.",
-            "conditions": [{ "var": "min.satiety", "op": ">=", "value": 60 }],
+            "conditions": [{ "var": "min.satiety", "op": ">=", "value": 50 }],
             "effects": [
               { "type": "resource", "resource": "power", "delta": -1 },
               { "type": "progress", "delta": 20 },
@@ -1936,8 +1938,7 @@
             "text": "Chân quấn chăn bông lẩm bẩm tính lãi suất bằng mì gói rồi phì cười bỏ qua.",
             "conditions": [{ "hasItem": "chan-bong" }],
             "effects": [
-              { "type": "stat", "stat": "warmth", "target": "all", "delta": 5 },
-              { "type": "setFlag", "flag": "hoi-nhin-doi-noi-day", "value": true }
+              { "type": "stat", "stat": "warmth", "target": "all", "delta": 5 }
             ]
           }
         ]
@@ -1977,8 +1978,7 @@
             "text": "Cả phòng đọc mà cười lăn, đỡ căng thẳng hẳn. Miễn code vẫn chạy đúng là được.",
             "effects": [
               { "type": "progress", "delta": 5 },
-              { "type": "stat", "stat": "warmth", "target": "all", "delta": 5 },
-              { "type": "setFlag", "flag": "hoi-nhin-doi-noi-day", "value": true }
+              { "type": "stat", "stat": "warmth", "target": "all", "delta": 5 }
             ]
           }
         ]
