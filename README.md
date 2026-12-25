@@ -67,5 +67,4 @@ Viết bằng TypeScript, Canvas 2D và DOM, build bằng Vite, không dùng gam
 ## Nguồn âm thanh
 
 - Hiệu ứng trong `public/sfx/`: CC0 từ OpenGameArt, tác giả StarNinjas, Kenney và CleytonKauffman.
-- **Nhạc nền `bgm-scavenge.mp3` và `bgm-shelter.mp3` là nhạc tạm lấy từ game "60 Seconds!", có bản quyền.** Phải thay hai file này và gỡ khỏi lịch sử git trước khi công khai repo hoặc phát hành game.
 - Font Patrick Hand, giấy phép SIL OFL.
