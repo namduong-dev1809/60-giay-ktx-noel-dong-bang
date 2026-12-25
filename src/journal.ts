@@ -112,11 +112,10 @@ export function runJournal(root: HTMLElement, c: Content, start: GameState, onEn
   function shrink(): void {
     const page = book.querySelector<HTMLElement>(".page"), leaf = book.querySelector<HTMLElement>(".leaf");
     if (!book.open || !page || !leaf) return;
-    const css = getComputedStyle(page);
-    const room = page.clientHeight - parseFloat(css.paddingTop) - parseFloat(css.paddingBottom);
+    // Không dùng getBoundingClientRect: lúc sổ đang bung ra, transform làm số đo nhỏ hơn thật.
     for (let z = 1; z >= 0.4; z -= 0.03) {
       leaf.style.zoom = String(z);
-      if (leaf.getBoundingClientRect().height <= room) return;
+      if (page.scrollHeight <= page.clientHeight) return;
     }
   }
   window.addEventListener("resize", function onResize() {
