@@ -1,0 +1,100 @@
+[
+  {
+    "id": "hang-xom-go-cua",
+    "title": "Tiếng gõ cửa",
+    "text": "Bạn phòng bên đứng ngoài hành lang tối om, môi tím lại, hỏi xin một bình nước.",
+    "trigger": { "type": "random", "weight": 3 },
+    "conditions": [{ "var": "day", "op": "<=", "value": 3 }],
+    "choices": [
+      {
+        "id": "cho-nuoc",
+        "text": "Đưa một bình nước",
+        "conditions": [{ "var": "res.water", "op": ">=", "value": 1 }],
+        "outcomes": [
+          {
+            "weight": 1,
+            "text": "Bạn ấy ôm bình nước, hứa sẽ quay lại.",
+            "effects": [
+              { "type": "resource", "resource": "water", "delta": -1 },
+              { "type": "setFlag", "flag": "da-giup-hang-xom", "value": true },
+              { "type": "scheduleEvent", "event": "hang-xom-tra-on", "inDays": 2 }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "tu-choi",
+        "text": "Xin lỗi, phòng mình cũng sắp hết",
+        "conditions": [],
+        "outcomes": [{ "weight": 1, "text": "Tiếng dép lê xa dần. Không ai nói gì một lúc lâu.", "effects": [] }]
+      }
+    ]
+  },
+  {
+    "id": "hang-xom-tra-on",
+    "title": "Quà Noel trước cửa",
+    "text": "Bạn phòng bên quay lại với một cái túi, bảo chọn một thứ thôi vì còn phải chia cho phòng khác.",
+    "trigger": { "type": "scheduled" },
+    "conditions": [],
+    "choices": [
+      {
+        "id": "lay-pin",
+        "text": "Lấy hai cục sạc",
+        "conditions": [],
+        "outcomes": [{ "weight": 1, "text": "Còn đầy pin. Đêm nay sáng hơn một chút.", "effects": [{ "type": "resource", "resource": "power", "delta": 2 }] }]
+      },
+      {
+        "id": "lay-do-an",
+        "text": "Lấy mì và nước",
+        "conditions": [],
+        "outcomes": [
+          {
+            "weight": 1,
+            "text": "Mì còn nguyên gói, nước còn nguyên bình.",
+            "effects": [
+              { "type": "resource", "resource": "food", "delta": 1 },
+              { "type": "resource", "resource": "water", "delta": 1 }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "sap-nguon",
+    "title": "Màn hình tắt phụt",
+    "text": "Laptop sập giữa lúc đang lưu. File đồ án mở lên toàn ký tự lạ.",
+    "trigger": { "type": "random", "weight": 2 },
+    "conditions": [{ "hasItem": "laptop" }, { "var": "progress", "op": ">=", "value": 30 }],
+    "choices": [
+      {
+        "id": "cuu-file",
+        "text": "Cắm sạc, ngồi khôi phục file",
+        "conditions": [{ "var": "res.power", "op": ">=", "value": 1 }],
+        "outcomes": [
+          { "weight": 3, "text": "Khôi phục được gần như toàn bộ.", "effects": [{ "type": "resource", "resource": "power", "delta": -1 }] },
+          {
+            "weight": 1,
+            "text": "Mất một phần, nhưng vẫn hơn làm lại.",
+            "effects": [
+              { "type": "resource", "resource": "power", "delta": -1 },
+              { "type": "progress", "delta": -10 }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "nho-hang-xom",
+        "text": "Nhờ bạn phòng bên, dân IT",
+        "conditions": [{ "flag": "da-giup-hang-xom" }],
+        "outcomes": [{ "weight": 1, "text": "Mười phút sau file mở lại bình thường. Tốt bụng đôi khi có lãi.", "effects": [] }]
+      },
+      {
+        "id": "lam-lai",
+        "text": "Kệ, viết lại đoạn bị mất",
+        "conditions": [],
+        "outcomes": [{ "weight": 1, "text": "Giữ được pin, mất mấy chục trang.", "effects": [{ "type": "progress", "delta": -20 }] }]
+      }
+    ]
+  }
+]

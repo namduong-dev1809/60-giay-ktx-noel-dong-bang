@@ -1,0 +1,6 @@
+[
+  { "id": "guc-het", "title": "Phòng tối", "text": "Sáng hôm sau, bác chủ trọ phá cửa và đưa cả ba lên trạm y tế.", "result": "lose", "priority": 100, "conditions": [{ "var": "aliveCount", "op": "==", "value": 0 }] },
+  { "id": "noel-tron-ven", "title": "Noel trọn vẹn", "text": "Điện có lại đúng lúc thanh upload chạy tới 100%. Ba đứa chia nhau gói mì cuối cùng.", "result": "win", "priority": 90, "conditions": [{ "var": "aliveCount", "op": ">=", "value": 3 }, { "var": "progress", "op": ">=", "value": 100 }] },
+  { "id": "nop-bai-thieu-nguoi", "title": "Nộp bài thiếu người", "text": "Bài đã nộp, trang bìa ghi ba cái tên. Trong phòng thì không còn đủ ba người.", "result": "partial", "priority": 80, "conditions": [{ "var": "progress", "op": ">=", "value": 100 }] },
+  { "id": "song-ma-rot-mon", "title": "Hẹn kỳ sau", "text": "Bão tan, người vẫn ổn, còn môn này thì học lại.", "result": "partial", "priority": 0, "conditions": [] }
+]

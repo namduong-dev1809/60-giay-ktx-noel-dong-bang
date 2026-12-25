@@ -1,0 +1,275 @@
+// Kiểm tra content JSON. Dùng chung cho `npm run validate:content` và lúc game load.
+import { blocked, reachable } from "./scavengeSim.ts";
+import { RESOURCES, STATS } from "./types.ts";
+import type { Balance, Content, Room } from "./types.ts";
+
+export const CONTENT_FILES = ["items", "events", "endings", "balance", "room"] as const;
+export type RawContent = Record<(typeof CONTENT_FILES)[number], unknown>;
+type Obj = Record<string, unknown>;
+
+const OPS = ["<", "<=", "==", ">=", ">"];
+const VARS = ["day", "progress", "aliveCount", ...RESOURCES.map((r) => `res.${r}`), ...STATS.map((s) => `min.${s}`)];
+const MODIFIERS = ["warmthDecay", "expeditionWarmthCost"];
+const ID = /^[a-z0-9]+(-[a-z0-9]+)*$/;
+
+export function validateContent(raw: RawContent): { errors: string[]; warnings: string[] } {
+  const errors: string[] = [];
+  const warnings: string[] = [];
+  const fail = (at: string, msg: string) => void errors.push(`${at}: ${msg}`);
+
+  // ----- Đọc kiểu cơ bản -----
+  const obj = (v: unknown, at: string, keys: string[]): Obj => {
+    if (typeof v !== "object" || v === null || Array.isArray(v)) return fail(at, "phải là object"), {};
+    for (const k of Object.keys(v)) if (!keys.includes(k)) fail(at, `trường lạ "${k}"`);
+    return v as Obj;
+  };
+  const list = (v: unknown, at: string, min = 0): unknown[] => {
+    if (!Array.isArray(v)) return fail(at, "phải là mảng"), [];
+    if (v.length < min) fail(at, `cần ít nhất ${min} phần tử`);
+    return v;
+  };
+  const str = (v: unknown, at: string): string => (typeof v === "string" && v.trim() ? v : (fail(at, "phải là chuỗi không rỗng"), ""));
+  const num = (v: unknown, at: string, min = -Infinity, max = Infinity): number => {
+    if (typeof v !== "number" || !Number.isFinite(v)) return fail(at, "phải là số"), 0;
+    if (v < min || v > max) fail(at, `${v} nằm ngoài khoảng ${min}..${max}`);
+    return v;
+  };
+  const int = (v: unknown, at: string, min?: number, max?: number): number => {
+    const n = num(v, at, min, max);
+    if (!Number.isInteger(n)) fail(at, `${n} phải là số nguyên`);
+    return n;
+  };
+  const oneOf = (v: unknown, options: readonly string[], at: string): void => {
+    if (!options.includes(v as string)) fail(at, `"${String(v)}" không hợp lệ, chỉ nhận: ${options.join(", ")}`);
+  };
+  /** Đọc id của cả danh sách, báo id sai dạng hoặc trùng. */
+  const ids = (v: unknown, at: string): Set<string> => {
+    const out = new Set<string>();
+    for (const [i, x] of (Array.isArray(v) ? v : []).entries()) {
+      const id = (x as Obj | null)?.id;
+      if (typeof id !== "string" || !ID.test(id)) fail(`${at}[${i}].id`, `"${String(id)}" phải là kebab-case không dấu`);
+      else if (out.has(id)) fail(`${at}[${i}].id`, `trùng id "${id}"`);
+      else out.add(id);
+    }
+    return out;
+  };
+  const ref = (v: unknown, known: Set<string>, what: string, at: string): void => {
+    if (typeof v !== "string" || !known.has(v)) fail(at, `${what} "${String(v)}" không tồn tại`);
+  };
+
+  // ----- Balance trước, vì các file khác cần giới hạn của nó -----
+  const b = obj(raw.balance, "balance", ["totalDays", "statMax", "progressMax", "scavenge", "characters", "decay", "rationGain", "heat", "work", "expedition", "effectLimits"]);
+  const totalDays = int(b.totalDays, "balance.totalDays", 1);
+  const statMax = num(b.statMax, "balance.statMax", 1);
+  const progressMax = num(b.progressMax, "balance.progressMax", 1);
+  const numbers = (v: unknown, at: string, keys: readonly string[], min = 0): void => {
+    const o = obj(v, at, [...keys]);
+    for (const k of keys) num(o[k], `${at}.${k}`, min);
+  };
+  const sc = obj(b.scavenge, "balance.scavenge", ["seconds", "carrySlots", "moveSpeed", "maxStep", "pickupRadius", "hitbox"]);
+  for (const k of ["seconds", "moveSpeed", "maxStep", "pickupRadius"]) num(sc[k], `balance.scavenge.${k}`, 0.001);
+  const carrySlots = int(sc.carrySlots, "balance.scavenge.carrySlots", 1);
+  numbers(sc.hitbox, "balance.scavenge.hitbox", ["w", "h"], 1);
+  numbers(b.decay, "balance.decay", STATS);
+  numbers(b.rationGain, "balance.rationGain", ["food", "water"]);
+  numbers(b.heat, "balance.heat", ["powerCost", "warmthGain"]);
+  numbers(b.effectLimits, "balance.effectLimits", ["resource", "stat", "progress"]);
+  const limits = (b.effectLimits ?? {}) as Balance["effectLimits"];
+
+  const itemIds = ids(raw.items, "items");
+  const eventIds = ids(raw.events, "events");
+  const charIds = ids(b.characters, "balance.characters");
+  ids(raw.endings, "endings");
+
+  for (const [i, v] of list(b.characters, "balance.characters", 1).entries()) {
+    const at = `balance.characters[${i}]`;
+    const o = obj(v, at, ["id", "name", "color", "start"]);
+    str(o.name, `${at}.name`);
+    if (!/^#[0-9a-f]{6}$/i.test(String(o.color))) fail(`${at}.color`, "phải có dạng #rrggbb");
+    const start = obj(o.start, `${at}.start`, [...STATS]);
+    for (const k of STATS) num(start[k], `${at}.start.${k}`, 1, statMax);
+  }
+  const work = obj(b.work, "balance.work", ["requiresItem", "powerCost", "progress", "warmthCost", "tiredBelow", "tiredMultiplier"]);
+  ref(work.requiresItem, itemIds, "item", "balance.work.requiresItem");
+  for (const k of ["powerCost", "progress", "warmthCost", "tiredBelow", "tiredMultiplier"]) num(work[k], `balance.work.${k}`, 0);
+
+  // ----- Condition và Effect -----
+  const flagsRead = new Map<string, string>();
+  const flagsSet = new Map<string, string>();
+  const chains = new Map<string, string[]>(); // event -> các event nó hẹn
+
+  const condition = (v: unknown, at: string): void => {
+    const o = obj(v, at, ["var", "op", "value", "hasItem", "flag", "not", "any"]);
+    const kinds = ["var", "hasItem", "flag", "not", "any"].filter((k) => k in o);
+    if (kinds.length !== 1) return fail(at, "phải có đúng một trong: var, hasItem, flag, not, any");
+    if (kinds[0] !== "var" && ("op" in o || "value" in o)) fail(at, "op và value chỉ đi với var");
+    if ("hasItem" in o) ref(o.hasItem, itemIds, "item", at);
+    else if ("flag" in o) flagsRead.set(str(o.flag, `${at}.flag`), at);
+    else if ("not" in o) condition(o.not, `${at}.not`);
+    else if ("any" in o) list(o.any, `${at}.any`, 1).forEach((x, i) => condition(x, `${at}.any[${i}]`));
+    else {
+      oneOf(o.var, VARS, `${at}.var`);
+      oneOf(o.op, OPS, `${at}.op`);
+      const max = o.var === "day" ? totalDays : o.var === "aliveCount" ? charIds.size : o.var === "progress" ? progressMax : String(o.var).startsWith("min.") ? statMax : Infinity;
+      num(o.value, `${at}.value`, 0, max);
+    }
+  };
+  const conditions = (v: unknown, at: string): number => {
+    const l = list(v, at);
+    l.forEach((x, i) => condition(x, `${at}[${i}]`));
+    return l.length;
+  };
+
+  const EFFECT_KEYS: Record<string, string[]> = {
+    resource: ["resource", "delta"], stat: ["stat", "target", "delta"], progress: ["delta"],
+    addItem: ["item"], removeItem: ["item"], setFlag: ["flag", "value"], scheduleEvent: ["event", "inDays"],
+  };
+  const effect = (v: unknown, at: string, from: string | null): void => {
+    const type = String((v as Obj | null)?.type);
+    if (!Object.hasOwn(EFFECT_KEYS, type)) return oneOf(type, Object.keys(EFFECT_KEYS), `${at}.type`);
+    const o = obj(v, at, ["type", ...EFFECT_KEYS[type]!]);
+    if (type === "resource") {
+      oneOf(o.resource, RESOURCES, `${at}.resource`);
+      int(o.delta, `${at}.delta`, -limits.resource, limits.resource);
+    } else if (type === "stat") {
+      oneOf(o.stat, STATS, `${at}.stat`);
+      num(o.delta, `${at}.delta`, -limits.stat, limits.stat);
+      if (o.target === "actor") {
+        if (from !== null) fail(`${at}.target`, `"actor" chỉ dùng trong expedition`);
+      } else if (o.target !== "all") ref(o.target, charIds, "nhân vật", `${at}.target`);
+    } else if (type === "progress") num(o.delta, `${at}.delta`, -limits.progress, limits.progress);
+    else if (type === "addItem" || type === "removeItem") {
+      ref(o.item, itemIds, "item", `${at}.item`);
+      if ((raw.items as Obj[]).find?.((x) => x?.id === o.item)?.kind === "supply") fail(`${at}.item`, `"${String(o.item)}" là supply, dùng effect resource`);
+    } else if (type === "setFlag") {
+      const flag = str(o.flag, `${at}.flag`);
+      if (typeof o.value !== "boolean") fail(`${at}.value`, "phải là true hoặc false");
+      if (o.value === true) flagsSet.set(flag, at);
+    } else {
+      ref(o.event, eventIds, "event", `${at}.event`);
+      int(o.inDays, `${at}.inDays`, 1, totalDays - 1);
+      const key = from ?? "";
+      chains.set(key, [...(chains.get(key) ?? []), String(o.event)]);
+    }
+  };
+  const outcome = (o: Obj, at: string, from: string | null): void => {
+    num(o.weight, `${at}.weight`, 0.001);
+    str(o.text, `${at}.text`);
+    list(o.effects, `${at}.effects`).forEach((e, i) => effect(e, `${at}.effects[${i}]`, from));
+  };
+
+  // ----- Items -----
+  let spawnTotal = 0;
+  for (const [i, v] of list(raw.items, "items", 1).entries()) {
+    const at = `items[${i}] ${String((v as Obj | null)?.id)}`;
+    const o = obj(v, at, ["id", "name", "description", "sprite", "slots", "spawnCount", "kind", "gives", "modifiers"]);
+    for (const k of ["name", "description", "sprite"]) str(o[k], `${at}.${k}`);
+    int(o.slots, `${at}.slots`, 1, carrySlots);
+    spawnTotal += int(o.spawnCount, `${at}.spawnCount`, 0);
+    oneOf(o.kind, ["supply", "tool"], `${at}.kind`);
+    if (o.kind === "supply") {
+      const g = obj(o.gives, `${at}.gives`, ["resource", "amount"]);
+      oneOf(g.resource, RESOURCES, `${at}.gives.resource`);
+      int(g.amount, `${at}.gives.amount`, 1);
+      if ("modifiers" in o) fail(at, "supply không có modifiers");
+    } else {
+      if ("gives" in o) fail(at, "tool không có gives");
+      if ("modifiers" in o) for (const [k, n] of Object.entries(obj(o.modifiers, `${at}.modifiers`, MODIFIERS))) num(n, `${at}.modifiers.${k}`);
+    }
+  }
+
+  // ----- Events -----
+  const roots: string[] = [];
+  const scheduledOnly: string[] = [];
+  for (const [i, v] of list(raw.events, "events").entries()) {
+    const id = String((v as Obj | null)?.id);
+    const at = `events[${i}] ${id}`;
+    const o = obj(v, at, ["id", "title", "text", "trigger", "conditions", "choices"]);
+    str(o.title, `${at}.title`);
+    str(o.text, `${at}.text`);
+    const t = obj(o.trigger, `${at}.trigger`, ["type", "weight"]);
+    oneOf(t.type, ["random", "scheduled"], `${at}.trigger.type`);
+    if (t.type === "random") num(t.weight, `${at}.trigger.weight`, 0.001), roots.push(id);
+    else scheduledOnly.push(id);
+    conditions(o.conditions, `${at}.conditions`);
+    const choices = list(o.choices, `${at}.choices`, 2);
+    if (choices.length > 4) fail(`${at}.choices`, "tối đa 4 lựa chọn");
+    ids(choices, `${at}.choices`);
+    let free = false;
+    for (const [j, cv] of choices.entries()) {
+      const cat = `${at}.choices[${j}]`;
+      const co = obj(cv, cat, ["id", "text", "conditions", "outcomes"]);
+      str(co.text, `${cat}.text`);
+      if (conditions(co.conditions, `${cat}.conditions`) === 0) free = true;
+      list(co.outcomes, `${cat}.outcomes`, 1).forEach((ov, k) => outcome(obj(ov, `${cat}.outcomes[${k}]`, ["weight", "text", "effects"]), `${cat}.outcomes[${k}]`, id));
+    }
+    if (!free) fail(`${at}.choices`, "cần ít nhất một lựa chọn có conditions rỗng, nếu không người chơi có thể bị kẹt");
+  }
+
+  // ----- Expedition -----
+  const ex = obj(b.expedition, "balance.expedition", ["maxPerDay", "warmthCost", "outcomes"]);
+  int(ex.maxPerDay, "balance.expedition.maxPerDay", 0);
+  num(ex.warmthCost, "balance.expedition.warmthCost", 0);
+  let freeOutcome = false;
+  for (const [i, v] of list(ex.outcomes, "balance.expedition.outcomes", 1).entries()) {
+    const at = `balance.expedition.outcomes[${i}]`;
+    const o = obj(v, at, ["weight", "conditions", "text", "effects"]);
+    if (conditions(o.conditions, `${at}.conditions`) === 0) freeOutcome = true;
+    outcome(o, at, null);
+  }
+  if (!freeOutcome) fail("balance.expedition.outcomes", "cần ít nhất một kết quả có conditions rỗng");
+
+  // ----- Endings -----
+  const endings = list(raw.endings, "endings", 1).map((v, i) => {
+    const at = `endings[${i}] ${String((v as Obj | null)?.id)}`;
+    const o = obj(v, at, ["id", "title", "text", "result", "priority", "conditions"]);
+    str(o.title, `${at}.title`);
+    str(o.text, `${at}.text`);
+    oneOf(o.result, ["win", "partial", "lose"], `${at}.result`);
+    return { at, priority: num(o.priority, `${at}.priority`), free: conditions(o.conditions, `${at}.conditions`) === 0 };
+  });
+  endings.sort((x, y) => y.priority - x.priority);
+  endings.forEach((e, i) => {
+    if (i > 0 && endings[i - 1]!.priority === e.priority) fail(e.at, `trùng priority ${e.priority} với ${endings[i - 1]!.at}`);
+    if (e.free && i < endings.length - 1) fail(e.at, "conditions rỗng nên che mất mọi ending có priority thấp hơn");
+  });
+  if (endings.length && !endings.at(-1)!.free) fail("endings", "ending có priority thấp nhất phải có conditions rỗng");
+
+  // ----- Flag mồ côi và chain đứt -----
+  for (const [flag, at] of flagsRead) if (!flagsSet.has(flag)) fail(at, `flag "${flag}" được đọc nhưng không nơi nào bật`);
+  for (const [flag, at] of flagsSet) if (!flagsRead.has(flag)) warnings.push(`${at}: flag "${flag}" được bật nhưng không nơi nào đọc`);
+  const live = new Set([...roots, ...(chains.get("") ?? [])]);
+  for (const id of live) for (const next of chains.get(id) ?? []) live.add(next); // Set duyệt cả phần tử vừa thêm
+  for (const id of scheduledOnly) if (!live.has(id)) fail(`events ${id}`, "chain đứt: không event nào chạy được dẫn tới event này");
+
+  // ----- Room -----
+  const r = obj(raw.room, "room", ["width", "height", "start", "door", "obstacles", "spawns"]);
+  num(r.width, "room.width", 1);
+  num(r.height, "room.height", 1);
+  numbers(r.start, "room.start", ["x", "y"]);
+  numbers(r.door, "room.door", ["x", "y", "w", "h"]);
+  for (const [i, v] of list(r.obstacles, "room.obstacles").entries()) {
+    const o = obj(v, `room.obstacles[${i}]`, ["x", "y", "w", "h", "label", "color"]);
+    for (const k of ["x", "y"]) num(o[k], `room.obstacles[${i}].${k}`, 0);
+    for (const k of ["w", "h"]) num(o[k], `room.obstacles[${i}].${k}`, 16);
+    str(o.label, `room.obstacles[${i}].label`);
+    str(o.color, `room.obstacles[${i}].color`);
+  }
+  const spawns = list(r.spawns, "room.spawns");
+  spawns.forEach((v, i) => numbers(v, `room.spawns[${i}]`, ["x", "y"]));
+  if (spawns.length < spawnTotal) fail("room.spawns", `có ${spawns.length} điểm nhưng items cần ${spawnTotal}`);
+
+  if (!errors.length) {
+    // Tới đây kiểu dữ liệu đã đúng nên cast an toàn.
+    const { room, balance } = raw as unknown as Content;
+    const { hitbox, pickupRadius } = balance.scavenge;
+    if (blocked(room, room.start, hitbox)) fail("room.start", "nằm trong vật cản");
+    const walk = reachable(room, hitbox);
+    const d = room.door;
+    if (!walk.some((p) => p.x > d.x && p.x < d.x + d.w && p.y > d.y && p.y < d.y + d.h)) fail("room.door", "không đi tới được");
+    room.spawns.forEach((q: Room["start"], i) => {
+      if (!walk.some((p) => Math.hypot(p.x - q.x, p.y - q.y) <= pickupRadius)) fail(`room.spawns[${i}]`, `(${q.x}, ${q.y}) không với tới được`);
+    });
+  }
+  return { errors, warnings };
+}

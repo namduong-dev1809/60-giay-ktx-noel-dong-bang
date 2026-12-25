@@ -1,0 +1,45 @@
+import { content as c, contentErrors } from "./content.ts";
+import { el } from "./dom.ts";
+import { journalLog, runJournal } from "./journal.ts";
+import { newGame, startJournal } from "./rules.ts";
+import { runScavenge } from "./scavenge.ts";
+import { slotsOf } from "./scavengeSim.ts";
+
+const root = document.getElementById("app")!;
+const card = (...children: (Node | string)[]) => root.replaceChildren(el("section", { class: "card" }, ...children));
+const button = (text: string, click: () => void, autofocus = true) => el("button", { type: "button", class: "primary", autofocus, click }, text);
+const show = (...children: (Node | string)[]) => (card(...children), root.querySelector<HTMLElement>("[autofocus]")?.focus());
+
+function title(): void {
+  const names = c.balance.characters.map((x) => x.name).join(", ");
+  show(
+    el("h1", {}, "Noel Cúp Điện"),
+    el("p", {}, `${names} kẹt trong phòng trọ vì bão lạnh. Điện vừa tắt, còn ${c.balance.totalDays} ngày là tới deadline đồ án.`),
+    el("p", {}, `Bạn có ${c.balance.scavenge.seconds} giây gom đồ, mỗi lượt cầm tối đa ${c.balance.scavenge.carrySlots} slot. Món ghi ×2 chiếm hai slot. Đồ còn trên tay lúc hết giờ sẽ mất.`),
+    el("p", { class: "note" }, "WASD hoặc phím mũi tên để chạy, Space hoặc E để nhặt."),
+    button("Bắt đầu", play),
+  );
+}
+
+function play(): void {
+  const seed = Number(new URLSearchParams(location.search).get("seed")) || Date.now(); // ?seed=1 để chơi lại đúng một ván
+  runScavenge(root, c, seed, (g) => {
+    const state = startJournal(newGame(c, seed), g.stored, c);
+    const count = c.items.map((it) => ({ it, n: g.stored.filter((id) => id === it.id).length })).filter((x) => x.n);
+    show(
+      el("h1", {}, "Hết giờ!"),
+      el("p", {}, `Bạn chạy được ${g.trips} lượt, cất ${slotsOf(g.stored, c)} slot đồ.${g.carry.length ? ` Rơi mất ${g.carry.length} món còn trên tay.` : ""}`),
+      el("ul", { class: "haul" }, ...count.map(({ it, n }) => el("li", {}, `${it.sprite} ${it.name} × ${n}`))),
+      button("Mở sổ tay", () =>
+        runJournal(root, c, state, (s) => {
+          const e = c.endings.find((x) => x.id === s.ending)!;
+          show(el("p", { class: `result ${e.result}` }, { win: "Thắng", partial: "Một phần", lose: "Thua" }[e.result]), el("h1", {}, e.title), el("p", {}, e.text), el("p", { class: "note" }, `Đồ án: ${s.progress}%`), journalLog(s), button("Chơi lại", title));
+        }),
+        false, // đang bấm Space lúc hết giờ thì không được nhảy qua màn tổng kết
+      ),
+    );
+  });
+}
+
+if (contentErrors.length) card(el("h1", {}, "Content có lỗi"), el("ul", {}, ...contentErrors.map((e) => el("li", {}, e))));
+else title();

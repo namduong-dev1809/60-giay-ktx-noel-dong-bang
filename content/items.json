@@ -1,0 +1,8 @@
+[
+  { "id": "mi-goi", "name": "Mì gói", "description": "Bữa tối, bữa sáng, và cả bữa Noel.", "sprite": "🍜", "slots": 1, "spawnCount": 6, "kind": "supply", "gives": { "resource": "food", "amount": 1 } },
+  { "id": "binh-nuoc", "name": "Bình nước", "description": "Máy bơm tắt theo điện rồi, còn bao nhiêu quý bấy nhiêu.", "sprite": "💧", "slots": 1, "spawnCount": 10, "kind": "supply", "gives": { "resource": "water", "amount": 1 } },
+  { "id": "sac-du-phong", "name": "Sạc dự phòng", "description": "Nuôi laptop hoặc nuôi túi sưởi, không nuôi được cả hai.", "sprite": "🔋", "slots": 1, "spawnCount": 6, "kind": "supply", "gives": { "resource": "power", "amount": 1 } },
+  { "id": "chan-bong", "name": "Chăn bông", "description": "To, nặng, ấm. Đêm mất ít nhiệt hơn.", "sprite": "🛌", "slots": 2, "spawnCount": 1, "kind": "tool", "modifiers": { "warmthDecay": -7 } },
+  { "id": "laptop", "name": "Laptop", "description": "Đồ án nằm hết trong này. Chưa backup.", "sprite": "💻", "slots": 2, "spawnCount": 1, "kind": "tool" },
+  { "id": "ao-mua", "name": "Áo mưa", "description": "Ra ngoài đỡ ướt, đỡ lạnh.", "sprite": "🧥", "slots": 1, "spawnCount": 1, "kind": "tool", "modifiers": { "expeditionWarmthCost": -15 } }
+]

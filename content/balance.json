@@ -1,0 +1,27 @@
+{
+  "totalDays": 5,
+  "statMax": 100,
+  "progressMax": 100,
+  "scavenge": { "seconds": 60, "carrySlots": 4, "moveSpeed": 130, "maxStep": 0.0333, "pickupRadius": 28, "hitbox": { "w": 16, "h": 10 } },
+  "characters": [
+    { "id": "nam", "name": "Nam", "color": "#d94f4f", "start": { "satiety": 70, "hydration": 70, "warmth": 80 } },
+    { "id": "minh", "name": "Minh", "color": "#4f8fd9", "start": { "satiety": 70, "hydration": 70, "warmth": 80 } },
+    { "id": "chan", "name": "Chân", "color": "#58b368", "start": { "satiety": 70, "hydration": 70, "warmth": 80 } }
+  ],
+  "decay": { "satiety": 20, "hydration": 30, "warmth": 15 },
+  "rationGain": { "food": 40, "water": 50 },
+  "heat": { "powerCost": 1, "warmthGain": 20 },
+  "work": { "requiresItem": "laptop", "powerCost": 1, "progress": 10, "warmthCost": 5, "tiredBelow": 30, "tiredMultiplier": 0.5 },
+  "expedition": {
+    "maxPerDay": 1,
+    "warmthCost": 25,
+    "outcomes": [
+      { "weight": 3, "conditions": [], "text": "Tạp hoá đầu hẻm còn hé cửa, mua được hai gói mì.", "effects": [{ "type": "resource", "resource": "food", "delta": 2 }] },
+      { "weight": 3, "conditions": [], "text": "Xách về được hai bình nước.", "effects": [{ "type": "resource", "resource": "water", "delta": 2 }] },
+      { "weight": 2, "conditions": [], "text": "Mượn được một cục sạc còn đầy.", "effects": [{ "type": "resource", "resource": "power", "delta": 1 }] },
+      { "weight": 3, "conditions": [{ "not": { "hasItem": "laptop" } }], "text": "Thư viện khoa cho mượn một chiếc laptop cũ. May mà đồ án có trên mail.", "effects": [{ "type": "addItem", "item": "laptop" }] },
+      { "weight": 2, "conditions": [], "text": "Đường ngập, phải quay về tay không.", "effects": [{ "type": "stat", "stat": "warmth", "target": "actor", "delta": -10 }] }
+    ]
+  },
+  "effectLimits": { "resource": 2, "stat": 20, "progress": 20 }
+}
