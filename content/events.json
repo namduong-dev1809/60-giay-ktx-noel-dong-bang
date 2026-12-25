@@ -100,7 +100,7 @@
   {
     "id": "chu-tro-go-cua",
     "title": "Bác chủ trọ gõ cửa",
-    "text": "Bác chủ trọ đi kiểm tra cầu dao, đèn pin yếu ớt, hỏi mượn tạm một cục sạc dự phòng. Chân nháy mắt sợ bác nhắc tiền nhà.",
+    "text": "Bác chủ trọ đi kiểm tra cầu dao, đèn pin yếu ớt, hỏi mượn tạm một cục sạc dự phòng. Cả phòng nháy nhau sợ bác nhắc tiền nhà.",
     "trigger": { "type": "random", "weight": 3 },
     "conditions": [{ "var": "day", "op": "<=", "value": 2 }],
     "choices": [
@@ -110,10 +110,21 @@
         "conditions": [{ "var": "res.power", "op": ">=", "value": 1 }],
         "outcomes": [
           {
-            "weight": 1,
+            "weight": 2,
             "text": "Bác cười hiền, bảo mai ra đầu hẻm sạc ké máy phát rồi trả gấp đôi.",
             "effects": [
               { "type": "resource", "resource": "power", "delta": -1 },
+              { "type": "setFlag", "flag": "cho-chu-tro-muon-pin", "value": true },
+              { "type": "scheduleEvent", "event": "chu-tro-tra-pin", "inDays": 2 }
+            ]
+          },
+          {
+            "weight": 4,
+            "text": "Thấy kho sạc còn dư, bác mượn xong tặng liền một gói mì dự phòng rồi mới xuống lầu.",
+            "conditions": [{ "var": "res.power", "op": ">=", "value": 4 }],
+            "effects": [
+              { "type": "resource", "resource": "power", "delta": -1 },
+              { "type": "resource", "resource": "food", "delta": 1 },
               { "type": "setFlag", "flag": "cho-chu-tro-muon-pin", "value": true },
               { "type": "scheduleEvent", "event": "chu-tro-tra-pin", "inDays": 2 }
             ]
@@ -142,9 +153,15 @@
         "conditions": [],
         "outcomes": [
           {
-            "weight": 1,
+            "weight": 2,
             "text": "Bác gật đầu dặn đừng đốt bếp cồn trong phòng rồi đi tiếp xuống cầu thang.",
             "effects": []
+          },
+          {
+            "weight": 4,
+            "text": "Bác thấy phòng lạnh cóng nên lấy thêm tấm bìa cứng chặn chân cửa giúp trước khi đi.",
+            "conditions": [{ "var": "min.warmth", "op": "<", "value": 45 }],
+            "effects": [{ "type": "stat", "stat": "warmth", "target": "all", "delta": 10 }]
           }
         ]
       }
@@ -164,7 +181,7 @@
         "outcomes": [
           {
             "weight": 1,
-            "text": "Nam mừng rơn ôm ngay cục sạc. Bác dặn mai có đợt hàng sẽ mang lên.",
+            "text": "Ôm ngay cục sạc đầy pin mà nhẹ cả người. Bác dặn mai có đợt hàng sẽ mang lên.",
             "effects": [
               { "type": "resource", "resource": "power", "delta": 2 },
               { "type": "scheduleEvent", "event": "chu-tro-ship-mi", "inDays": 1 }
@@ -178,11 +195,20 @@
         "conditions": [],
         "outcomes": [
           {
-            "weight": 1,
-            "text": "Chân ôm bình nước ấm áp sát má. Cả phòng ấm lên trông thấy.",
+            "weight": 2,
+            "text": "Ôm bình nước ấm áp sát tay, cả phòng ấm lên trông thấy.",
             "effects": [
               { "type": "resource", "resource": "water", "delta": 2 },
               { "type": "stat", "stat": "warmth", "target": "all", "delta": 10 }
+            ]
+          },
+          {
+            "weight": 4,
+            "text": "Ôm bình nước nóng rúc vào chăn bông, hơi ấm giữ được tới tận sáng hôm sau.",
+            "conditions": [{ "hasItem": "chan-bong" }],
+            "effects": [
+              { "type": "resource", "resource": "water", "delta": 2 },
+              { "type": "stat", "stat": "warmth", "target": "all", "delta": 15 }
             ]
           }
         ]
@@ -203,26 +229,35 @@
         "outcomes": [
           {
             "weight": 1,
-            "text": "Mười phút xong gọn. Bác vui quá dúi thêm cho Nam gói trà gừng.",
+            "text": "Mười phút xong gọn. Bác vui quá dúi thêm mấy gói trà gừng.",
             "effects": [
               { "type": "resource", "resource": "power", "delta": -1 },
               { "type": "resource", "resource": "food", "delta": 2 },
-              { "type": "stat", "stat": "warmth", "target": "nam", "delta": 10 }
+              { "type": "stat", "stat": "warmth", "target": "all", "delta": 5 }
             ]
           }
         ]
       },
       {
         "id": "nam-mo-tay",
-        "text": "Nam bỏ dở đồ án ngồi mò tay cho bác",
+        "text": "Bỏ dở đồ án ngồi mò tay sửa giúp bác",
         "conditions": [],
         "outcomes": [
           {
-            "weight": 1,
-            "text": "Máy chạy lại bình thường, Minh ôm hai gói mì cười tít, còn Nam tiếc đứt ruột buổi sáng.",
+            "weight": 2,
+            "text": "Máy chạy lại bình thường, có hai gói mì mà tiếc đứt ruột cả buổi sáng.",
             "effects": [
               { "type": "resource", "resource": "food", "delta": 2 },
               { "type": "progress", "delta": -10 }
+            ]
+          },
+          {
+            "weight": 4,
+            "text": "Đồ án đã hòm hòm nên tâm lý thoải mái, mò loáng cái đã sửa xong điện thoại cho bác.",
+            "conditions": [{ "var": "progress", "op": ">=", "value": 60 }],
+            "effects": [
+              { "type": "resource", "resource": "food", "delta": 2 },
+              { "type": "progress", "delta": -5 }
             ]
           }
         ]
@@ -244,7 +279,7 @@
   {
     "id": "shipper-lac-duong",
     "title": "Anh shipper lạc đường",
-    "text": "Dưới mái hiên có anh shipper ướt sũng, điện thoại sập nguồn không gọi được khách. Minh thò đầu ra hóng chuyện.",
+    "text": "Dưới mái hiên có anh shipper ướt sũng, điện thoại sập nguồn không gọi được khách. Ngoài ban công gió tạt lạnh buốt.",
     "trigger": { "type": "random", "weight": 3 },
     "conditions": [{ "var": "day", "op": "<=", "value": 2 }],
     "choices": [
@@ -270,10 +305,21 @@
         "conditions": [{ "var": "res.power", "op": ">=", "value": 1 }],
         "outcomes": [
           {
-            "weight": 1,
+            "weight": 2,
             "text": "Điện thoại lên nguồn, anh nhớ số phòng rồi phóng xe đi ngay.",
             "effects": [
               { "type": "resource", "resource": "power", "delta": -1 },
+              { "type": "setFlag", "flag": "giup-shipper-sac", "value": true },
+              { "type": "scheduleEvent", "event": "shipper-quay-lai", "inDays": 2 }
+            ]
+          },
+          {
+            "weight": 4,
+            "text": "Thấy mặt ai cũng phờ phạc vì đói, anh dúi vội gói bánh quy ăn dở vào tay trước khi phóng xe.",
+            "conditions": [{ "var": "min.satiety", "op": "<", "value": 45 }],
+            "effects": [
+              { "type": "resource", "resource": "power", "delta": -1 },
+              { "type": "stat", "stat": "satiety", "target": "all", "delta": 10 },
               { "type": "setFlag", "flag": "giup-shipper-sac", "value": true },
               { "type": "scheduleEvent", "event": "shipper-quay-lai", "inDays": 2 }
             ]
@@ -286,9 +332,15 @@
         "conditions": [],
         "outcomes": [
           {
-            "weight": 1,
-            "text": "Gió tạt thẳng vào mặt. Chân đóng vội cửa, răng đánh lập cập.",
-            "effects": [{ "type": "stat", "stat": "warmth", "target": "chan", "delta": -10 }]
+            "weight": 2,
+            "text": "Gió tạt thẳng vào mặt. Đóng vội cửa lại mà ai cũng lạnh run.",
+            "effects": [{ "type": "stat", "stat": "warmth", "target": "all", "delta": -5 }]
+          },
+          {
+            "weight": 4,
+            "text": "Khoác tạm áo mưa ra ban công chỉ đường nên đỡ dính nước tạt, không bị mất nhiệt.",
+            "conditions": [{ "hasItem": "ao-mua" }],
+            "effects": []
           }
         ]
       }
@@ -308,11 +360,11 @@
         "outcomes": [
           {
             "weight": 1,
-            "text": "Áo mưa được gấp gọn gàng, kèm hai gói mì. Minh đòi ăn sống ngay một góc.",
+            "text": "Áo mưa được gấp gọn gàng, kèm hai gói mì. Đói quá nên bẻ luôn một góc ăn sống.",
             "effects": [
               { "type": "addItem", "item": "ao-mua" },
               { "type": "resource", "resource": "food", "delta": 2 },
-              { "type": "stat", "stat": "satiety", "target": "minh", "delta": 10 }
+              { "type": "stat", "stat": "satiety", "target": "all", "delta": 5 }
             ]
           }
         ]
@@ -324,7 +376,7 @@
         "outcomes": [
           {
             "weight": 1,
-            "text": "Ba đứa chuyền tay nhau uống trà gừng, người ấm rần rần.",
+            "text": "Cả phòng chuyền tay nhau uống trà gừng, người ấm rần rần.",
             "effects": [
               { "type": "resource", "resource": "water", "delta": 2 },
               { "type": "stat", "stat": "warmth", "target": "all", "delta": 15 }
@@ -338,9 +390,15 @@
         "conditions": [],
         "outcomes": [
           {
-            "weight": 1,
+            "weight": 2,
             "text": "Anh rút cục sạc dự phòng trong cốp xe đưa luôn, bảo mình có cái khác rồi.",
             "effects": [{ "type": "resource", "resource": "power", "delta": 1 }]
+          },
+          {
+            "weight": 5,
+            "text": "Nghe phòng cạn sạch pin, anh thương tình để lại hẳn hai cục sạc dự phòng mới tinh.",
+            "conditions": [{ "var": "res.power", "op": "==", "value": 0 }],
+            "effects": [{ "type": "resource", "resource": "power", "delta": 2 }]
           }
         ]
       }
@@ -360,8 +418,8 @@
         "outcomes": [
           {
             "weight": 1,
-            "text": "Nam và Minh phối hợp như đội đặc nhiệm. Con chuột bị tiễn gọn gàng.",
-            "effects": [{ "type": "stat", "stat": "warmth", "target": "minh", "delta": 10 }]
+            "text": "Phối hợp nhịp nhàng như đội đặc nhiệm. Con chuột bị tiễn gọn gàng, chạy một vòng cũng ấm người.",
+            "effects": [{ "type": "stat", "stat": "warmth", "target": "all", "delta": 5 }]
           }
         ]
       },
@@ -371,9 +429,15 @@
         "conditions": [{ "var": "res.food", "op": ">=", "value": 1 }],
         "outcomes": [
           {
-            "weight": 1,
-            "text": "Mất một gói mì nhưng đóng được cửa ngay. Chân thở phào nhẹ nhõm.",
+            "weight": 2,
+            "text": "Mất một gói mì nhưng đóng được cửa ngay. Cả phòng thở phào nhẹ nhõm.",
             "effects": [{ "type": "resource", "resource": "food", "delta": -1 }]
+          },
+          {
+            "weight": 4,
+            "text": "Chỉ cần bẻ mẩu vụn dưới đáy thùng là dụ được nó ra ngoài, không tốn nguyên gói mì.",
+            "conditions": [{ "var": "res.food", "op": ">=", "value": 4 }],
+            "effects": []
           }
         ]
       },
@@ -384,8 +448,8 @@
         "outcomes": [
           {
             "weight": 3,
-            "text": "Nó chạy mất hút ra khe cửa, nhưng Chân đập trúng chân bàn lạnh cóng cả tay.",
-            "effects": [{ "type": "stat", "stat": "warmth", "target": "chan", "delta": -10 }]
+            "text": "Nó chạy mất hút ra khe cửa, nhưng quơ chổi trúng chân bàn lạnh cóng cả tay.",
+            "effects": [{ "type": "stat", "stat": "warmth", "target": "all", "delta": -5 }]
           },
           {
             "weight": 2,
@@ -394,6 +458,12 @@
               { "type": "setFlag", "flag": "chuot-con-trong-phong", "value": true },
               { "type": "scheduleEvent", "event": "chuot-can-day", "inDays": 2 }
             ]
+          },
+          {
+            "weight": 6,
+            "text": "Chưa kịp vung chổi, con mèo mướp đã lao ra vồ trượt làm chuột sợ chết khiếp chạy mất dép.",
+            "conditions": [{ "flag": "meo-o-lai" }],
+            "effects": [{ "type": "stat", "stat": "warmth", "target": "all", "delta": 5 }]
           }
         ]
       }
@@ -416,7 +486,7 @@
             "text": "Ánh sáng chói làm nó hoảng loạn chạy thẳng ra ngoài. Tốn chút pin mà yên tâm.",
             "effects": [
               { "type": "resource", "resource": "power", "delta": -1 },
-              { "type": "stat", "stat": "warmth", "target": "minh", "delta": -5 }
+              { "type": "stat", "stat": "warmth", "target": "all", "delta": -5 }
             ]
           }
         ]
@@ -428,7 +498,7 @@
         "outcomes": [
           {
             "weight": 1,
-            "text": "Nam bảo vệ được đồ án, nhưng sáng ra gói mì bị khoét mất một lỗ to tướng.",
+            "text": "Bảo vệ được đồ án, nhưng sáng ra gói mì bị khoét mất một lỗ to tướng.",
             "effects": [{ "type": "resource", "resource": "food", "delta": -1 }]
           }
         ]
@@ -439,12 +509,18 @@
         "conditions": [],
         "outcomes": [
           {
-            "weight": 1,
+            "weight": 2,
             "text": "Chuột chạy thoát, còn cả phòng làm đổ đồ và đụng tắt máy mất đoạn bài chưa lưu.",
             "effects": [
               { "type": "progress", "delta": -15 },
               { "type": "stat", "stat": "satiety", "target": "all", "delta": -10 }
             ]
+          },
+          {
+            "weight": 4,
+            "text": "Quăng đại tấm áo mưa phủ lên con chuột rồi tống thẳng ra cửa, cứu kịp dây máy.",
+            "conditions": [{ "hasItem": "ao-mua" }],
+            "effects": [{ "type": "progress", "delta": -5 }]
           }
         ]
       }
@@ -453,7 +529,7 @@
   {
     "id": "ban-cung-lop-nhan-tin",
     "title": "Tin nhắn từ lớp trưởng",
-    "text": "Lớp trưởng nhắn gấp: nhóm bên kia mất sạch sườn báo cáo, xin mượn dàn ý của nhóm Nam tham khảo qua bão.",
+    "text": "Lớp trưởng nhắn gấp: nhóm bên kia mất sạch sườn báo cáo, xin mượn dàn ý của nhóm tham khảo qua bão.",
     "trigger": { "type": "random", "weight": 3 },
     "conditions": [{ "hasItem": "laptop" }, { "var": "day", "op": "<=", "value": 3 }],
     "choices": [
@@ -479,21 +555,27 @@
         "conditions": [],
         "outcomes": [
           {
-            "weight": 1,
-            "text": "Tiện tay rà lại ghi chú, Nam phát hiện thêm một ý hay cho chương kết.",
+            "weight": 2,
+            "text": "Tiện tay rà lại ghi chú, phát hiện thêm một ý hay cho chương kết.",
             "effects": [{ "type": "progress", "delta": 5 }]
+          },
+          {
+            "weight": 4,
+            "text": "Bản nháp đã khá chi tiết, chụp gửi xong tiện tay hoàn thiện thêm hẳn một mục nhỏ.",
+            "conditions": [{ "var": "progress", "op": ">=", "value": 50 }],
+            "effects": [{ "type": "progress", "delta": 10 }]
           }
         ]
       },
       {
         "id": "tu-choi-kheo",
-        "text": "Chân bảo từ chối khéo kẻo trùng đạo văn",
+        "text": "Từ chối khéo kẻo bị tính trùng đạo văn",
         "conditions": [],
         "outcomes": [
           {
             "weight": 1,
-            "text": "Nam hơi áy náy, hai đứa tranh luận nhỏ tiếng một hồi khiến không khí hơi căng.",
-            "effects": [{ "type": "stat", "stat": "warmth", "target": "nam", "delta": -5 }]
+            "text": "Hơi áy náy, cả phòng bàn ra tán vào một hồi khiến không khí hơi căng.",
+            "effects": [{ "type": "stat", "stat": "warmth", "target": "all", "delta": -5 }]
           }
         ]
       }
@@ -513,7 +595,7 @@
         "outcomes": [
           {
             "weight": 1,
-            "text": "Tiến độ nhảy vọt. Nam thở phào như vừa trút được tảng đá trên vai.",
+            "text": "Tiến độ nhảy vọt. Cả phòng thở phào như vừa trút được tảng đá trên vai.",
             "effects": [
               { "type": "resource", "resource": "power", "delta": -1 },
               { "type": "progress", "delta": 20 }
@@ -527,9 +609,15 @@
         "conditions": [],
         "outcomes": [
           {
-            "weight": 1,
+            "weight": 2,
             "text": "Đỡ được cả buổi vẽ hình mà không hao cục sạc nào.",
             "effects": [{ "type": "progress", "delta": 10 }]
+          },
+          {
+            "weight": 4,
+            "text": "Người còn đủ ấm nên đầu óc tỉnh táo, tự vẽ thêm được cả bảng so sánh đẹp mắt.",
+            "conditions": [{ "var": "min.warmth", "op": ">=", "value": 60 }],
+            "effects": [{ "type": "progress", "delta": 15 }]
           }
         ]
       }
@@ -538,21 +626,31 @@
   {
     "id": "loa-keo-hang-xom",
     "title": "Loa kẹo kéo xuyên tường",
-    "text": "Phòng cuối dãy kéo loa kẹo kéo chạy ắc-quy hát nhạc Noel remix ầm ầm. Nam ôm đầu không viết nổi một chữ.",
+    "text": "Phòng cuối dãy kéo loa kẹo kéo chạy ắc-quy hát nhạc Noel remix ầm ầm. Không thể viết nổi một chữ.",
     "trigger": { "type": "random", "weight": 3 },
     "conditions": [],
     "choices": [
       {
         "id": "gop-mi-xin-giam-loa",
-        "text": "Minh mang gói mì sang giao lưu xin mở nhỏ lại",
+        "text": "Mang gói mì sang giao lưu xin mở nhỏ lại",
         "conditions": [{ "var": "res.food", "op": ">=", "value": 1 }],
         "outcomes": [
           {
-            "weight": 1,
-            "text": "Chiến thuật ngoại giao thành công. Minh được mời ké trà nóng, Nam yên tĩnh gõ bài.",
+            "weight": 2,
+            "text": "Chiến thuật ngoại giao thành công. Được mời ké ấm trà nóng, phòng lại yên tĩnh làm bài.",
             "effects": [
               { "type": "resource", "resource": "food", "delta": -1 },
-              { "type": "stat", "stat": "warmth", "target": "minh", "delta": 15 },
+              { "type": "stat", "stat": "warmth", "target": "all", "delta": 10 },
+              { "type": "progress", "delta": 10 }
+            ]
+          },
+          {
+            "weight": 4,
+            "text": "Bão kéo dài ai cũng mệt, tặng gói mì là phòng kia tắt hẳn loa rồi cho lại bình nước.",
+            "conditions": [{ "var": "day", "op": ">=", "value": 4 }],
+            "effects": [
+              { "type": "resource", "resource": "food", "delta": -1 },
+              { "type": "resource", "resource": "water", "delta": 1 },
               { "type": "progress", "delta": 10 }
             ]
           }
@@ -560,7 +658,7 @@
       },
       {
         "id": "chui-chan-bit-tai",
-        "text": "Cả ba chui chung vào chăn bông bịt tai ngủ sớm",
+        "text": "Chui chung vào chăn bông bịt tai ngủ sớm",
         "conditions": [{ "hasItem": "chan-bong" }],
         "outcomes": [
           {
@@ -575,16 +673,16 @@
       },
       {
         "id": "deo-tai-nghe-code",
-        "text": "Nam mở laptop bật nhạc trắng át tiếng loa",
+        "text": "Mở laptop bật nhạc trắng át tiếng loa",
         "conditions": [{ "hasItem": "laptop" }, { "var": "res.power", "op": ">=", "value": 1 }],
         "outcomes": [
           {
             "weight": 1,
-            "text": "Xong được thêm một mục báo cáo, nhưng pin tụt và tay Nam cóng cứng.",
+            "text": "Xong được thêm một mục báo cáo, nhưng pin tụt và ngồi ngoài gió lạnh cóng tay.",
             "effects": [
               { "type": "resource", "resource": "power", "delta": -1 },
               { "type": "progress", "delta": 10 },
-              { "type": "stat", "stat": "warmth", "target": "nam", "delta": -10 }
+              { "type": "stat", "stat": "warmth", "target": "all", "delta": -5 }
             ]
           }
         ]
@@ -595,12 +693,18 @@
         "conditions": [],
         "outcomes": [
           {
-            "weight": 1,
-            "text": "Đầu ong ong không tập trung nổi. Chân bực bội co ro trong góc tường.",
+            "weight": 2,
+            "text": "Đầu ong ong không tập trung nổi. Ai cũng bực bội co ro trong góc tường.",
             "effects": [
               { "type": "progress", "delta": -10 },
-              { "type": "stat", "stat": "warmth", "target": "chan", "delta": -10 }
+              { "type": "stat", "stat": "warmth", "target": "all", "delta": -5 }
             ]
+          },
+          {
+            "weight": 4,
+            "text": "Lôi chăn bông trùm kín đầu giảm được nửa tiếng ồn, chỉ mất chút tiến độ.",
+            "conditions": [{ "hasItem": "chan-bong" }],
+            "effects": [{ "type": "progress", "delta": -5 }]
           }
         ]
       }
@@ -609,7 +713,7 @@
   {
     "id": "gio-lua-cua-so",
     "title": "Chốt cửa sổ bung giữa bão",
-    "text": "Gió giật mạnh làm chốt cửa sổ bung ra, hơi lạnh tràn thẳng vào phòng. Chân hét lên đòi bịt kín ngay.",
+    "text": "Gió giật mạnh làm chốt cửa sổ bung ra, hơi lạnh tràn thẳng vào phòng. Phải tìm cách bịt kín ngay.",
     "trigger": { "type": "random", "weight": 3 },
     "conditions": [],
     "choices": [
@@ -631,12 +735,18 @@
         "conditions": [{ "hasItem": "chan-bong" }],
         "outcomes": [
           {
-            "weight": 1,
-            "text": "Đỡ lạnh hơn nhiều, nhưng chui kín lâu quá khiến cả ba khát khô cổ.",
+            "weight": 2,
+            "text": "Đỡ lạnh hơn nhiều, nhưng chui kín lâu quá khiến cả phòng khát khô cổ.",
             "effects": [
               { "type": "stat", "stat": "warmth", "target": "all", "delta": 10 },
               { "type": "stat", "stat": "hydration", "target": "all", "delta": -10 }
             ]
+          },
+          {
+            "weight": 4,
+            "text": "Sẵn nước cạnh tay nên uống nhấp môi liên tục, vừa ấm vừa không bị khô cổ.",
+            "conditions": [{ "var": "res.water", "op": ">=", "value": 3 }],
+            "effects": [{ "type": "stat", "stat": "warmth", "target": "all", "delta": 10 }]
           }
         ]
       },
@@ -647,13 +757,19 @@
         "outcomes": [
           {
             "weight": 3,
-            "text": "Bìa giấy giữ được phần nào gió rít, chỉ riêng Chân vẫn hơi run.",
-            "effects": [{ "type": "stat", "stat": "warmth", "target": "chan", "delta": -5 }]
+            "text": "Bìa giấy giữ được phần nào gió rít, nhưng hơi lạnh vẫn len vào tê buốt.",
+            "effects": [{ "type": "stat", "stat": "warmth", "target": "all", "delta": -5 }]
           },
           {
             "weight": 2,
-            "text": "Gió thổi bay luôn miếng bìa. Cả ba chịu lạnh tới sáng.",
+            "text": "Gió thổi bay luôn miếng bìa. Cả phòng chịu lạnh tới sáng.",
             "effects": [{ "type": "stat", "stat": "warmth", "target": "all", "delta": -15 }]
+          },
+          {
+            "weight": 4,
+            "text": "Còn nhiều thùng mì nên xếp chồng chắn kín bưng khe cửa, gió lùa dừng hẳn.",
+            "conditions": [{ "var": "res.food", "op": ">=", "value": 3 }],
+            "effects": [{ "type": "stat", "stat": "warmth", "target": "all", "delta": 5 }]
           }
         ]
       }
@@ -672,9 +788,15 @@
         "conditions": [{ "hasItem": "ao-mua" }],
         "outcomes": [
           {
-            "weight": 1,
-            "text": "Đồ đạc khô ráo hoàn toàn. Nam tranh thủ sắp lại tài liệu gọn hơn.",
+            "weight": 2,
+            "text": "Đồ đạc khô ráo hoàn toàn. Tranh thủ sắp lại đống tài liệu gọn hơn.",
             "effects": [{ "type": "progress", "delta": 5 }]
+          },
+          {
+            "weight": 4,
+            "text": "Kịp che đúng lúc nước sắp nhỏ vào bàn phím laptop. Hú vía mà còn rảnh tay viết thêm bài.",
+            "conditions": [{ "hasItem": "laptop" }],
+            "effects": [{ "type": "progress", "delta": 10 }]
           }
         ]
       },
@@ -699,17 +821,27 @@
         "conditions": [],
         "outcomes": [
           {
-            "weight": 1,
-            "text": "Hứng được thêm một bình nước lọc tạm, nhưng tay Chân tê cóng vì nước lạnh.",
+            "weight": 2,
+            "text": "Hứng được thêm một bình nước lọc tạm, nhưng tay tê cóng vì nước mưa lạnh ngắt.",
             "effects": [
               { "type": "resource", "resource": "water", "delta": 1 },
-              { "type": "stat", "stat": "warmth", "target": "chan", "delta": -10 }
+              { "type": "stat", "stat": "warmth", "target": "all", "delta": -5 }
             ]
           },
           {
-            "weight": 1,
+            "weight": 2,
             "text": "Nước mái tôn đục ngầu bắn tung toé khắp sàn, phòng ẩm lạnh hơn trước.",
             "effects": [{ "type": "stat", "stat": "warmth", "target": "all", "delta": -15 }]
+          },
+          {
+            "weight": 4,
+            "text": "Đang khát khô cổ, cả phòng lọc vội nước mưa uống liền mà thấy tỉnh hẳn người.",
+            "conditions": [{ "var": "min.hydration", "op": "<", "value": 45 }],
+            "effects": [
+              { "type": "resource", "resource": "water", "delta": 1 },
+              { "type": "stat", "stat": "hydration", "target": "all", "delta": 15 },
+              { "type": "stat", "stat": "warmth", "target": "all", "delta": -5 }
+            ]
           }
         ]
       }
@@ -718,9 +850,9 @@
   {
     "id": "minh-che-lo-suoi",
     "title": "Sáng kiến bếp lon của Minh",
-    "text": "Minh hớn hở gom giấy nháp vào lon sắt, đòi đốt lên nướng mì ăn nóng. Chân trợn mắt ngăn không kịp.",
+    "text": "Minh hớn hở gom giấy nháp vào lon sắt, đòi đốt lên nướng mì ăn nóng. Cả phòng trợn mắt ngăn không kịp.",
     "trigger": { "type": "random", "weight": 3 },
-    "conditions": [],
+    "conditions": [{ "alive": "minh" }],
     "choices": [
       {
         "id": "thu-nuong-mi",
@@ -728,7 +860,7 @@
         "conditions": [{ "var": "res.food", "op": ">=", "value": 1 }, { "var": "res.water", "op": ">=", "value": 1 }],
         "outcomes": [
           {
-            "weight": 1,
+            "weight": 2,
             "text": "Bất ngờ là mì nóng thơm lừng thật. Cả phòng no bụng và ấm rực lên.",
             "effects": [
               { "type": "resource", "resource": "food", "delta": -1 },
@@ -738,18 +870,29 @@
             ]
           },
           {
-            "weight": 1,
+            "weight": 2,
             "text": "Khói mù mịt phải mở toang cửa quạt ra. Mì cháy đen, gió lạnh tràn vào buốt óc.",
             "effects": [
               { "type": "resource", "resource": "food", "delta": -1 },
               { "type": "stat", "stat": "warmth", "target": "all", "delta": -15 }
+            ]
+          },
+          {
+            "weight": 4,
+            "text": "Treo áo mưa chắn gió ngay khe cửa giúp lửa cháy đều, mì nóng hổi thơm lừng cả phòng.",
+            "conditions": [{ "hasItem": "ao-mua" }],
+            "effects": [
+              { "type": "resource", "resource": "food", "delta": -1 },
+              { "type": "resource", "resource": "water", "delta": -1 },
+              { "type": "stat", "stat": "satiety", "target": "all", "delta": 20 },
+              { "type": "stat", "stat": "warmth", "target": "all", "delta": 15 }
             ]
           }
         ]
       },
       {
         "id": "tich-thu-giay-nhap",
-        "text": "Nam giật lại giấy nháp, bắt Minh chui vô chăn",
+        "text": "Giật lại giấy nháp, bắt Minh chui vô chăn",
         "conditions": [{ "hasItem": "chan-bong" }],
         "outcomes": [
           {
@@ -768,9 +911,15 @@
         "conditions": [],
         "outcomes": [
           {
-            "weight": 1,
+            "weight": 2,
             "text": "Phòng an toàn, còn Minh nằm úp mặt xuống gối kêu bụng réo ùng ục.",
             "effects": [{ "type": "stat", "stat": "satiety", "target": "minh", "delta": -10 }]
+          },
+          {
+            "weight": 4,
+            "text": "Kho cũng chẳng còn gói mì nào để nướng. Minh nhìn cái lon rỗng rồi tự giác cất đi.",
+            "conditions": [{ "var": "res.food", "op": "==", "value": 0 }],
+            "effects": []
           }
         ]
       }
@@ -779,7 +928,7 @@
   {
     "id": "meo-hoang-xin-vao",
     "title": "Mèo mướp cào cửa",
-    "text": "Một con mèo mướp ướt nhẹp cào cửa kêu meo meo. Minh đòi rước vào ngay, Chân lắc đầu sợ tốn đồ ăn.",
+    "text": "Một con mèo mướp ướt nhẹp cào cửa kêu meo meo. Rước vào thì ấm lòng, nhưng sợ tốn đồ ăn.",
     "trigger": { "type": "random", "weight": 3 },
     "conditions": [],
     "choices": [
@@ -790,7 +939,7 @@
         "outcomes": [
           {
             "weight": 1,
-            "text": "Nó rúc giữa chăn kêu rừ rừ như cái túi sưởi có lông. Cả ba ngủ ngon hẳn.",
+            "text": "Nó rúc giữa chăn kêu rừ rừ như cái túi sưởi có lông. Cả phòng ngủ ngon hẳn.",
             "effects": [
               { "type": "resource", "resource": "food", "delta": -1 },
               { "type": "stat", "stat": "warmth", "target": "all", "delta": 20 },
@@ -805,12 +954,21 @@
         "conditions": [{ "var": "res.water", "op": ">=", "value": 1 }],
         "outcomes": [
           {
-            "weight": 1,
-            "text": "Con mèo liếm nước xong cuộn tròn bên chân Minh. Nhìn nó đỡ thấy bão lạnh.",
+            "weight": 2,
+            "text": "Con mèo liếm nước xong cuộn tròn trong góc. Nhìn nó đỡ thấy bão lạnh.",
             "effects": [
               { "type": "resource", "resource": "water", "delta": -1 },
-              { "type": "stat", "stat": "warmth", "target": "minh", "delta": 10 },
-              { "type": "stat", "stat": "warmth", "target": "chan", "delta": 5 },
+              { "type": "stat", "stat": "warmth", "target": "all", "delta": 10 },
+              { "type": "setFlag", "flag": "meo-o-lai", "value": true }
+            ]
+          },
+          {
+            "weight": 4,
+            "text": "Uống xong nước, con mèo nhảy phóc lên mép chăn bông cuộn tròn như cục bông ấm.",
+            "conditions": [{ "hasItem": "chan-bong" }],
+            "effects": [
+              { "type": "resource", "resource": "water", "delta": -1 },
+              { "type": "stat", "stat": "warmth", "target": "all", "delta": 15 },
               { "type": "setFlag", "flag": "meo-o-lai", "value": true }
             ]
           }
@@ -822,9 +980,15 @@
         "conditions": [],
         "outcomes": [
           {
-            "weight": 1,
-            "text": "Tiếng mèo nhỏ dần ngoài hành lang. Minh buồn thiu ngồi nhìn vách tường.",
-            "effects": [{ "type": "stat", "stat": "warmth", "target": "minh", "delta": -5 }]
+            "weight": 2,
+            "text": "Tiếng mèo nhỏ dần ngoài hành lang. Không khí trong phòng chùng hẳn xuống.",
+            "effects": [{ "type": "stat", "stat": "warmth", "target": "all", "delta": -5 }]
+          },
+          {
+            "weight": 4,
+            "text": "Phòng đang lạnh thấu xương, ai cũng chỉ biết im lặng kéo áo kín cổ.",
+            "conditions": [{ "var": "min.warmth", "op": "<", "value": 40 }],
+            "effects": [{ "type": "stat", "stat": "warmth", "target": "all", "delta": -10 }]
           }
         ]
       }
@@ -833,34 +997,44 @@
   {
     "id": "giang-vien-doi-yeu-cau",
     "title": "Thầy nhắn thêm yêu cầu",
-    "text": "Nhóm lớp nổ thông báo: thầy yêu cầu bổ sung thêm phần đánh giá thực nghiệm. Nam tái mặt nhìn đồng hồ.",
+    "text": "Nhóm lớp nổ thông báo: thầy yêu cầu bổ sung thêm phần đánh giá thực nghiệm. Nhìn đồng hồ mà tái mặt.",
     "trigger": { "type": "random", "weight": 2 },
     "conditions": [{ "hasItem": "laptop" }, { "var": "progress", "op": ">=", "value": 20 }],
     "choices": [
       {
         "id": "nam-thuc-dem-sua",
-        "text": "Nam cắm sạc thức khuya gõ luôn phần mới",
+        "text": "Cắm sạc thức khuya gõ luôn phần mới",
         "conditions": [{ "var": "res.power", "op": ">=", "value": 1 }],
         "outcomes": [
           {
-            "weight": 1,
-            "text": "Đồ án chặt chẽ hơn hẳn, nhưng Nam ngồi gió lạnh tới sáng nên tím tái cả tay.",
+            "weight": 2,
+            "text": "Đồ án chặt chẽ hơn hẳn, nhưng ngồi ngoài gió lạnh tới sáng nên ai cũng cóng tay.",
             "effects": [
               { "type": "resource", "resource": "power", "delta": -1 },
               { "type": "progress", "delta": 15 },
-              { "type": "stat", "stat": "warmth", "target": "nam", "delta": -15 }
+              { "type": "stat", "stat": "warmth", "target": "all", "delta": -10 }
+            ]
+          },
+          {
+            "weight": 4,
+            "text": "Bụng no nên giữ nhiệt tốt hơn, thức đêm gõ xong mà không bị mất sức mấy.",
+            "conditions": [{ "var": "min.satiety", "op": ">=", "value": 60 }],
+            "effects": [
+              { "type": "resource", "resource": "power", "delta": -1 },
+              { "type": "progress", "delta": 20 },
+              { "type": "stat", "stat": "warmth", "target": "all", "delta": -5 }
             ]
           }
         ]
       },
       {
         "id": "chum-dau-trong-chan",
-        "text": "Cả ba chui vào chăn bông chia nhau đọc số liệu",
+        "text": "Chui chung vào chăn bông chia nhau đọc số liệu",
         "conditions": [{ "hasItem": "chan-bong" }, { "var": "res.power", "op": ">=", "value": 1 }],
         "outcomes": [
           {
             "weight": 1,
-            "text": "Hơi chật nhưng ấm áp, ba cái đầu hợp sức cũng kịp viết xong phần khung.",
+            "text": "Hơi chật nhưng ấm áp, cùng hợp sức cũng kịp viết xong phần khung.",
             "effects": [
               { "type": "resource", "resource": "power", "delta": -1 },
               { "type": "progress", "delta": 10 },
@@ -875,9 +1049,15 @@
         "conditions": [],
         "outcomes": [
           {
-            "weight": 1,
+            "weight": 2,
             "text": "Tiết kiệm được pin nhưng phần yêu cầu mới bị bỏ trống, tiến độ hụt một khúc.",
             "effects": [{ "type": "progress", "delta": -10 }]
+          },
+          {
+            "weight": 4,
+            "text": "Bài cũ đã làm khá kỹ từ trước nên thiếu mục mới cũng chỉ hụt nhẹ một chút.",
+            "conditions": [{ "var": "progress", "op": ">=", "value": 70 }],
+            "effects": [{ "type": "progress", "delta": -5 }]
           }
         ]
       }
@@ -886,13 +1066,13 @@
   {
     "id": "dem-noel-dot-nen",
     "title": "Đêm Noel không ánh đèn",
-    "text": "Bão rít ngoài cửa, cả khu trọ tối đen. Minh lục ra mẩu nến sinh nhật, rủ tổ chức tiệc Giáng sinh mini.",
+    "text": "Bão rít ngoài cửa, cả khu trọ tối đen. Lục ra được mẩu nến sinh nhật cũ, cả phòng tính làm tiệc Giáng sinh mini.",
     "trigger": { "type": "random", "weight": 3 },
     "conditions": [{ "var": "day", "op": ">=", "value": 2 }],
     "choices": [
       {
         "id": "tiec-mi-song",
-        "text": "Bóp một gói mì sống chia ba, nâng bình nước chúc Noel",
+        "text": "Bóp một gói mì sống chia nhau, nâng bình nước chúc Noel",
         "conditions": [{ "var": "res.food", "op": ">=", "value": 1 }, { "var": "res.water", "op": ">=", "value": 1 }],
         "outcomes": [
           {
@@ -914,26 +1094,41 @@
         "conditions": [{ "hasItem": "chan-bong" }],
         "outcomes": [
           {
-            "weight": 1,
-            "text": "Chân sợ quá kéo chăn kín cổ, cười ồn cả phòng. Quên luôn deadline một tối.",
+            "weight": 2,
+            "text": "Kéo chăn kín cổ kể chuyện ma, cười ồn cả phòng. Quên luôn deadline một tối.",
             "effects": [
               { "type": "stat", "stat": "warmth", "target": "all", "delta": 15 },
               { "type": "progress", "delta": -5 }
             ]
+          },
+          {
+            "weight": 5,
+            "text": "Đang kể tới đoạn ma thì con mèo nhảy cái phóc làm cả phòng hét toáng rồi cười vỡ bụng.",
+            "conditions": [{ "flag": "meo-o-lai" }],
+            "effects": [{ "type": "stat", "stat": "warmth", "target": "all", "delta": 20 }]
           }
         ]
       },
       {
         "id": "tat-nen-lam-bai",
-        "text": "Nam bảo tắt nến cho khỏi tốn oxy, tranh thủ học",
+        "text": "Tắt nến cho khỏi tốn oxy, tranh thủ học",
         "conditions": [],
         "outcomes": [
           {
-            "weight": 1,
-            "text": "Thêm được vài ý cho đồ án, nhưng Minh xị mặt vì mất luôn không khí Noel.",
+            "weight": 2,
+            "text": "Thêm được vài ý cho đồ án, nhưng phòng tối om mất luôn không khí Noel.",
             "effects": [
               { "type": "progress", "delta": 5 },
-              { "type": "stat", "stat": "warmth", "target": "minh", "delta": -10 }
+              { "type": "stat", "stat": "warmth", "target": "all", "delta": -5 }
+            ]
+          },
+          {
+            "weight": 4,
+            "text": "Ánh màn hình laptop thay ánh nến, tranh thủ viết thêm được hẳn một đoạn dài.",
+            "conditions": [{ "hasItem": "laptop" }],
+            "effects": [
+              { "type": "progress", "delta": 10 },
+              { "type": "stat", "stat": "warmth", "target": "all", "delta": -5 }
             ]
           }
         ]
@@ -945,7 +1140,7 @@
     "title": "Sổ thu chi của Chân",
     "text": "Chân soi điện thoại cộng tiền quỹ phòng, mặt méo xệch vì bão làm mì nước ngoài tiệm tăng giá gấp đôi.",
     "trigger": { "type": "random", "weight": 3 },
-    "conditions": [],
+    "conditions": [{ "alive": "chan" }],
     "choices": [
       {
         "id": "doi-nuoc-lay-mi",
@@ -980,15 +1175,24 @@
       },
       {
         "id": "hua-chay-freelance",
-        "text": "Nam hứa nộp bài xong sẽ cày freelance bù quỹ",
+        "text": "Hứa nộp bài xong sẽ cày freelance bù quỹ",
         "conditions": [],
         "outcomes": [
           {
-            "weight": 1,
-            "text": "Nam có thêm động lực cày bài, còn Chân vẫn ôm cuốn sổ thở dài thườn thượt.",
+            "weight": 2,
+            "text": "Cả phòng có thêm động lực cày bài, còn Chân vẫn ôm cuốn sổ thở dài thườn thượt.",
             "effects": [
               { "type": "progress", "delta": 5 },
               { "type": "stat", "stat": "warmth", "target": "chan", "delta": -10 }
+            ]
+          },
+          {
+            "weight": 4,
+            "text": "Thấy đồ án sắp xong thật, Chân bớt lo hẳn và gật đầu duyệt kế hoạch chi tiêu mới.",
+            "conditions": [{ "var": "progress", "op": ">=", "value": 60 }],
+            "effects": [
+              { "type": "progress", "delta": 10 },
+              { "type": "stat", "stat": "warmth", "target": "chan", "delta": 5 }
             ]
           }
         ]
@@ -998,7 +1202,7 @@
   {
     "id": "laptop-qua-nhiet",
     "title": "Laptop hóa lò sưởi",
-    "text": "Quạt laptop rít lên rồi phả hơi nóng rực từ khe gió. Minh đòi kê tay lên sưởi, Nam lo cháy main.",
+    "text": "Quạt laptop rít lên rồi phả hơi nóng rực từ khe gió. Kê tay lên sưởi thì thích nhưng sợ cháy máy.",
     "trigger": { "type": "random", "weight": 2 },
     "conditions": [{ "hasItem": "laptop" }],
     "choices": [
@@ -1009,11 +1213,11 @@
         "outcomes": [
           {
             "weight": 2,
-            "text": "Máy chạy mượt bất ngờ, tay Nam ấm lên và viết liền tù tì mấy trang.",
+            "text": "Máy chạy mượt bất ngờ, hơi ấm phả ra dễ chịu và viết liền tù tì mấy trang.",
             "effects": [
               { "type": "resource", "resource": "power", "delta": -1 },
               { "type": "progress", "delta": 15 },
-              { "type": "stat", "stat": "warmth", "target": "nam", "delta": 10 }
+              { "type": "stat", "stat": "warmth", "target": "all", "delta": 5 }
             ]
           },
           {
@@ -1033,7 +1237,7 @@
         "outcomes": [
           {
             "weight": 1,
-            "text": "Minh lỡ khuỷu tay làm đổ bình nước xuống sàn, may mà Nam kịp cứu máy và lưu bài.",
+            "text": "Lỡ khuỷu tay làm đổ bình nước xuống sàn, may mà kịp cứu máy và lưu bài.",
             "effects": [
               { "type": "resource", "resource": "water", "delta": -1 },
               { "type": "progress", "delta": 10 }
@@ -1047,9 +1251,15 @@
         "conditions": [],
         "outcomes": [
           {
-            "weight": 1,
+            "weight": 2,
             "text": "Máy nguội hẳn và chạy êm lại, chỉ mất chút thời gian làm bài.",
             "effects": [{ "type": "progress", "delta": -5 }]
+          },
+          {
+            "weight": 4,
+            "text": "Vệ sinh xong máy chạy êm ru, tiện tay tối ưu lại file nên không hụt tiến độ nào.",
+            "conditions": [{ "var": "res.power", "op": ">=", "value": 3 }],
+            "effects": []
           }
         ]
       }
@@ -1064,30 +1274,39 @@
     "choices": [
       {
         "id": "mac-ao-mua-hung",
-        "text": "Minh mặc áo mưa chạy ra hứng nhanh hai bình",
+        "text": "Mặc áo mưa chạy ra hứng nhanh hai bình",
         "conditions": [{ "hasItem": "ao-mua" }],
         "outcomes": [
           {
             "weight": 1,
-            "text": "Áo mưa chắn gió tốt, Minh xách hai bình đầy về chỉ hơi lạnh tay chút xíu.",
+            "text": "Áo mưa chắn gió tốt, xách hai bình đầy về chỉ hơi lạnh tay chút xíu.",
             "effects": [
               { "type": "resource", "resource": "water", "delta": 2 },
-              { "type": "stat", "stat": "warmth", "target": "minh", "delta": -5 }
+              { "type": "stat", "stat": "warmth", "target": "all", "delta": -5 }
             ]
           }
         ]
       },
       {
         "id": "chan-chay-tran",
-        "text": "Chân ôm bình chạy thẳng ra không kịp mặc gì thêm",
+        "text": "Ôm bình chạy thẳng ra không kịp mặc gì thêm",
         "conditions": [],
         "outcomes": [
           {
-            "weight": 1,
-            "text": "Giành được hai bình nước quý, nhưng Chân dính mưa tạt run bần bật.",
+            "weight": 2,
+            "text": "Giành được hai bình nước quý, nhưng dính mưa tạt ướt lạnh run bần bật.",
             "effects": [
               { "type": "resource", "resource": "water", "delta": 2 },
-              { "type": "stat", "stat": "warmth", "target": "chan", "delta": -20 }
+              { "type": "stat", "stat": "warmth", "target": "all", "delta": -15 }
+            ]
+          },
+          {
+            "weight": 4,
+            "text": "Hứng nước xong chạy vội vào quấn ngay chăn bông nên đỡ lạnh hơn hẳn.",
+            "conditions": [{ "hasItem": "chan-bong" }],
+            "effects": [
+              { "type": "resource", "resource": "water", "delta": 2 },
+              { "type": "stat", "stat": "warmth", "target": "all", "delta": -5 }
             ]
           }
         ]
@@ -1099,7 +1318,7 @@
         "outcomes": [
           {
             "weight": 1,
-            "text": "Đóng kín cửa tránh gió lùa, cả ba giữ được chút hơi ấm quý giá.",
+            "text": "Đóng kín cửa tránh gió lùa, cả phòng giữ được chút hơi ấm quý giá.",
             "effects": [{ "type": "stat", "stat": "warmth", "target": "all", "delta": 5 }]
           }
         ]
@@ -1109,7 +1328,7 @@
   {
     "id": "mang-4g-chap-chon",
     "title": "Sóng 4G tự dưng căng đét",
-    "text": "Điện thoại Nam bỗng hiện đủ bốn vạch sóng sau nhiều giờ mất tăm. Chắc trạm phát sóng vừa có máy nổ tạm.",
+    "text": "Điện thoại bỗng hiện đủ bốn vạch sóng sau nhiều giờ mất tăm. Chắc trạm phát sóng vừa có máy nổ tạm.",
     "trigger": { "type": "random", "weight": 2 },
     "conditions": [{ "hasItem": "laptop" }],
     "choices": [
@@ -1134,22 +1353,28 @@
         "conditions": [],
         "outcomes": [
           {
-            "weight": 1,
+            "weight": 2,
             "text": "Không tốn cục sạc nào mà vẫn gom thêm được ít ý tưởng trình bày.",
             "effects": [{ "type": "progress", "delta": 5 }]
+          },
+          {
+            "weight": 4,
+            "text": "Sát ngày nộp nên chỉ tải đúng biểu mẫu chấm điểm, nhắm trúng phần gỡ điểm luôn.",
+            "conditions": [{ "var": "day", "op": ">=", "value": 4 }],
+            "effects": [{ "type": "progress", "delta": 10 }]
           }
         ]
       },
       {
         "id": "minh-goi-ve-nha",
-        "text": "Minh tranh thủ gọi hình về nhà khoe cảnh cúp điện",
+        "text": "Tranh thủ gọi hình về nhà khoe cảnh cúp điện",
         "conditions": [],
         "outcomes": [
           {
             "weight": 1,
-            "text": "Cả nhà cười ầm lên làm Minh phấn chấn hẳn, nhưng Nam mất cơ hội tải tài liệu.",
+            "text": "Cả nhà cười ầm lên làm phòng phấn chấn hẳn, nhưng lỡ mất cơ hội tải tài liệu.",
             "effects": [
-              { "type": "stat", "stat": "warmth", "target": "minh", "delta": 15 },
+              { "type": "stat", "stat": "warmth", "target": "all", "delta": 10 },
               { "type": "progress", "delta": -5 }
             ]
           }
@@ -1227,16 +1452,16 @@
     "title": "Cuộc gọi của mẹ Chân",
     "text": "Mẹ Chân gọi hỏi khu trọ cúp điện có đủ đồ ăn không, giọng run run vì thấy tin bão trên ti vi.",
     "trigger": { "type": "random", "weight": 3 },
-    "conditions": [],
+    "conditions": [{ "alive": "chan" }],
     "choices": [
       {
         "id": "khoe-chan-bong",
-        "text": "Trấn an mẹ là ba đứa có chăn bông dày, ấm lắm",
+        "text": "Trấn an mẹ là trong phòng có chăn bông dày, ấm lắm",
         "conditions": [{ "hasItem": "chan-bong" }],
         "outcomes": [
           {
             "weight": 1,
-            "text": "Mẹ nghe vậy yên tâm hẳn. Chân cũng thấy ấm lòng, ngồi phụ Nam rà lỗi chính tả.",
+            "text": "Mẹ nghe vậy yên tâm hẳn. Chân cũng thấy ấm lòng, ngồi phụ rà lỗi chính tả.",
             "effects": [
               { "type": "stat", "stat": "warmth", "target": "chan", "delta": 10 },
               { "type": "progress", "delta": 5 }
@@ -1246,7 +1471,7 @@
       },
       {
         "id": "minh-khoe-an-mi",
-        "text": "Minh giật máy khoe đang ăn mì tiệc Noel",
+        "text": "Khoe luôn với mẹ là cả phòng đang ăn mì tiệc Noel",
         "conditions": [{ "var": "res.food", "op": ">=", "value": 1 }],
         "outcomes": [
           {
@@ -1266,10 +1491,19 @@
         "conditions": [],
         "outcomes": [
           {
-            "weight": 1,
+            "weight": 2,
             "text": "Lát sau có người mang lên một bình nước, nhưng Chân cứ áy náy vì làm mẹ lo.",
             "effects": [
               { "type": "resource", "resource": "water", "delta": 1 },
+              { "type": "stat", "stat": "warmth", "target": "chan", "delta": -5 }
+            ]
+          },
+          {
+            "weight": 5,
+            "text": "Nghe phòng cạn sạch nước, mẹ nhờ cô tạp hóa gửi gấp tận hai bình lên trước khi bão to.",
+            "conditions": [{ "var": "res.water", "op": "==", "value": 0 }],
+            "effects": [
+              { "type": "resource", "resource": "water", "delta": 2 },
               { "type": "stat", "stat": "warmth", "target": "chan", "delta": -5 }
             ]
           }
@@ -1280,7 +1514,7 @@
   {
     "id": "sac-du-phong-phong-pin",
     "title": "Cục sạc bỗng phồng rộp",
-    "text": "Một cục sạc dự phòng nóng ran và hơi phồng vỏ. Chân bảo vứt ngay ra hành lang kẻo cháy phòng.",
+    "text": "Một cục sạc dự phòng nóng ran và hơi phồng vỏ. Cả phòng giật mình lo cháy nổ giữa đêm.",
     "trigger": { "type": "random", "weight": 2 },
     "conditions": [{ "var": "res.power", "op": ">=", "value": 2 }],
     "choices": [
@@ -1309,33 +1543,42 @@
       },
       {
         "id": "nam-kiem-tra-mach",
-        "text": "Nam mở ra kiểm tra xem có cứu được không",
+        "text": "Mở vỏ ra kiểm tra xem có cứu được không",
         "conditions": [],
         "outcomes": [
           {
             "weight": 1,
-            "text": "Chỉ lỏng dây nhiệt bên trong. Nam chỉnh lại gọn ơ, tiện tay ôn luôn bài điện tử.",
+            "text": "Chỉ lỏng dây nhiệt bên trong. Chỉnh lại gọn ơ, tiện tay ôn luôn bài điện tử.",
             "effects": [{ "type": "progress", "delta": 5 }]
           },
           {
             "weight": 1,
-            "text": "Pin hỏng thật không cứu nổi, Nam loay hoay ngoài gió lạnh mất cả buổi.",
+            "text": "Pin hỏng thật không cứu nổi, loay hoay ngoài gió lạnh mất cả buổi.",
             "effects": [
               { "type": "resource", "resource": "power", "delta": -1 },
-              { "type": "stat", "stat": "warmth", "target": "nam", "delta": -10 }
+              { "type": "stat", "stat": "warmth", "target": "all", "delta": -5 }
             ]
           }
         ]
       },
       {
         "id": "vut-ngay-cho-an-toan",
-        "text": "Nghe lời Chân, bỏ ngay cục sạc hỏng ra ngoài",
+        "text": "Bỏ ngay cục sạc hỏng ra ngoài cho an toàn",
         "conditions": [],
         "outcomes": [
           {
-            "weight": 1,
+            "weight": 2,
             "text": "Tiếc đứt ruột một cục pin nhưng cả phòng không ai bị gì.",
             "effects": [{ "type": "resource", "resource": "power", "delta": -1 }]
+          },
+          {
+            "weight": 4,
+            "text": "Phát hiện sớm nên cục pin chưa hỏng hẳn, bác chủ trọ mang ra tiệm đổi giúp được bình nước.",
+            "conditions": [{ "var": "day", "op": "<=", "value": 2 }],
+            "effects": [
+              { "type": "resource", "resource": "power", "delta": -1 },
+              { "type": "resource", "resource": "water", "delta": 1 }
+            ]
           }
         ]
       }
@@ -1370,7 +1613,7 @@
         "outcomes": [
           {
             "weight": 1,
-            "text": "Minh vồ lấy hai gói mì như bắt được vàng. Phòng trên nhắn cảm ơn vì cứu deadline.",
+            "text": "Vồ lấy hai gói mì như bắt được vàng. Phòng trên nhắn cảm ơn vì cứu deadline.",
             "effects": [
               { "type": "resource", "resource": "power", "delta": -1 },
               { "type": "resource", "resource": "food", "delta": 2 }
@@ -1385,7 +1628,7 @@
         "outcomes": [
           {
             "weight": 1,
-            "text": "Sợi dây kéo nặng trĩu lên trên rồi thả xuống cục sạc. Chân hơi xót nước nhưng đành chịu.",
+            "text": "Sợi dây kéo nặng trĩu lên trên rồi thả xuống cục sạc. Hơi xót nước nhưng đành chịu.",
             "effects": [
               { "type": "resource", "resource": "water", "delta": -2 },
               { "type": "resource", "resource": "power", "delta": 1 }
@@ -1399,9 +1642,15 @@
         "conditions": [],
         "outcomes": [
           {
-            "weight": 1,
+            "weight": 2,
             "text": "Cái rổ được kéo ngược lên tầng trên. Kho phòng vẫn giữ nguyên như cũ.",
             "effects": []
+          },
+          {
+            "weight": 4,
+            "text": "Thấy mặt phòng dưới hốc hác, phòng trên thả miễn phí một gói mì xuống chúc Giáng sinh.",
+            "conditions": [{ "var": "min.satiety", "op": "<", "value": 40 }],
+            "effects": [{ "type": "resource", "resource": "food", "delta": 1 }]
           }
         ]
       }
@@ -1410,7 +1659,7 @@
   {
     "id": "chan-bong-bi-am",
     "title": "Chăn bông thấm hơi lạnh",
-    "text": "Sàn gạch đổ mồ hôi làm mép chăn bông ẩm ướt lạnh ngắt. Chân bảo để vậy đêm nay cả ba sẽ cóng mất.",
+    "text": "Sàn gạch đổ mồ hôi làm mép chăn bông ẩm ướt lạnh ngắt. Để vậy đêm nay cả phòng sẽ cóng mất.",
     "trigger": { "type": "random", "weight": 2 },
     "conditions": [{ "hasItem": "chan-bong" }, { "var": "day", "op": ">=", "value": 2 }],
     "choices": [
@@ -1421,7 +1670,7 @@
         "outcomes": [
           {
             "weight": 1,
-            "text": "Sáng kiến đỉnh cao của Chân. Chăn khô ráo hẳn, cả ba nằm ấm sực.",
+            "text": "Sáng kiến quá đỉnh. Chăn khô ráo hẳn, cả phòng nằm ấm sực.",
             "effects": [{ "type": "stat", "stat": "warmth", "target": "all", "delta": 15 }]
           }
         ]
@@ -1447,9 +1696,15 @@
         "conditions": [],
         "outcomes": [
           {
-            "weight": 1,
-            "text": "Nửa đêm hơi lạnh vẫn thấm qua. Ba đứa co quắp run tới sáng.",
+            "weight": 2,
+            "text": "Nửa đêm hơi lạnh vẫn thấm qua. Cả phòng co quắp run tới sáng.",
             "effects": [{ "type": "stat", "stat": "warmth", "target": "all", "delta": -15 }]
+          },
+          {
+            "weight": 4,
+            "text": "Người đang còn ấm nên chịu ẩm một đêm cũng chỉ hơi lạnh nhẹ.",
+            "conditions": [{ "var": "min.warmth", "op": ">=", "value": 65 }],
+            "effects": [{ "type": "stat", "stat": "warmth", "target": "all", "delta": -5 }]
           }
         ]
       }
@@ -1558,6 +1813,375 @@
             "effects": [
               { "type": "progress", "delta": 5 },
               { "type": "stat", "stat": "warmth", "target": "nam", "delta": 15 }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "cuu-tro-dau-hem",
+    "title": "Đoàn cứu trợ khóa trên",
+    "text": "Anh sinh viên khóa trên hôm qua giữ đúng lời hứa, gõ cửa mang túi đồ cứu trợ tới chia cho cả dãy trọ.",
+    "trigger": { "type": "scheduled" },
+    "conditions": [],
+    "choices": [
+      {
+        "id": "lay-mi-va-nuoc",
+        "text": "Nhận một gói mì và một bình nước",
+        "conditions": [],
+        "outcomes": [
+          {
+            "weight": 1,
+            "text": "Đồ còn mới tinh, có thêm lương thực cầm cự qua hết bão.",
+            "effects": [
+              { "type": "resource", "resource": "food", "delta": 1 },
+              { "type": "resource", "resource": "water", "delta": 1 }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "xin-sac-pin",
+        "text": "Xin ưu tiên một cục sạc dự phòng",
+        "conditions": [],
+        "outcomes": [
+          {
+            "weight": 1,
+            "text": "Anh đưa cục sạc đầy ắp kèm lời chúc nộp đồ án suôn sẻ.",
+            "effects": [
+              { "type": "resource", "resource": "power", "delta": 1 },
+              { "type": "stat", "stat": "warmth", "target": "all", "delta": 5 }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "tra-chia-khoa-roi",
+    "title": "Chủ nhân chùm chìa khóa",
+    "text": "Chị phòng tầng hai lên nhận lại chùm chìa khóa hôm qua nhặt được, mừng suýt khóc vì khỏi phải gọi thợ phá ổ.",
+    "trigger": { "type": "scheduled" },
+    "conditions": [],
+    "choices": [
+      {
+        "id": "nhan-mi-cam-on",
+        "text": "Nhận hai gói mì chị mang lên cảm ơn",
+        "conditions": [],
+        "outcomes": [
+          {
+            "weight": 1,
+            "text": "Chị dúi hai gói mì loại ngon nhất vào tay rồi cảm ơn rối rít.",
+            "effects": [{ "type": "resource", "resource": "food", "delta": 2 }]
+          }
+        ]
+      },
+      {
+        "id": "xin-nuoc-va-tra",
+        "text": "Nhận bình nước nóng và gói trà gừng chị pha sẵn",
+        "conditions": [],
+        "outcomes": [
+          {
+            "weight": 1,
+            "text": "Uống ngụm trà gừng thơm lừng mà ấm sực từ cổ xuống bụng.",
+            "effects": [
+              { "type": "resource", "resource": "water", "delta": 1 },
+              { "type": "stat", "stat": "warmth", "target": "all", "delta": 15 }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "chan-khoa-tu-mi",
+    "title": "Sổ nợ gói mì của Chân",
+    "text": "Nhịn ăn hôm qua trong khi người khác có phần, Chân lôi bút đỏ ra ghi rõ từng gói mì còn lại kèm tên chủ sở hữu.",
+    "trigger": { "type": "grudge", "weight": 1 },
+    "conditions": [{ "streak": "hungry", "who": "chan", "days": 1 }, { "var": "res.food", "op": ">=", "value": 1 }],
+    "choices": [
+      {
+        "id": "chia-lai-ngay",
+        "text": "Đưa ngay cho Chân một gói mì để xí xóa",
+        "conditions": [],
+        "outcomes": [
+          {
+            "weight": 1,
+            "text": "Chân gạch sổ cái rẹt, ăn ngon lành rồi cất cây bút đỏ đi.",
+            "effects": [
+              { "type": "resource", "resource": "food", "delta": -1 },
+              { "type": "stat", "stat": "satiety", "target": "chan", "delta": 20 },
+              { "type": "stat", "stat": "warmth", "target": "chan", "delta": 10 }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "ky-hiep-uoc",
+        "text": "Hứa mai chia đều, xin Chân cất sổ nợ",
+        "conditions": [],
+        "outcomes": [
+          {
+            "weight": 2,
+            "text": "Chân lườm một cái nhưng cũng đóng sổ, bắt cả phòng ký giấy cam kết chia phần.",
+            "effects": [
+              { "type": "stat", "stat": "warmth", "target": "chan", "delta": -5 },
+              { "type": "progress", "delta": 5 },
+              { "type": "setFlag", "flag": "hoi-nhin-doi-noi-day", "value": true }
+            ]
+          },
+          {
+            "weight": 4,
+            "text": "Chân quấn chăn bông lẩm bẩm tính lãi suất bằng mì gói rồi phì cười bỏ qua.",
+            "conditions": [{ "hasItem": "chan-bong" }],
+            "effects": [
+              { "type": "stat", "stat": "warmth", "target": "all", "delta": 5 },
+              { "type": "setFlag", "flag": "hoi-nhin-doi-noi-day", "value": true }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "nam-nhin-doi-code",
+    "title": "Đặt tên biến toàn đồ ăn",
+    "text": "Hôm qua nhịn ăn, hôm nay Nam gõ bài mà bụng réo ầm ĩ. Mở file ra thấy tên biến toàn là phoBo, bunCha, comTam.",
+    "trigger": { "type": "grudge", "weight": 1 },
+    "conditions": [{ "streak": "hungry", "who": "nam", "days": 1 }],
+    "choices": [
+      {
+        "id": "nhuong-mi-cho-nam",
+        "text": "Khui một gói mì cho Nam ăn lấy sức sửa lại tên biến",
+        "conditions": [{ "var": "res.food", "op": ">=", "value": 1 }],
+        "outcomes": [
+          {
+            "weight": 1,
+            "text": "Có mì vào bụng, Nam tỉnh táo sửa sạch tên biến và viết thêm luôn một đoạn mới.",
+            "effects": [
+              { "type": "resource", "resource": "food", "delta": -1 },
+              { "type": "stat", "stat": "satiety", "target": "nam", "delta": 20 },
+              { "type": "progress", "delta": 10 }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "de-nguyen-ten-bien",
+        "text": "Kệ, giữ nguyên mấy tên biến đó cho sinh động",
+        "conditions": [],
+        "outcomes": [
+          {
+            "weight": 1,
+            "text": "Cả phòng đọc mà cười lăn, đỡ căng thẳng hẳn. Miễn code vẫn chạy đúng là được.",
+            "effects": [
+              { "type": "progress", "delta": 5 },
+              { "type": "stat", "stat": "warmth", "target": "all", "delta": 5 },
+              { "type": "setFlag", "flag": "hoi-nhin-doi-noi-day", "value": true }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "minh-phat-hien-keo",
+    "title": "Kho báu đáy balô của Minh",
+    "text": "Nhịn đói hai hôm liền, Minh tuyệt vọng lật tung đáy balô cũ và reo ầm lên khi móc ra được hai gói lương khô từ kỳ quân sự.",
+    "trigger": { "type": "grudge", "weight": 1 },
+    "conditions": [{ "streak": "hungry", "who": "minh", "days": 2 }],
+    "choices": [
+      {
+        "id": "chia-deu-luong-kho",
+        "text": "Minh rộng rãi bẻ chia đều cho cả phòng",
+        "conditions": [],
+        "outcomes": [
+          {
+            "weight": 1,
+            "text": "Lương khô hơi cứng nhưng bùi và chắc dạ. Không khí trong phòng ấm áp hẳn lên.",
+            "effects": [
+              { "type": "stat", "stat": "satiety", "target": "all", "delta": 15 },
+              { "type": "stat", "stat": "warmth", "target": "all", "delta": 5 }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "de-minh-an-het",
+        "text": "Để Minh ăn một gói bù hai hôm nhịn, gói kia cất kho",
+        "conditions": [],
+        "outcomes": [
+          {
+            "weight": 1,
+            "text": "Minh nhai rộp rộp đầy mãn nguyện, kho phòng lại dư thêm được một phần lương thực.",
+            "effects": [
+              { "type": "stat", "stat": "satiety", "target": "minh", "delta": 20 },
+              { "type": "stat", "stat": "warmth", "target": "minh", "delta": 10 },
+              { "type": "resource", "resource": "food", "delta": 1 }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "chan-bo-hoc-di-ngu",
+    "title": "Chân tuyên bố đình công",
+    "text": "Cày đồ án hai ngày thông, mắt Chân díp lại. Chân trùm áo tuyên bố đình công, ai gọi cũng chỉ đáp bằng tiếng ngáy.",
+    "trigger": { "type": "grudge", "weight": 1 },
+    "conditions": [{ "streak": "work", "who": "chan", "days": 2 }],
+    "choices": [
+      {
+        "id": "pha-nuoc-cho-chan",
+        "text": "Đưa bình nước và dỗ Chân viết nốt phần kết luận",
+        "conditions": [{ "var": "res.water", "op": ">=", "value": 1 }],
+        "outcomes": [
+          {
+            "weight": 1,
+            "text": "Uống ngụm nước tỉnh táo hơn, Chân lầm bầm ngồi dậy gõ xong nốt phần kết.",
+            "effects": [
+              { "type": "resource", "resource": "water", "delta": -1 },
+              { "type": "stat", "stat": "hydration", "target": "chan", "delta": 15 },
+              { "type": "progress", "delta": 10 },
+              { "type": "setFlag", "flag": "chay-kpi-qua-da", "value": true }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "cho-chan-nghi-han",
+        "text": "Cho Chân ngủ bù một giấc cho lại sức",
+        "conditions": [],
+        "outcomes": [
+          {
+            "weight": 1,
+            "text": "Chân đánh một giấc sâu tới trưa, dậy mặt tươi tỉnh hẳn lên.",
+            "effects": [
+              { "type": "stat", "stat": "warmth", "target": "chan", "delta": 15 },
+              { "type": "stat", "stat": "satiety", "target": "chan", "delta": 5 }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "minh-lam-slide-meme",
+    "title": "Slide thuyết trình toàn ảnh chế",
+    "text": "Minh cày đồ án hai hôm liền đến lú, tự ý nhét nguyên dàn ảnh chế vào slide thuyết trình cho đỡ buồn ngủ.",
+    "trigger": { "type": "grudge", "weight": 1 },
+    "conditions": [{ "streak": "work", "who": "minh", "days": 2 }, { "hasItem": "laptop" }],
+    "choices": [
+      {
+        "id": "sua-lai-cho-nghiem-tuc",
+        "text": "Cắm sạc ngồi chỉnh lại bố cục nghiêm túc",
+        "conditions": [{ "var": "res.power", "op": ">=", "value": 1 }],
+        "outcomes": [
+          {
+            "weight": 1,
+            "text": "Chỉnh lại gọn gàng sắc nét, tiện tay hoàn thiện luôn phần trình bày.",
+            "effects": [
+              { "type": "resource", "resource": "power", "delta": -1 },
+              { "type": "progress", "delta": 15 },
+              { "type": "setFlag", "flag": "chay-kpi-qua-da", "value": true }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "giu-lai-vai-tam",
+        "text": "Giữ lại vài tấm hài duyên, cả phòng cười tỉnh ngủ",
+        "conditions": [],
+        "outcomes": [
+          {
+            "weight": 1,
+            "text": "Cả phòng cười nghiêng ngả trước mấy tấm ảnh của Minh, tinh thần lên cao hẳn.",
+            "effects": [
+              { "type": "progress", "delta": 5 },
+              { "type": "stat", "stat": "warmth", "target": "all", "delta": 10 }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "nam-hoc-thuoc-code",
+    "title": "Nam nói mớ bằng câu lệnh",
+    "text": "Cày liên tục ba ngày, Nam ngồi thừ người rồi tự dưng lẩm bẩm đọc vanh vách cả đoạn báo cáo như máy đọc chữ.",
+    "trigger": { "type": "grudge", "weight": 1 },
+    "conditions": [{ "streak": "work", "who": "nam", "days": 3 }],
+    "choices": [
+      {
+        "id": "ghi-am-lai-y-hay",
+        "text": "Ghi nhanh lại mấy ý Nam vừa lẩm bẩm",
+        "conditions": [],
+        "outcomes": [
+          {
+            "weight": 1,
+            "text": "Không ngờ lúc nửa tỉnh nửa mơ Nam lại nghĩ ra đúng đoạn phân tích đang bí.",
+            "effects": [
+              { "type": "progress", "delta": 15 },
+              { "type": "stat", "stat": "warmth", "target": "nam", "delta": -5 },
+              { "type": "setFlag", "flag": "chay-kpi-qua-da", "value": true }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "bat-nam-buong-may",
+        "text": "Cất máy đi, bắt Nam nằm nghỉ kẻo gục",
+        "conditions": [],
+        "outcomes": [
+          {
+            "weight": 1,
+            "text": "Nam vừa đặt lưng xuống là ngủ say như chết, người ấm lại trông thấy.",
+            "effects": [
+              { "type": "stat", "stat": "warmth", "target": "nam", "delta": 15 },
+              { "type": "stat", "stat": "hydration", "target": "nam", "delta": 10 }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "chan-lanh-lung-tinh-cong",
+    "title": "Phiên tòa chia phần của Chân",
+    "text": "Nhịn ăn hai ngày liền, Chân ngồi xếp hàng mấy vỏ mì rỗng giữa phòng, nghiêm túc đề nghị họp kiểm điểm phân phối lương thực.",
+    "trigger": { "type": "grudge", "weight": 1 },
+    "conditions": [{ "streak": "hungry", "who": "chan", "days": 2 }],
+    "choices": [
+      {
+        "id": "xin-loi-va-moi-nuoc",
+        "text": "Xin lỗi chân thành và nhường Chân một bình nước",
+        "conditions": [{ "var": "res.water", "op": ">=", "value": 1 }],
+        "outcomes": [
+          {
+            "weight": 1,
+            "text": "Chân uống một hơi dài rồi gật đầu xí xóa, bảo mai nhớ chia công bằng hơn.",
+            "effects": [
+              { "type": "resource", "resource": "water", "delta": -1 },
+              { "type": "stat", "stat": "hydration", "target": "chan", "delta": 20 },
+              { "type": "stat", "stat": "warmth", "target": "chan", "delta": 10 },
+              { "type": "setFlag", "flag": "hoi-nhin-doi-noi-day", "value": true }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "hua-di-kiem-do",
+        "text": "Hứa ngày mai sẽ ưu tiên khẩu phần cho Chân",
+        "conditions": [],
+        "outcomes": [
+          {
+            "weight": 1,
+            "text": "Chân ghi biên bản cẩn thận rồi mới chịu giải tán cuộc họp. Ai cũng thấy thấm thía.",
+            "effects": [
+              { "type": "stat", "stat": "warmth", "target": "chan", "delta": -5 },
+              { "type": "progress", "delta": 5 },
+              { "type": "setFlag", "flag": "hoi-nhin-doi-noi-day", "value": true }
             ]
           }
         ]
