@@ -21,7 +21,7 @@ Phase 1 (điện chớp tắt 3s -> 60s) --resources, items--> [Ngày: Event -> 
 - Từ `rushSeconds` (20s) cuối tích tắc dồn dần. Từ `panicSeconds` (10s) cuối thêm nhịp tim, viền đỏ theo nhịp, đồng hồ rung mạnh. Hết giờ có còi.
 - Hết 60 giây: đồ đã cất được giữ, đồ còn trên tay mất. Nhân vật luôn vào được chỗ trú, không thua ở phase này.
 - Người chơi điều khiển nhân vật đầu tiên trong `balance.characters` (Nam).
-- Tổng đồ trong phòng là 27 slot, tức ít nhất 7 lượt. Mốc cân bằng là 4 lượt. Bot chỉ biết món đã rọi đèn tới (16 seed, tốc độ 145, `encumbrance` 0,07) luôn kịp 4 lượt, gom đủ 16 slot cần cho ending tốt nhất ở giây 48-55. Bot nhặt chậm 0,7 giây mỗi món chỉ đủ 16 slot ở 69% số ván. Người thật chưa đo.
+- Tổng đồ thường trong phòng là 27 slot, tức ít nhất 7 lượt. Mỗi ván có thêm 3 món đồ lạ, mỗi món 1 slot. Mốc cân bằng là 4 lượt. Bot chỉ biết món đã rọi đèn tới (16 seed, tốc độ 145, `encumbrance` 0,07) luôn kịp 4 lượt, gom đủ 16 slot cần cho ending tốt nhất ở giây 48-55. Bot nhặt chậm 0,7 giây mỗi món chỉ đủ 16 slot ở 69% số ván. Người thật chưa đo.
 
 | Item | Slot | Số lượng | Tác dụng |
 |---|---|---|---|
@@ -31,6 +31,21 @@ Phase 1 (điện chớp tắt 3s -> 60s) --resources, items--> [Ngày: Event -> 
 | Chăn bông | 2 | 1 | Warmth mất mỗi đêm giảm 7 |
 | Laptop | 2 | 1 | Bắt buộc để làm đồ án |
 | Áo mưa | 1 | 1 | Warmth mất khi đi expedition giảm 15 |
+
+**Đồ lạ** (`"oddity": true` trong `items.json`): mỗi ván bốc ngẫu nhiên `scavenge.oddities` (3) món khác nhau trong 8 món, tức 56 bộ. Chúng nằm lẫn với đồ thường, dùng đúng 3 điểm spawn còn dư. Cùng seed thì vị trí đồ thường không đổi. Món nào cũng 1 slot, mỗi ván tối đa 1 cái.
+
+| Đồ lạ | id | Tác dụng thường trực |
+|---|---|---|
+| Loa kẹo kéo | `loa-keo-keo` | Không |
+| Bộ bài Uno | `bo-bai-uno` | Không |
+| Nồi lẩu mini | `noi-lau-mini` | Không |
+| Bùa qua môn | `bua-qua-mon` | Không |
+| Mũ ông già Noel | `mu-noel` | Warmth mất khi đi expedition giảm 5 |
+| Gấu bông | `gau-bong` | Warmth mất mỗi đêm giảm 2 |
+| Cuộn băng keo | `cuon-bang-keo` | Không |
+| Hộp cà phê gói | `ca-phe-goi` | Không |
+
+Lấy đồ lạ là đánh đổi: bot lấy cả đồ lạ chỉ còn gom đủ 16 slot sống còn ở 9-72% số ván (32 seed), so với 78-100% khi bỏ qua.
 
 **Va chạm (bắt buộc):**
 - Sprite 32x32, hitbox 16x10 đặt ở chân. Vật cản là AABB.
@@ -105,7 +120,7 @@ Ending đã đạt được ghi vào Bộ sưu tập (nút ở màn đầu và m
 - Ending có `priority` thấp nhất, và chỉ ending đó, có `conditions` rỗng.
 - `target: "actor"` chỉ dùng trong kết quả expedition.
 - Biên độ một effect theo `balance.effectLimits`: resource tối đa ±2, stat ±20, progress ±20.
-- Item mới dùng một emoji làm `sprite`; chưa có tranh riêng trong `src/icons.ts` thì game vẽ thành gói giấy in emoji đó. Tăng `spawnCount` thì phải đủ điểm trong `room.spawns`.
+- Item mới dùng một emoji làm `sprite`; chưa có tranh riêng trong `src/icons.ts` thì game vẽ thành gói giấy in emoji đó. Chỗ đặt trong phòng Phase 2 nằm ở `PLACES` của `src/scene.ts`. Tăng `spawnCount` thì phải đủ điểm trong `room.spawns` (đã dùng hết 28 điểm, tính cả 3 món đồ lạ).
 
 ### Người đã gục: `alive`
 
@@ -145,6 +160,15 @@ Khi người chơi bấm một choice, engine bỏ các outcome không đạt đ
 
 - Event thù dai trừ đồ thì nên trả lại thứ khác tương xứng. Khoảng một nửa nên vô hại hoặc có lợi, vì người bị nhịn đã chịu thiệt chỉ số rồi.
 - Mẫu để chép: `tieng-nhai-trong-dem` (hungry), `bon-muoi-trang-chu-j` (work), `ke-trom-mo-cua` (alive và outcome theo flag).
+
+### Đồ lạ: viết chỗ dùng
+
+Ai nhặt đồ lạ là đã bỏ lại một gói mì, bình nước hoặc cục sạc, nên món đó phải trả lại được ít nhất chừng ấy. Mỗi món cần ít nhất 2 chỗ dùng; thiếu thì `validate:content` cảnh báo. Một chỗ dùng là một điều kiện `{ "hasItem": "<id>" }` ở event, choice, outcome, expedition hoặc ending. Điều kiện nằm trong `not` không tính.
+
+- **Mỗi món có một event riêng**, đặt `hasItem` ở `conditions` của event và `weight` khoảng 10. Với mức này, 57% số ván có món đó gặp được event. Mẫu: `tiec-lau-chui`.
+- **Thêm lựa chọn hoặc kết quả vào event sẵn có.** Cách này chỉ gặp ở khoảng 9% số ván có món đó, nên là phần thêm chứ không thay được event riêng. Mẫu: `gio-lua-cua-so` / `dan-bang-keo`. Mỗi event tối đa 4 choice.
+- Effect `removeItem` làm món đó biến khỏi phòng, hợp với chuyện cho mượn, làm hỏng, đem đổi.
+- Loa kẹo kéo của phòng mình (`loa-keo-keo`) khác với event `loa-keo-hang-xom` (loa của phòng cuối dãy).
 
 ### Kiểm tra
 
@@ -186,7 +210,7 @@ Lệnh: `npm run dev`, `npm test`, `npm run validate:content`, `npm run build`. 
 - Phần cao của đồ nội thất chỉ là hình vẽ. Va chạm vẫn dùng đúng rect trong `room.json`.
 - Biểu cảm nhân vật suy từ chỉ số: dưới `work.tiredBelow` là kiệt sức (kèm bong bóng nhu cầu), dưới nửa `statMax` là mệt. Không có chỉ số mood riêng.
 - Ba chỗ ngồi trong `scene.ts` (`SEATS`) dùng lần lượt theo thứ tự nhân vật: gù lưng ôm laptop, cuộn trong chăn, tựa tường. Có chăn bông thì người thứ hai quấn chăn vá dày thay cho tấm ga mỏng.
-- Mì, nước, pin xếp đống dưới sàn đúng theo kho, vẽ tối đa 8-10 món mỗi loại. Phòng không có nhãn cố định: rê chuột vào người hoặc đống đồ mới hiện tên và số lượng, còn lại xem trong sổ.
+- Mì, nước, pin xếp đống dưới sàn đúng theo kho, vẽ tối đa 8-10 món mỗi loại. Phòng không có nhãn cố định: rê chuột vào người, đồ vật hoặc đống đồ mới hiện tên và số lượng, còn lại xem trong sổ.
 - Ảnh nền phòng trú ẩn: đặt file `public/assets/shelter-bg.png`, tỉ lệ 16:9 (ví dụ 1920x1080), màn khác tỉ lệ sẽ bị cắt mép. Đống đồ, nhân vật, nến và lớp ánh sáng vẫn vẽ đè lên. Không có file thì dùng nền vẽ tay.
 - Hệ điều hành bật giảm chuyển động thì game bỏ rung, nháy và hiệu ứng chuyển trang.
 - Sổ tay không bao giờ có thanh cuộn: khung giấy cao cố định, nội dung dài hơn thì thu nhỏ cho vừa (`shrink` trong `journal.ts`). Riêng danh sách nhật ký vẫn lăn chuột được để xem ngày cũ.

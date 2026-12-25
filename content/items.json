@@ -4,5 +4,13 @@
   { "id": "sac-du-phong", "name": "Sạc dự phòng", "description": "Nuôi laptop hoặc nuôi túi sưởi, không nuôi được cả hai.", "sprite": "🔋", "slots": 1, "spawnCount": 6, "kind": "supply", "gives": { "resource": "power", "amount": 1 } },
   { "id": "chan-bong", "name": "Chăn bông", "description": "To, nặng, ấm. Đêm mất ít nhiệt hơn.", "sprite": "🛌", "slots": 2, "spawnCount": 1, "kind": "tool", "modifiers": { "warmthDecay": -7 } },
   { "id": "laptop", "name": "Laptop", "description": "Đồ án nằm hết trong này. Chưa backup.", "sprite": "💻", "slots": 2, "spawnCount": 1, "kind": "tool" },
-  { "id": "ao-mua", "name": "Áo mưa", "description": "Ra ngoài đỡ ướt, đỡ lạnh.", "sprite": "🧥", "slots": 1, "spawnCount": 1, "kind": "tool", "modifiers": { "expeditionWarmthCost": -15 } }
+  { "id": "ao-mua", "name": "Áo mưa", "description": "Ra ngoài đỡ ướt, đỡ lạnh.", "sprite": "🧥", "slots": 1, "spawnCount": 1, "kind": "tool", "modifiers": { "expeditionWarmthCost": -15 } },
+  { "id": "loa-keo-keo", "name": "Loa kẹo kéo", "description": "Của anh phòng 12 gửi nhờ. Ắc-quy còn đúng một vạch.", "sprite": "🔊", "slots": 1, "spawnCount": 1, "kind": "tool", "oddity": true },
+  { "id": "bo-bai-uno", "name": "Bộ bài Uno", "description": "Thiếu một lá +4, không ai nhận.", "sprite": "🃏", "slots": 1, "spawnCount": 1, "kind": "tool", "oddity": true },
+  { "id": "noi-lau-mini", "name": "Nồi lẩu mini", "description": "Bác chủ trọ cấm nấu trong phòng. Bác đang ở tầng dưới.", "sprite": "🍲", "slots": 1, "spawnCount": 1, "kind": "tool", "oddity": true },
+  { "id": "bua-qua-mon", "name": "Bùa qua môn", "description": "Xin từ khóa trên, ghi rõ: không bảo hành.", "sprite": "📜", "slots": 1, "spawnCount": 1, "kind": "tool", "oddity": true },
+  { "id": "mu-noel", "name": "Mũ ông già Noel", "description": "Đội vào ấm tai, ra đường ai cũng nhường.", "sprite": "🎅", "slots": 1, "spawnCount": 1, "kind": "tool", "oddity": true, "modifiers": { "expeditionWarmthCost": -5 } },
+  { "id": "gau-bong", "name": "Gấu bông", "description": "Quà Noel năm ngoái, chưa ai dám nhận là của mình. Ôm ngủ đỡ lạnh.", "sprite": "🧸", "slots": 1, "spawnCount": 1, "kind": "tool", "oddity": true, "modifiers": { "warmthDecay": -2 } },
+  { "id": "cuon-bang-keo", "name": "Cuộn băng keo", "description": "Dán được khe cửa, dép đứt và gần hết mọi thứ khác.", "sprite": "🩹", "slots": 1, "spawnCount": 1, "kind": "tool", "oddity": true },
+  { "id": "ca-phe-goi", "name": "Hộp cà phê gói", "description": "Uống một gói thức tới sáng, uống hai gói thấy cả ngày mai.", "sprite": "☕", "slots": 1, "spawnCount": 1, "kind": "tool", "oddity": true }
 ]

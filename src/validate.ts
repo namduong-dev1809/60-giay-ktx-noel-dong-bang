@@ -67,9 +67,10 @@ export function validateContent(raw: RawContent): { errors: string[]; warnings: 
     const o = obj(v, at, [...keys]);
     for (const k of keys) num(o[k], `${at}.${k}`, min);
   };
-  const sc = obj(b.scavenge, "balance.scavenge", ["seconds", "carrySlots", "moveSpeed", "maxStep", "pickupRadius", "hitbox", "encumbrance", "blackoutSeconds", "mouseAimSeconds", "rushSeconds", "panicSeconds", "light"]);
+  const sc = obj(b.scavenge, "balance.scavenge", ["seconds", "carrySlots", "oddities", "moveSpeed", "maxStep", "pickupRadius", "hitbox", "encumbrance", "blackoutSeconds", "mouseAimSeconds", "rushSeconds", "panicSeconds", "light"]);
   for (const k of ["seconds", "moveSpeed", "maxStep", "pickupRadius"]) num(sc[k], `balance.scavenge.${k}`, 0.001);
   const carrySlots = int(sc.carrySlots, "balance.scavenge.carrySlots", 1);
+  const oddities = int(sc.oddities, "balance.scavenge.oddities", 0);
   numbers(sc.hitbox, "balance.scavenge.hitbox", ["w", "h"], 1);
   numbers(sc.light, "balance.scavenge.light", ["beamLength", "beamHalfAngle", "haloRadius", "doorRadius"], 0.001);
   for (const k of ["blackoutSeconds", "mouseAimSeconds", "rushSeconds", "panicSeconds"]) num(sc[k], `balance.scavenge.${k}`, 0);
@@ -102,21 +103,26 @@ export function validateContent(raw: RawContent): { errors: string[]; warnings: 
   const flagsSet = new Map<string, string>();
   const chains = new Map<string, string[]>(); // event -> các event nó hẹn
 
-  const condition = (v: unknown, at: string): void => {
+  const itemUses = new Map<string, number>(); // item -> số điều kiện hasItem đòi có nó
+
+  const condition = (v: unknown, at: string, negated = false): void => {
     const o = obj(v, at, ["var", "op", "value", "hasItem", "flag", "alive", "streak", "who", "days", "not", "any"]);
     const kinds = ["var", "hasItem", "flag", "alive", "streak", "not", "any"].filter((k) => k in o);
     if (kinds.length !== 1) return fail(at, "phải có đúng một trong: var, hasItem, flag, alive, streak, not, any");
     if (kinds[0] !== "var" && ("op" in o || "value" in o)) fail(at, "op và value chỉ đi với var");
     if (kinds[0] !== "streak" && ("who" in o || "days" in o)) fail(at, "who và days chỉ đi với streak");
-    if ("hasItem" in o) ref(o.hasItem, itemIds, "item", at);
+    if ("hasItem" in o) {
+      ref(o.hasItem, itemIds, "item", at);
+      if (!negated) itemUses.set(String(o.hasItem), (itemUses.get(String(o.hasItem)) ?? 0) + 1);
+    }
     else if ("flag" in o) flagsRead.set(str(o.flag, `${at}.flag`), at);
     else if ("alive" in o) ref(o.alive, charIds, "nhân vật", `${at}.alive`);
     else if ("streak" in o) {
       oneOf(o.streak, STREAKS, `${at}.streak`);
       ref(o.who, charIds, "nhân vật", `${at}.who`);
       int(o.days, `${at}.days`, 1, totalDays - 1);
-    } else if ("not" in o) condition(o.not, `${at}.not`);
-    else if ("any" in o) list(o.any, `${at}.any`, 1).forEach((x, i) => condition(x, `${at}.any[${i}]`));
+    } else if ("not" in o) condition(o.not, `${at}.not`, !negated);
+    else if ("any" in o) list(o.any, `${at}.any`, 1).forEach((x, i) => condition(x, `${at}.any[${i}]`, negated));
     else {
       oneOf(o.var, VARS, `${at}.var`);
       oneOf(o.op, OPS, `${at}.op`);
@@ -180,12 +186,17 @@ export function validateContent(raw: RawContent): { errors: string[]; warnings: 
 
   // ----- Items -----
   let spawnTotal = 0;
+  const odd: string[] = [];
   for (const [i, v] of list(raw.items, "items", 1).entries()) {
     const at = `items[${i}] ${String((v as Obj | null)?.id)}`;
-    const o = obj(v, at, ["id", "name", "description", "sprite", "slots", "spawnCount", "kind", "gives", "modifiers"]);
+    const o = obj(v, at, ["id", "name", "description", "sprite", "slots", "spawnCount", "kind", "gives", "modifiers", "oddity"]);
     for (const k of ["name", "description", "sprite"]) str(o[k], `${at}.${k}`);
     int(o.slots, `${at}.slots`, 1, carrySlots);
-    spawnTotal += int(o.spawnCount, `${at}.spawnCount`, 0);
+    const count = int(o.spawnCount, `${at}.spawnCount`, 0);
+    if ("oddity" in o) {
+      odd.push(String(o.id));
+      if (o.oddity !== true || o.kind !== "tool" || o.slots !== 1 || count !== 1) fail(at, "đồ lạ phải có oddity: true, kind tool, slots 1 và spawnCount 1");
+    } else spawnTotal += count;
     oneOf(o.kind, ["supply", "tool"], `${at}.kind`);
     if (o.kind === "supply") {
       const g = obj(o.gives, `${at}.gives`, ["resource", "amount"]);
@@ -197,6 +208,9 @@ export function validateContent(raw: RawContent): { errors: string[]; warnings: 
       if ("modifiers" in o) for (const [k, n] of Object.entries(obj(o.modifiers, `${at}.modifiers`, MODIFIERS))) num(n, `${at}.modifiers.${k}`);
     }
   }
+
+  if (oddities > odd.length) fail("balance.scavenge.oddities", `cần ${oddities} món đồ lạ nhưng items chỉ có ${odd.length}`);
+  spawnTotal += oddities;
 
   // ----- Events -----
   const roots: string[] = [];
@@ -270,6 +284,10 @@ export function validateContent(raw: RawContent): { errors: string[]; warnings: 
   // ----- Flag mồ côi và chain đứt -----
   for (const [flag, at] of flagsRead) if (!flagsSet.has(flag)) fail(at, `flag "${flag}" được đọc nhưng không nơi nào bật`);
   for (const [flag, at] of flagsSet) if (!flagsRead.has(flag)) warnings.push(`${at}: flag "${flag}" được bật nhưng không nơi nào đọc`);
+  for (const id of odd) {
+    const n = itemUses.get(id) ?? 0;
+    if (n < 2) warnings.push(`items ${id}: đồ lạ mới có ${n} chỗ dùng (hasItem), cần ít nhất 2`);
+  }
   const live = new Set([...roots, ...(chains.get("") ?? [])]);
   for (const id of live) for (const next of chains.get(id) ?? []) live.add(next); // Set duyệt cả phần tử vừa thêm
   for (const id of scheduledOnly) if (!live.has(id)) fail(`events ${id}`, "chain đứt: không event nào chạy được dẫn tới event này");

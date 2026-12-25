@@ -1,5 +1,5 @@
 // Tranh của từng item, tra theo id. Item mới chưa có tranh sẽ thành gói giấy in sprite trong JSON.
-import { bake, oval, rect, RATIO } from "./sketch.ts";
+import { bake, curve, oval, rect, RATIO } from "./sketch.ts";
 import type { Pen, Pt } from "./sketch.ts";
 import type { Content, Item, ResourceId } from "./types.ts";
 
@@ -42,6 +42,76 @@ const ART: Record<string, (p: Pen) => void> = {
     p.shape([[-7, -9], [-6, -17], [0, -19], [6, -17], [7, -9], [0, -5]], { fill: "#dfa51f", line: 2.2 });
     p.line([[0, -5], [0, 16]], 1.6);
     for (const y of [1, 7, 12]) p.shape(oval(3, y, 1), { fill: "#1d1512", line: 0.5 });
+  },
+  "loa-keo-keo"(p) {
+    p.line([[-8, -12], [-8, -19], [8, -19], [8, -12]], 2.6);
+    p.shape(rect(-12, -13, 24, 28), { fill: "#3f4a5c" });
+    p.shape(oval(0, -6, 4.5), { fill: "#c9c6ae", line: 1.6 });
+    p.shape(oval(0, 6, 8), { fill: "#e2502f", line: 1.8 });
+    p.shape(oval(0, 6, 3), { fill: "#f6c945", line: 1.4 });
+    for (const x of [-8, 8]) p.shape(oval(x, 16, 3), { fill: "#1d1512", line: 1 });
+  },
+  "bo-bai-uno"(p) {
+    const card = (turn: number, color: string) => {
+      p.ctx.save();
+      p.ctx.translate(0, 14);
+      p.ctx.rotate(turn);
+      p.shape(rect(-8, -29, 16, 25), { fill: "#fbf1da", line: 2.2, wobble: 0.5 });
+      p.shape(rect(-5.5, -26.5, 11, 20), { fill: color, line: 0, wobble: 0.4 });
+      p.shape(oval(0, -16.5, 3.4, 6), { fill: "#fbf1da", line: 1.2, wobble: 0.3 });
+      p.ctx.restore();
+    };
+    card(-0.62, "#3b83bd");
+    card(-0.02, "#f2bf33");
+    card(0.58, "#d8402f");
+  },
+  "noi-lau-mini"(p) {
+    for (const x of [-6, 1, 8]) p.line(curve([[x, -9], [x - 3, -12], [x + 2, -15], [x - 1, -19]], true), 1.6);
+    p.line([[-13, 2], [-19, 1], [-18, 6], [-13, 6]], 2.6);
+    p.line([[13, 2], [19, 1], [18, 6], [13, 6]], 2.6);
+    p.shape([[-14, -3], [14, -3], [11, 14], [-11, 14]], { fill: "#c9402f" });
+    p.shape(oval(0, -3, 14, 5), { fill: "#f0a23a", line: 2.2 });
+    p.shape(oval(-5, -3, 3, 1.8), { fill: "#5f9e56", line: 1 });
+    p.shape(oval(5, -4, 3, 1.8), { fill: "#fbf1da", line: 1 });
+    p.line([[-8, 17], [8, 17]], 2.4);
+  },
+  "bua-qua-mon"(p) {
+    p.shape([[-9, -18], [9, -17], [10, 17], [-8, 18]], { fill: "#f2cf4a" });
+    p.shape(rect(-6, -14, 12, 28), { line: 1.2, ink: "#b3261c" });
+    p.text("A+", 0, -7, 13, "#b3261c");
+    p.line(curve([[-3, 1], [4, 3], [-4, 6], [4, 9], [-1, 12]], true), 1.4, "#b3261c");
+  },
+  "mu-noel"(p) {
+    p.shape(curve([[-13, 7], [-10, -7], [0, -16], [12, -12], [17, 0], [10, -4], [12, 7]]), { fill: "#c9302a" });
+    p.line(curve([[2, -9], [7, -7], [9, -3]], true), 1.5);
+    p.shape(curve([[-16, 6], [0, 3], [15, 6], [15, 13], [0, 11], [-16, 13]]), { fill: "#fbf1da", line: 2.2 });
+    p.shape(oval(17, 2, 4), { fill: "#fbf1da", line: 2 });
+  },
+  "gau-bong"(p) {
+    for (const x of [-9, 9]) p.shape(oval(x, 13, 5), { fill: "#a06a3c", line: 2.2 });
+    for (const x of [-11, 11]) p.shape(oval(x, 4, 4, 5), { fill: "#a06a3c", line: 2.2 });
+    p.shape(oval(0, 7, 9, 10), { fill: "#a06a3c" });
+    p.shape(oval(0, 8, 5, 6), { fill: "#dcb383", line: 1.2 });
+    for (const x of [-8, 8]) p.shape(oval(x, -15, 4), { fill: "#a06a3c", line: 2.2 });
+    p.shape(oval(0, -8, 10, 9), { fill: "#a06a3c" });
+    p.shape(oval(0, -5, 4.5, 3.5), { fill: "#dcb383", line: 1.2 });
+    for (const x of [-4, 4]) p.shape(oval(x, -10, 1), { fill: "#1d1512", line: 1 });
+    p.shape(oval(0, -6, 1.2, 0.8), { fill: "#1d1512", line: 1 });
+    p.shape([[-6, 0], [0, 2], [6, 0], [6, 4], [0, 2], [-6, 4]], { fill: "#c9302a", line: 1.4 });
+  },
+  "cuon-bang-keo"(p) {
+    p.shape([[2, 11], [18, 11], [16, 13], [18, 16], [0, 16]], { fill: "#e6cf9f", line: 2 });
+    p.shape(oval(-2, 1, 15), { fill: "#d6a85a" });
+    p.shape(oval(-2, 1, 11), { line: 1.1 });
+    p.shape(oval(-2, 1, 7), { fill: "#8a5a34", line: 2.2 });
+    p.shape(oval(-2, 1, 4.5), { fill: "#fbf1da", line: 1.4 });
+  },
+  "ca-phe-goi"(p) {
+    for (const [x, top] of [[-8, -17], [0, -19], [8, -16]] as const) p.shape(rect(x - 3.5, top, 7, 16), { fill: "#e9dcc0", line: 1.8 });
+    p.shape(rect(-14, -7, 28, 23), { fill: "#6b3f25" });
+    p.shape(rect(-14, -7, 28, 5), { fill: "#c9402f", line: 1.6 });
+    p.shape([[-6, 3], [5, 3], [3, 11], [-4, 11]], { fill: "#fbf1da", line: 1.6 });
+    p.line(curve([[5, 4], [9, 5], [8, 8], [4, 8]], true), 1.6);
   },
 };
 

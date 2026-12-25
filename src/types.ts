@@ -66,7 +66,11 @@ interface ItemBase {
 
 export type Item =
   | (ItemBase & { kind: "supply"; gives: { resource: ResourceId; amount: number } })
-  | (ItemBase & { kind: "tool"; modifiers?: Partial<Record<ModifierId, number>> });
+  | (ItemBase & {
+      kind: "tool";
+      modifiers?: Partial<Record<ModifierId, number>>;
+      oddity?: true; // đồ lạ: mỗi ván chỉ rải ngẫu nhiên balance.scavenge.oddities món trong nhóm này
+    });
 
 // ---------- Event ----------
 
@@ -128,6 +132,7 @@ export interface Balance {
   scavenge: {
     seconds: number;
     carrySlots: number;
+    oddities: number; // số món đồ lạ khác nhau rải trong một ván
     moveSpeed: number; // px/s
     maxStep: number; // giây, mỗi bước va chạm không dài hơn mức này
     pickupRadius: number;

@@ -1,6 +1,6 @@
 // Mô phỏng Phase 1, không đụng DOM: di chuyển, va chạm, nhặt và cất đồ.
 import { random } from "./rules.ts";
-import type { Content, ItemId, Rect, Room } from "./types.ts";
+import type { Content, Item, ItemId, Rect, Room } from "./types.ts";
 
 type Size = { w: number; h: number };
 type Point = { x: number; y: number };
@@ -46,14 +46,21 @@ export interface Scavenge {
   trips: number;
 }
 
+const isOddity = (it: Item): boolean => it.kind === "tool" && it.oddity === true;
+
 export function newScavenge(c: Content, seed: number): Scavenge {
   const rng = { rngState: seed | 0 };
-  const spots = [...c.room.spawns];
-  for (let i = spots.length - 1; i > 0; i--) {
-    const j = Math.floor(random(rng) * (i + 1));
-    [spots[i], spots[j]] = [spots[j]!, spots[i]!];
-  }
-  const ids = c.items.flatMap((it) => Array<ItemId>(it.spawnCount).fill(it.id));
+  const shuffle = <T>(list: T[]): T[] => {
+    for (let i = list.length - 1; i > 0; i--) {
+      const j = Math.floor(random(rng) * (i + 1));
+      [list[i], list[j]] = [list[j]!, list[i]!];
+    }
+    return list;
+  };
+  const spots = shuffle([...c.room.spawns]);
+  // Đồ lạ bốc sau cùng để cùng seed thì đồ thường vẫn nằm chỗ cũ.
+  const odd = shuffle(c.items.filter(isOddity)).slice(0, c.balance.scavenge.oddities);
+  const ids = [...c.items.filter((it) => !isOddity(it)), ...odd].flatMap((it) => Array<ItemId>(it.spawnCount).fill(it.id));
   return { pos: { ...c.room.start }, timeLeft: c.balance.scavenge.seconds, loot: ids.map((item, i) => ({ item, ...spots[i]! })), carry: [], stored: [], trips: 0 };
 }
 

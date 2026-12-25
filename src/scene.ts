@@ -109,7 +109,8 @@ function paint(ctx: CanvasRenderingContext2D, c: Content, s: GameState, t: numbe
   const people = s.survivors.map((x, i) => ({ x, i, seat: SEATS[i % 3]!, shift: Math.floor(i / 3) * 46 }));
   const up = (i: number) => s.survivors.some((x, j) => j % 3 === i && !x.collapsed);
   const worn = new Set([...(up(0) ? ["laptop"] : []), ...(up(1) ? ["chan-bong"] : [])]); // đã nằm trên người ai đó
-  drawTools(ctx, c, s, worn);
+  const tools = placeTools(c, s, worn);
+  drawTools(ctx, tools);
   wallShadows(ctx, people.filter((q) => !q.x.collapsed).map((q) => q.seat), t);
   people.sort((a, b) => DEPTH.indexOf(a.i % 3) - DEPTH.indexOf(b.i % 3));
   for (const q of people) {
@@ -133,8 +134,10 @@ function paint(ctx: CanvasRenderingContext2D, c: Content, s: GameState, t: numbe
   if (!mouse) return;
   const [mx, my] = mouse;
   const pile = RESOURCES.find((r) => PILES[r].spots.slice(0, s.resources[r]).some(([x, y]) => Math.hypot(x - mx, y - 6 - my) < 26));
+  const tool = tools.findLast((q) => Math.hypot(q.x - mx, q.y - my) < 19 * q.scale);
   const who = people.findLast(({ seat, shift, x }) => Math.abs(seat.x + shift - mx) < 78 && my < seat.y + 14 && my > seat.y + (x.collapsed ? -84 : seat.head[1] - 56));
   if (pile) tag(p, `${supplyOf(c, pile)?.name ?? ""} ×${s.resources[pile]}`, mx, my - 30);
+  else if (tool && !who) tag(p, tool.it.name, mx, my - 30);
   else if (who) tag(p, c.balance.characters.find((ch) => ch.id === who.x.id)!.name, who.seat.x + who.shift, who.seat.y + 22); // dưới chân để không che mặt
 }
 
@@ -323,16 +326,39 @@ function drawPiles(ctx: CanvasRenderingContext2D, c: Content, s: GameState): voi
   }
 }
 
-function drawTools(ctx: CanvasRenderingContext2D, c: Content, s: GameState, worn: Set<string>): void {
-  const loose = s.items.filter((id) => !worn.has(id)).map((id) => c.items.find((x) => x.id === id)!);
-  if (loose.some((it) => it.id === "ao-mua")) {
-    // Áo mưa treo đinh
-    const it = loose.splice(loose.findIndex((x) => x.id === "ao-mua"), 1)[0]!;
-    new Pen(ctx, 4).line([[446, 170], [446, 180]], 5);
-    prop(ctx, it, 446, 222, 0.08, 2.3, false);
+interface Placed { it: Item; x: number; y: number; turn: number; scale: number; wall: boolean }
+type Place = [x: number, y: number, turn: number, scale: number, wall?: boolean];
+/** Chỗ riêng của từng món. Món không có ở đây nằm lần lượt vào LOOSE. */
+const PLACES: Record<string, Place> = {
+  "ao-mua": [446, 222, 0.08, 2.3, true],
+  "loa-keo-keo": [592, 392, 0.03, 1.9],
+  "mu-noel": [356, 206, -0.12, 1.5, true],
+  "bua-qua-mon": [640, 228, 0.09, 1.4, true],
+  "gau-bong": [100, 466, -0.12, 1.6],
+  "noi-lau-mini": [124, 530, 0, 1.3],
+  "bo-bai-uno": [528, 462, 0.2, 1.2],
+  "cuon-bang-keo": [574, 450, -0.1, 1.05],
+  "ca-phe-goi": [474, 446, 0.06, 1.25],
+};
+const LOOSE: Spot[] = [[326, 396, -0.2], [430, 404, 0.25], [570, 410, -0.1], [180, 420, 0.2]];
+
+/** Đồ tool đang có mà không ai mặc hay ôm, kèm chỗ đặt trong phòng. */
+function placeTools(c: Content, s: GameState, worn: Set<string>): Placed[] {
+  let next = 0;
+  return s.items.filter((id) => !worn.has(id)).flatMap((id) => {
+    const it = c.items.find((x) => x.id === id)!;
+    const own = PLACES[id];
+    if (own) return [{ it, x: own[0], y: own[1], turn: own[2], scale: own[3], wall: own[4] === true }];
+    const spot = LOOSE[next++];
+    return spot ? [{ it, x: spot[0], y: spot[1], turn: spot[2], scale: 1.4, wall: false }] : [];
+  });
+}
+
+function drawTools(ctx: CanvasRenderingContext2D, tools: Placed[]): void {
+  for (const q of [...tools].sort((a, b) => a.y - b.y)) {
+    if (q.wall) new Pen(ctx, 4).line([[q.x, q.y - 22 * q.scale], [q.x, q.y - 18 * q.scale]], 5); // đinh treo
+    prop(ctx, q.it, q.x, q.y, q.turn, q.scale, !q.wall);
   }
-  const spots: Spot[] = [[326, 396, -0.2], [430, 404, 0.25], [570, 410, -0.1], [180, 420, 0.2]];
-  loose.slice(0, spots.length).forEach((it, i) => prop(ctx, it, ...spots[i]!, 1.4));
 }
 
 // ---------- Người ----------

@@ -753,6 +753,18 @@
         ]
       },
       {
+        "id": "dan-bang-keo",
+        "text": "Lấy cuộn băng keo dán kín khung cửa sổ",
+        "conditions": [{ "hasItem": "cuon-bang-keo" }],
+        "outcomes": [
+          {
+            "weight": 1,
+            "text": "Dán chằng chịt như gói quà. Xấu nhưng kín gió tuyệt đối, tới sáng vẫn chưa bung.",
+            "effects": [{ "type": "stat", "stat": "warmth", "target": "all", "delta": 20 }]
+          }
+        ]
+      },
+      {
         "id": "chen-bia-thung-mi",
         "text": "Xé bìa thùng mì chèn tạm vào khe cửa",
         "conditions": [],
@@ -2182,6 +2194,59 @@
               { "type": "stat", "stat": "warmth", "target": "chan", "delta": -5 },
               { "type": "progress", "delta": 5 },
               { "type": "setFlag", "flag": "hoi-nhin-doi-noi-day", "value": true }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "tiec-lau-chui",
+    "title": "Tiệc lẩu chui",
+    "text": "Nồi lẩu mini nằm giữa phòng, ai đi ngang cũng nhìn. Có người lẩm bẩm rằng bác chủ trọ chỉ cấm nấu lúc có điện.",
+    "trigger": { "type": "random", "weight": 10 },
+    "conditions": [{ "hasItem": "noi-lau-mini" }],
+    "choices": [
+      {
+        "id": "nau-lau-mi",
+        "text": "Thả một gói mì với một bình nước vào nấu lẩu",
+        "conditions": [{ "var": "res.food", "op": ">=", "value": 1 }, { "var": "res.water", "op": ">=", "value": 1 }],
+        "outcomes": [
+          {
+            "weight": 2,
+            "text": "Lẩu chỉ có mì, vậy mà cả phòng húp tới giọt cuối. Mùi thơm bay khắp hành lang.",
+            "effects": [
+              { "type": "resource", "resource": "food", "delta": -1 },
+              { "type": "resource", "resource": "water", "delta": -1 },
+              { "type": "stat", "stat": "satiety", "target": "all", "delta": 20 },
+              { "type": "stat", "stat": "hydration", "target": "all", "delta": 10 },
+              { "type": "stat", "stat": "warmth", "target": "all", "delta": 15 }
+            ]
+          },
+          {
+            "weight": 4,
+            "text": "Bác chủ trọ ngửi thấy mùi, gõ cửa. Bác cầm theo đũa và một gói mì góp vào.",
+            "conditions": [{ "flag": "chu-tro-quy-men" }],
+            "effects": [
+              { "type": "resource", "resource": "water", "delta": -1 },
+              { "type": "stat", "stat": "satiety", "target": "all", "delta": 20 },
+              { "type": "stat", "stat": "hydration", "target": "all", "delta": 10 },
+              { "type": "stat", "stat": "warmth", "target": "all", "delta": 20 }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "cho-muon-noi",
+        "text": "Cho phòng bên mượn nồi, đổi lấy phần ăn",
+        "conditions": [],
+        "outcomes": [
+          {
+            "weight": 1,
+            "text": "Nồi đi một vòng cả dãy rồi không thấy về. Bù lại có hai gói mì treo ở tay nắm cửa.",
+            "effects": [
+              { "type": "removeItem", "item": "noi-lau-mini" },
+              { "type": "resource", "resource": "food", "delta": 2 }
             ]
           }
         ]

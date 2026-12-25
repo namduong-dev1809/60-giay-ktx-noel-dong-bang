@@ -10,10 +10,10 @@ const run = (break_: (c: any) => void) => {
   return validateContent(c as never);
 };
 
-test("content thật hợp lệ, chỉ được phép còn cảnh báo thiếu alive", () => {
+test("content thật hợp lệ, chỉ được phép còn cảnh báo giao việc cho người viết content", () => {
   const r = run(() => {});
   assert.deepEqual(r.errors, []);
-  assert.deepEqual(r.warnings.filter((w) => !w.includes("mà thiếu alive")), []);
+  assert.deepEqual(r.warnings.filter((w) => !w.includes("mà thiếu alive") && !w.includes("đồ lạ mới có")), []);
 });
 
 const cases: [string, (c: any) => void, RegExp][] = [
@@ -41,6 +41,10 @@ const cases: [string, (c: any) => void, RegExp][] = [
   ["sai id trong điều kiện của kết quả", (c) => c.events[0].choices[0].outcomes.push({ weight: 1, text: "x", conditions: [{ hasItem: "meo" }], effects: [] }), /item "meo" không tồn tại/],
   ["grudge không có streak", (c) => (c.events[0].trigger = { type: "grudge", weight: 1 }), /ít nhất một điều kiện streak/],
   ["grudgeChance quá 1", (c) => (c.balance.grudgeChance = 60), /ngoài khoảng 0..1/],
+  ["đồ lạ chiếm 2 slot", (c) => (c.items.at(-1).slots = 2), /đồ lạ phải có/],
+  ["đồ lạ là supply", (c) => (c.items[0].oddity = true), /đồ lạ phải có/],
+  ["thiếu đồ lạ để rải", (c) => (c.balance.scavenge.oddities = 9), /cần 9 món đồ lạ/],
+  ["thiếu điểm đặt đồ lạ", (c) => (c.balance.scavenge.oddities = 4), /điểm nhưng items cần/],
   ["mất ending dự phòng", (c) => c.endings.pop(), /priority thấp nhất/],
   ["đồ nằm chỗ không với tới", (c) => (c.room.spawns[0] = { x: 900, y: 90 }), /không với tới/],
   ["ôm đầy tay thì đứng yên", (c) => (c.balance.scavenge.encumbrance = 0.25), /không đi được/],
@@ -77,4 +81,19 @@ test("nhắc tên mà thiếu alive: cảnh báo đúng chỗ, tính cả điề
   assert.deepEqual(warned([], [], [{ streak: "hungry", who: "chan", days: 1 }]), []);
   assert.deepEqual(warned([], [], [{ var: "aliveCount", op: ">=", value: 3 }]), []);
   assert.deepEqual(warned([], [], [], "Đập trúng chân bàn, sang tháng Namibia."), []);
+});
+
+test("đồ lạ dưới 2 chỗ dùng: chỉ cảnh báo, điều kiện not không tính là dùng", () => {
+  const warned = (conds: unknown[]) => {
+    const r = run((c) => {
+      c.items.push({ ...c.items.at(-1), id: "do-thu" });
+      c.events[0].choices[0].outcomes.push(...conds.map((x) => ({ weight: 1, text: "x", conditions: [x], effects: [] })));
+    });
+    assert.deepEqual(r.errors, []);
+    return r.warnings.filter((w) => w.startsWith("items do-thu"));
+  };
+  const has = { hasItem: "do-thu" };
+  assert.match(warned([]).join(), /0 chỗ dùng/);
+  assert.match(warned([has, { not: has }]).join(), /1 chỗ dùng/);
+  assert.deepEqual(warned([has, { any: [has, { flag: "da-giup-hang-xom" }] }]), []);
 });

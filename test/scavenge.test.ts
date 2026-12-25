@@ -2,6 +2,7 @@ import assert from "node:assert/strict";
 import { test } from "node:test";
 import { blocked, grab, lightAt, moveSlide, newScavenge, speedOf, step } from "../src/scavengeSim.ts";
 import { realContent } from "./content.ts";
+import type { Content } from "../src/types.ts";
 
 const c = realContent();
 const hit = c.balance.scavenge.hitbox;
@@ -66,4 +67,33 @@ test("đèn pin chỉ sáng phía trước, thảm cất đồ luôn sáng", () 
 test("mọi món trong tầm với đều nằm trong quầng sáng quanh người", () => {
   const me = { x: 500, y: 200 };
   assert.ok(lightAt(me, 0, { x: 500 - c.balance.scavenge.pickupRadius, y: 200 }, c) > 0.5);
+});
+
+const oddIds = (x: Content) => x.items.filter((it) => it.kind === "tool" && it.oddity).map((it) => it.id);
+
+test("mỗi ván rải đúng số món đồ lạ, không trùng, và ván nào cũng khác", () => {
+  const all = new Set(oddIds(c));
+  assert.equal(all.size, 8);
+  const count: Record<string, number> = {};
+  const sets = new Set<string>();
+  for (let seed = 1; seed <= 2000; seed++) {
+    const g = newScavenge(c, seed);
+    const odd = g.loot.map((l) => l.item).filter((id) => all.has(id));
+    assert.equal(odd.length, c.balance.scavenge.oddities);
+    assert.equal(new Set(odd).size, odd.length);
+    assert.equal(new Set(g.loot.map((l) => `${l.x},${l.y}`)).size, g.loot.length, "hai món không chung một chỗ");
+    for (const id of odd) count[id] = (count[id] ?? 0) + 1;
+    sets.add(odd.sort().join());
+  }
+  assert.equal(sets.size, 56); // đủ mọi cách chọn 3 trong 8
+  for (const id of all) assert.ok(count[id]! > 600 && count[id]! < 900, `${id}: ${count[id]}/2000`);
+});
+
+test("đồ lạ không đổi số lượng hay vị trí của đồ thường", () => {
+  const none = realContent();
+  none.balance.scavenge.oddities = 0;
+  for (let seed = 1; seed <= 50; seed++) {
+    const odd = new Set(oddIds(c));
+    assert.deepEqual(newScavenge(c, seed).loot.filter((l) => !odd.has(l.item)), newScavenge(none, seed).loot);
+  }
 });
