@@ -1,6 +1,7 @@
 import "@fontsource/patrick-hand";
 import "./style.css";
 import { sfx } from "./audio.ts";
+import { collectionList, RESULT, tally, unlock } from "./collection.ts";
 import { content as c, contentErrors } from "./content.ts";
 import { el } from "./dom.ts";
 import { iconEl } from "./icons.ts";
@@ -26,9 +27,12 @@ function title(): void {
     el("p", {}, `${names} kẹt trong phòng trọ vì bão lạnh. Điện vừa tắt, còn ${c.balance.totalDays} ngày là tới deadline đồ án.`),
     el("p", {}, `Bạn có ${c.balance.scavenge.seconds} giây gom đồ, mỗi lượt cầm tối đa ${c.balance.scavenge.carrySlots} slot. Món có nhãn số 2 chiếm hai slot. Đồ còn trên tay lúc hết giờ sẽ mất.`),
     el("p", { class: "note" }, "WASD hoặc phím mũi tên để chạy, Space hoặc E để nhặt."),
-    button("Bắt đầu", play),
+    el("div", { class: "actions" }, button("Bắt đầu", play), collectionButton(title)),
   );
 }
+
+const collectionButton = (back: () => void) =>
+  button(`Bộ sưu tập (${tally(c.endings)})`, () => show(el("h1", {}, `Bộ sưu tập ending: ${tally(c.endings)}`), collectionList(c.endings), button("Quay lại", back)), false);
 
 function play(): void {
   const seed = Number(new URLSearchParams(location.search).get("seed")) || Date.now(); // ?seed=1 để chơi lại đúng một ván
@@ -43,7 +47,14 @@ function play(): void {
       button("Vào phòng trú ẩn", () =>
         runJournal(root, c, state, (s) => {
           const e = c.endings.find((x) => x.id === s.ending)!;
-          show(sceneView(c, () => s), el("p", { class: `result ${e.result}` }, { win: "Thắng", partial: "Một phần", lose: "Thua" }[e.result]), el("h1", {}, e.title), el("p", {}, e.text), el("p", { class: "note" }, `Đồ án: ${s.progress}%`), journalLog(s), button("Chơi lại", title));
+          const fresh = unlock(e.id);
+          const ending = () => show(
+            sceneView(c, () => s),
+            el("p", { class: `result ${e.result}` }, RESULT[e.result], ...(fresh ? [el("strong", { class: "fresh" }, "Mới mở khóa!")] : [])),
+            el("h1", {}, e.title), el("p", {}, e.text), el("p", { class: "note" }, `Đồ án: ${s.progress}%`), journalLog(s),
+            el("div", { class: "actions" }, button("Chơi lại", title), collectionButton(ending)),
+          );
+          ending();
         }),
         false, // đang bấm Space lúc hết giờ thì không được nhảy qua màn tổng kết
       ),

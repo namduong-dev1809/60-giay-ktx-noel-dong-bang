@@ -94,6 +94,8 @@ Game kết thúc khi mọi người đều gục, hoặc sau bước Qua đêm c
 | Nộp bài thiếu người | Một phần | Progress = 100, còn 1-2 người |
 | Hẹn kỳ sau | Một phần | Còn người trụ, progress < 100 |
 
+Ending đã đạt được ghi vào Bộ sưu tập (nút ở màn đầu và màn kết), nhớ theo `id` trong localStorage của từng trình duyệt. Đổi `id` của ending là người chơi mất ô đã mở. Ending mới tự hiện thành ô "???".
+
 ## 4. Quy tắc cho người viết content
 
 - Chỉ sửa `content/*.json`, không sửa `src/`. Chỉ dùng `Condition` và `Effect` có trong `types.ts`.
@@ -168,6 +170,7 @@ noel-cup-dien/
     furniture.ts       tranh nội thất, tra theo phần đầu của label trong room.json
     icons.ts           tranh item, tra theo id
     audio.ts           SFX tổng hợp bằng Web Audio
+    collection.ts      bộ sưu tập ending, nhớ trong localStorage
     main.ts, dom.ts, style.css
   test/                chạy bằng node --test
   public/assets/       ảnh tuỳ chọn

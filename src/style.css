@@ -95,6 +95,9 @@ button:disabled { opacity: .55; cursor: not-allowed; box-shadow: none; }
 :focus-visible { outline: 3px solid #2f7fc0; outline-offset: 3px; }
 .haul { list-style: none; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 4px; } .haul li { display: flex; align-items: center; gap: 8px; }
 .card .result { margin: 0; font-size: 22px; } .win { color: #35621f; } .partial { color: #7d4e00; } .lose { color: #9c1c14; }
+.actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 16px; } .fresh { margin-left: 12px; color: var(--red); }
+.endings { list-style: none; margin: 0 0 16px; padding: 0; } .endings li { display: grid; grid-template-columns: 1fr auto; gap: 0 12px; padding: 8px 0; background: var(--rule) 0 100% / 100% 7px no-repeat; }
+.endings strong { font-size: 22px; } .endings p { grid-column: 1 / -1; margin: 0; font-size: 18px; line-height: 1.25; } .endings .locked { color: #58422a; }
 @media (max-width: 900px) { #app { padding-top: 60px; } .corner { position: absolute; top: 10px; bottom: auto; } }
 @media (max-width: 480px) { .person { grid-template-columns: 1fr; } }
 @media (prefers-reduced-motion: reduce) { .dawn { display: none; } .leaf.turn, .bookicon, .notebook[open] { animation: none; } button { translate: none !important; } }
