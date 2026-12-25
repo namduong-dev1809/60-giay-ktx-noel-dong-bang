@@ -28,5 +28,5 @@ export const collectionList = (all: Ending[]): HTMLElement =>
   el("ul", { class: "endings" }, ...all.map((e) =>
     ids.has(e.id)
       ? el("li", {}, el("strong", {}, e.title), el("span", { class: e.result }, RESULT[e.result]), el("p", {}, e.text))
-      : el("li", { class: "locked" }, el("strong", {}, "???"), el("span", {}, RESULT[e.result]), el("p", {}, "Chưa mở khóa.")),
+      : el("li", { class: "locked" }, el("strong", {}, "???"), el("span", {}, RESULT[e.result]), el("p", {}, `Gợi ý: ${e.hint}`)),
   ));

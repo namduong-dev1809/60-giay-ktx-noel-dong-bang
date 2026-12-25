@@ -107,6 +107,11 @@ export function grab(g: Scavenge, c: Content): boolean {
 }
 
 /** Càng nhiều slot trên tay càng chậm. */
+/** Đang đứng ở cửa phòng. Hết giờ mà không ở đây là kẹt ngoài. Rộng hơn thảm cất đồ một tầm với để đứng sát cửa cũng tính. */
+export function atDoor(g: Scavenge, c: Content): boolean {
+  const { x, y, w, h } = c.room.door, r = c.balance.scavenge.pickupRadius;
+  return overlaps(g.pos, c.balance.scavenge.hitbox, { x: x - r, y: y - r, w: w + 2 * r, h: h + 2 * r });
+}
 export const speedOf = (g: Scavenge, c: Content): number => c.balance.scavenge.moveSpeed * (1 - c.balance.scavenge.encumbrance * slotsOf(g.carry, c));
 
 export const ease = (v: number): number => ((v = Math.max(0, Math.min(1, v))), v * v * (3 - 2 * v));

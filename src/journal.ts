@@ -1,6 +1,6 @@
 // Phase 2: phòng KTX toàn màn hình, sổ tay bung đè lên khi cần. Mọi thay đổi state đi qua rules.ts.
 import { music, sfx } from "./audio.ts";
-import { el } from "./dom.ts";
+import { curtain, el } from "./dom.ts";
 import { iconEl, supplyOf, whatIcon } from "./icons.ts";
 import { changeLabel, choiceTags, labelText, RES } from "./labels.ts";
 import type { Label } from "./labels.ts";
@@ -13,6 +13,7 @@ import type { Content, DayAction, DayPlan, GameState, JournalEntry, StatId, Trip
 const STAT: Record<StatId, string> = { satiety: "No", hydration: "Nước", warmth: "Ấm" };
 const TABS = { log: "Nhật ký", event: "Sự kiện", plan: "Kế hoạch" };
 type Tab = keyof typeof TABS;
+const WAITING = "Đã xong bài, đang chờ sóng để nộp. Nhớ chừa 1 pin.";
 const ACTION: Record<DayAction, string> = { rest: "Nghỉ", work: "Làm đồ án", expedition: "Ra ngoài" };
 
 export function runJournal(root: HTMLElement, c: Content, start: GameState, onEnd: (s: GameState) => void): void {
@@ -22,6 +23,7 @@ export function runJournal(root: HTMLElement, c: Content, start: GameState, onEn
   let tab: Tab = "log";
   let page = s.day; // trang nhật ký đang xem
   let news = s.day > 1 ? s.journal.slice(-1) : []; // ngày 1 đã mở sẵn trang Nhật ký. Chuyện đêm qua, hiện ngay trong phòng để khỏi phải mở sổ; chơi tiếp thì nhắc lại mục cuối
+  let decided = ""; // lựa chọn hôm nay. Kết quả nằm ở trang nhật ký sáng mai
   let sure = false; // đã bấm nộp bài dở một lần
   // <dialog> lo sẵn Esc để đóng, giữ focus trong sổ và lớp nền tối.
   const book = el("dialog", { class: "notebook", "aria-labelledby": "journal-title", close: () => (sfx.page(), remind()), click: (e) => e.target === book && book.close() }) as HTMLDialogElement;
@@ -64,10 +66,10 @@ export function runJournal(root: HTMLElement, c: Content, start: GameState, onEn
     const again = (e: Event) => (e as KeyboardEvent).repeat && e.preventDefault(); // giữ phím Enter không được lướt qua nhiều ngày
     const button = (text: string, click: () => void) => el("button", { type: "button", class: "primary", click, keydown: again }, text);
     const buttons = s.currentEvent ? [button("Xem có chuyện gì", () => open())] : risky() ? [button("Mở sổ chia đồ", () => open())] : [button("Qua ngày", pass)];
-    if (!s.currentEvent && s.progress >= b.progressMax) buttons.push(button("Nộp bài", hand));
     morning.replaceChildren(
       el("header", {}, el("h2", {}, `Ngày ${s.day}`), ...buttons), // nút nằm trên cùng để không nhảy chỗ khi chữ dài ngắn khác nhau
-      ...news.slice(-4).map((j) => el("div", {}, el("p", {}, j.text), ...chips(j, c))),
+      ...news.slice(-6).map((j) => el("div", {}, el("p", {}, j.text), ...chips(j, c))),
+      ...(s.progress >= b.progressMax ? [el("p", { class: "note" }, WAITING)] : []),
       ...(s.currentEvent ? [] : [planNote()]),
     );
     if (!book.open) morning.querySelector("button")?.focus({ preventScroll: true });
@@ -83,7 +85,7 @@ export function runJournal(root: HTMLElement, c: Content, start: GameState, onEn
       const names = home(s).filter((x) => pick(plan.survivors[x.id]!)).map((x) => nameOf(c, x.id));
       return names.length ? [`${label}: ${names.join(", ")}`] : [];
     };
-    const parts = [...who("Ăn", (p) => p.eat), ...who("Uống", (p) => p.drink), ...who("Làm đồ án", (p) => p.action === "work"), ...who("Ra ngoài", (p) => p.action === "expedition"), ...(plan.heat ? ["Bật túi sưởi"] : [])];
+    const parts = [...who("Ăn", (p) => p.eat), ...who("Uống", (p) => p.drink), ...who("Làm đồ án", (p) => p.action === "work"), ...who("Ra ngoài", (p) => p.action === "expedition"), ...who("Uống thuốc", (p) => p.medicine === true), ...(plan.heat ? ["Bật túi sưởi"] : [])];
     return parts.length ? `${parts.join(". ")}.` : home(s).length ? "Hôm nay cả phòng nghỉ, để dành đồ." : "Phòng trống, chỉ còn chờ người về.";
   }
 
@@ -101,7 +103,7 @@ export function runJournal(root: HTMLElement, c: Content, start: GameState, onEn
 
   function update(next: GameState): void {
     const newDay = next.day !== s.day;
-    if (newDay) news = next.journal.slice(s.journal.length);
+    if (newDay) (news = next.journal.filter((j) => j.day > s.day)), (decided = ""); // gồm cả kết quả event hôm qua
     s = next;
     // Lưu cả sau khi chọn event, để tải lại trang không chọn lại được.
     if (s.phase === "ended") clearSave();
@@ -113,7 +115,7 @@ export function runJournal(root: HTMLElement, c: Content, start: GameState, onEn
     if (book.open) book.close();
     else sfx.page();
     remind(); // không chờ sự kiện close: nó tới trễ, bấm nhanh sẽ gặp mẩu giấy cũ
-    shelter.append(el("div", { class: "dawn", "aria-hidden": "true", animationend: (e) => (e.target as HTMLElement).remove() }, `Ngày ${s.day}`));
+    shelter.append(curtain(`Ngày ${s.day}`));
   }
 
   /** Tiêu đề và nút cố định, chỉ phần thân cuộn. */
@@ -153,6 +155,7 @@ export function runJournal(root: HTMLElement, c: Content, start: GameState, onEn
       }),
       ...tools.map((it) => el("span", {}, iconEl(it), it.name)),
       bar("Đồ án", "progress", s.progress, b.progressMax, "progress"),
+      ...(s.progress >= b.progressMax ? [el("b", { class: "waiting" }, WAITING)] : []),
     );
   }
 
@@ -169,9 +172,10 @@ export function runJournal(root: HTMLElement, c: Content, start: GameState, onEn
   function person(x: GameState["survivors"][number], ...controls: Node[]): HTMLElement {
     const ch = b.characters.find((y) => y.id === x.id)!;
     return el("fieldset", { class: "person", style: `--shirt:${ch.color}` },
-      el("legend", {}, ch.name),
+      el("legend", {}, ch.name, ...(x.sick && !x.collapsed ? [el("b", { class: "sick" }, "Ốm")] : [])),
       x.collapsed ? el("p", {}, "Đang ở trạm y tế.") : x.away ? el("p", {}, "Đang ở ngoài, chưa biết hôm nào về.") : el("div", { class: "bars" }, ...(Object.keys(STAT) as StatId[]).map((k) => bar(STAT[k], k, x.stats[k], b.statMax))),
       ...controls,
+      ...(x.sick && !x.collapsed ? [el("p", { class: "note" }, `Đang sốt, chỉ nằm nghỉ được. Cần thêm ${x.sick.left} đêm được ăn hoặc uống và có túi sưởi thì khỏi.`)] : []),
     );
   }
 
@@ -190,11 +194,11 @@ export function runJournal(root: HTMLElement, c: Content, start: GameState, onEn
     const people = () => el("div", { class: "status" }, ...s.survivors.map((x) => person(x)));
     const ev = c.events.find((e) => e.id === s.currentEvent);
     if (!ev) {
-      const done = s.journal.filter((j) => j.day > s.day); // vừa chọn xong, sáng mai mới sang trang nhật ký
+      const done = s.journal.some((j) => j.day > s.day); // đã chọn, kể cả khi vừa tải lại trang
       return {
         body: [
-          el("h2", {}, done.length ? "Chuyện hôm nay" : "Hôm nay yên ắng"),
-          ...(done.length ? done.map((j) => story(j, c)) : [el("p", { class: "story" }, "Không có chuyện gì xảy ra.")]),
+          el("h2", {}, done ? "Đã quyết xong" : "Hôm nay yên ắng"),
+          el("p", { class: "story" }, done ? `${decided ? `${decided}. ` : ""}Chuyện rồi ra sao, sáng mai mở nhật ký mới biết. Được mất gì cũng tới mai mới tính.` : "Không có chuyện gì xảy ra."),
           people(),
           planNote(),
         ],
@@ -208,7 +212,7 @@ export function runJournal(root: HTMLElement, c: Content, start: GameState, onEn
         el("div", { class: "choices" }, ...ev.choices.map((ch) => {
           const ok = checkAll(ch.conditions, s);
           const tags = choiceTags(ch, s, c);
-          return el("button", { type: "button", class: "choice", disabled: !ok, click: () => update(choose(s, ch.id, c)) },
+          return el("button", { type: "button", class: "choice", disabled: !ok, click: () => ((decided = ch.text.replace(/[.!?…]+$/, "")), update(choose(s, ch.id, c))) },
             el("span", {}, ch.text, ...tags.map((x) => el("i", { class: `tag ${x.missing ? "missing" : ""}`, title: labelText(x) }, ...face(x, c, x.spell)))),
             ...(ok || tags.some((x) => x.missing) ? [] : [el("small", {}, "chưa đủ điều kiện")]));
         })),
@@ -234,9 +238,10 @@ export function runJournal(root: HTMLElement, c: Content, start: GameState, onEn
         el("div", { class: "controls" },
           el("div", {},
             check(`${x.id}-eat`, "Ăn mì", p.eat, (v) => (p.eat = v)),
-            check(`${x.id}-drink`, "Uống nước", p.drink, (v) => (p.drink = v))),
+            check(`${x.id}-drink`, "Uống nước", p.drink, (v) => (p.drink = v)),
+            ...(x.sick && s.items.includes(b.sick.cureItem) ? [check(`${x.id}-medicine`, "Uống thuốc cảm", p.medicine === true, (v) => (v ? (p.medicine = true) : delete p.medicine))] : [])),
           el("div", {}, ...(Object.keys(ACTION) as DayAction[]).map((a) =>
-            radio(`${x.id}-${a}`, `${x.id}-action`, p.action === a, a === "work" && (!hasTool || s.progress >= b.progressMax), () => (p.action = a), ACTION[a])))),
+            radio(`${x.id}-${a}`, `${x.id}-action`, p.action === a, (x.sick !== null && a !== "rest") || (a === "work" && (!hasTool || s.progress >= b.progressMax)), () => (p.action = a), ACTION[a])))),
         ...(p.action !== "expedition" ? [] : [el("div", { class: "pack", role: "radiogroup", "aria-label": `${nameOf(c, x.id)} mang theo` },
           el("b", {}, packable.length ? "Mang theo:" : "Không có món nào đáng mang theo."),
           ...(packable.length ? [radio(`${x.id}-gear-none`, `${x.id}-gear`, !p.gear, false, () => delete p.gear, "Không mang")] : []),
@@ -249,7 +254,7 @@ export function runJournal(root: HTMLElement, c: Content, start: GameState, onEn
         el("h2", {}, "Kế hoạch hôm nay"),
         ...rows,
         check("heat", `Bật túi sưởi cho cả phòng (${b.heat.powerCost} pin, ấm +${b.heat.warmthGain})`, plan.heat, (v) => (plan.heat = v)),
-        el("p", { class: "note" }, `Mì: no +${b.rationGain.food}. Nước: +${b.rationGain.water}. Làm đồ án tốn ${b.work.powerCost} pin cho cả nhóm, mỗi người thêm ${b.work.progress}% (một nửa nếu có chỉ số dưới ${b.work.tiredBelow}), mất thêm ${b.work.warmthCost} ấm. Ra ngoài mất ${tripCold(c)} ấm, đi ${b.expedition.days.min} tới ${b.expedition.days.max} ngày. Mỗi đêm mất: no ${b.decay.satiety}, nước ${b.decay.hydration}, ấm ${nightCold(s, c)}.`),
+        el("p", { class: "note" }, `Mì: no +${b.rationGain.food}. Nước: +${b.rationGain.water}. Làm đồ án tốn ${b.work.powerCost} pin cho cả nhóm, mỗi người thêm ${b.work.progress}% (một nửa nếu có chỉ số dưới ${b.work.tiredBelow}), mất thêm ${b.work.warmthCost} ấm. Ra ngoài mất ${tripCold(c)} ấm, đi ${b.expedition.days.min} tới ${b.expedition.days.max} ngày. Tay không thì dễ về trắng tay, không có đồ giữ ấm thì dễ ốm. Ấm dưới ${b.sick.coldBelow} qua đêm cũng dễ ốm. Mỗi đêm mất: no ${b.decay.satiety}, nước ${b.decay.hydration}, ấm ${nightCold(s, c)}.`),
       ],
       foot: [
         el("button", { type: "button", class: "primary", disabled: err !== null || !alive(s).length, click: pass }, "Qua ngày"),
@@ -260,9 +265,8 @@ export function runJournal(root: HTMLElement, c: Content, start: GameState, onEn
   }
 
   function submitButton(): HTMLElement {
-    const done = s.progress >= b.progressMax;
-    const text = done ? "Nộp bài" : sure ? `Nộp luôn bản ${s.progress}%? Bấm lần nữa` : `Nộp dở (${s.progress}%)`;
-    return el("button", { type: "button", id: "submit", click: () => (done || sure ? hand() : ((sure = true), render("submit"))) }, text);
+    const text = sure ? `Dừng ở ${s.progress}%, kết thúc ván? Bấm lần nữa` : `Bỏ cuộc, chốt bản dở (${s.progress}%)`;
+    return el("button", { type: "button", id: "submit", click: () => (sure ? hand() : ((sure = true), render("submit"))) }, text);
   }
 
   remind();

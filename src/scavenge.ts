@@ -3,7 +3,7 @@ import { music, sfx } from "./audio.ts";
 import { el } from "./dom.ts";
 import { furniture, treeLights } from "./furniture.ts";
 import { drawIcon } from "./icons.ts";
-import { beamAt, ease, grab, isWall, lightAt, nearest, newScavenge, sees, slotsOf, speedOf, step } from "./scavengeSim.ts";
+import { atDoor, beamAt, ease, grab, isWall, lightAt, nearest, newScavenge, sees, slotsOf, speedOf, step } from "./scavengeSim.ts";
 import type { Scavenge } from "./scavengeSim.ts";
 import { isPaused } from "./settings.ts";
 import { bake, calm, INK, oval, Pen, RATIO, rect } from "./sketch.ts";
@@ -192,6 +192,7 @@ export function runScavenge(root: HTMLElement, c: Content, seed: number, onDone:
       ctx.globalAlpha = 1;
     }
     if (clock < toast.until) drawToast(toast.text, Math.max(90, Math.min(room.width - 90, x)), Math.max(-20, y - 66));
+    else if (!over && g.timeLeft <= sc.panicSeconds && !atDoor(g, c)) drawToast("Về cửa phòng ngay!", Math.max(110, Math.min(room.width - 110, x)), Math.max(-20, y - 66));
     if (intro > 0) drawToast("Điện chập chờn, nhìn kỹ đồ nằm đâu!", 580, -52);
     ctx.restore();
     drawHud();
@@ -207,7 +208,7 @@ export function runScavenge(root: HTMLElement, c: Content, seed: number, onDone:
     const p = new Pen(ctx, 3);
     p.shape(rect(-220, -72, 440, 144), { fill: "#e3d3a4", line: 6, ink: "#a3211f", wobble: 2 });
     p.shape(rect(-205, -58, 410, 116), { line: 3, ink: "#a3211f", wobble: 1.6 });
-    p.text("HẾT GIỜ!", 0, 6, 96, "#a3211f");
+    p.text(atDoor(g, c) ? "HẾT GIỜ!" : "KẸT NGOÀI!", 0, 6, atDoor(g, c) ? 96 : 78, "#a3211f");
     ctx.restore();
   }
 

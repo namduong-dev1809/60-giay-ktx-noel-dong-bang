@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { choose, endDay, home, newGame, startJournal, suggestPlan } from "../src/rules.ts";
+import { choose, endDay, home, newGame, planError, startJournal, suggestPlan } from "../src/rules.ts";
 import type { GameState } from "../src/types.ts";
 import { realContent } from "./content.ts";
 
@@ -67,9 +67,19 @@ test("quên laptop thì mượn được phòng bên, cách nào cũng mất gì
     s.items = [];
     s.resources = { food: 2, water: 2, power: 1 };
   }), id, c);
-  for (const id of ["doi-hai-goi-mi", "doi-cuc-sac", "tra-cong"]) assert.ok(lent(id).items.includes("laptop"), id);
-  assert.equal(lent("doi-hai-goi-mi").resources.food, 0);
-  assert.equal(lent("doi-cuc-sac").resources.power, 0);
-  assert.ok(lent("tra-cong").survivors.every((x) => x.stats.warmth === 68 && x.stats.hydration === 58));
+  for (const id of ["doi-hai-goi-mi", "doi-cuc-sac", "tra-cong"]) {
+    const s = lent(id);
+    assert.ok(!s.items.includes("laptop"), "hôm nay chưa tới tay");
+    assert.ok(endDay(s, suggestPlan(s, c), c).items.includes("laptop"), id);
+  }
+  const paid = lent("doi-hai-goi-mi"), greedy = suggestPlan(paid, c);
+  assert.equal(paid.resources.food, 2, "sáng mai mới mất");
+  greedy.survivors.nam!.eat = true;
+  assert.match(planError(paid, greedy, c)!, /Không đủ mì.*đã trừ/, "đồ đã hứa thì không ăn được nữa");
+  assert.equal(endDay(paid, suggestPlan(paid, c), c).resources.food, 0);
+  const worked = lent("tra-cong");
+  assert.ok(worked.survivors.every((x) => x.stats.warmth === 80));
+  const night = (s: GameState) => endDay(s, { heat: false, survivors: Object.fromEntries(s.survivors.map((x) => [x.id, { eat: false, drink: false, action: "rest" as const }])) }, c).survivors[0]!.stats;
+  assert.equal(night(lent("thoi-khoi")).warmth - night(worked).warmth, 12);
   assert.ok(!lent("thoi-khoi").items.includes("laptop"));
 });

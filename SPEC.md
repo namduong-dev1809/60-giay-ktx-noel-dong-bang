@@ -21,7 +21,7 @@ Phase 1 (điện chớp tắt 3s -> 60s) --resources, items--> [Ngày: Event -> 
 - Món từ 2 slot trở lên có nhãn tròn ghi số slot ngay trên món, vẽ trên lớp tối.
 - Trọng lượng: mỗi slot trên tay giảm `encumbrance` (12%) tốc độ, đầy tay còn 52%.
 - Từ `rushSeconds` (20s) cuối đồng hồ đỏ và rung nhẹ. Từ `panicSeconds` (10s) cuối đồng hồ và viền đỏ đập theo nhịp, rung mạnh hơn. Cả hai chỉ là hình, không có tiếng đếm ngược.
-- Hết 60 giây: đồ đã cất được giữ, đồ còn trên tay mất. Nhân vật luôn về được phòng, không thua ở phase này.
+- Hết 60 giây: đang đứng ở cửa phòng (thảm cất đồ cộng thêm một tầm với, `atDoor`) thì vào phòng với đồ đã cất. Đứng chỗ khác là kẹt ngoài, ván kết thúc với ending `ket-ngoai-cua`. 10 giây cuối có nhãn nhắc chạy về.
 - Người chơi điều khiển nhân vật đầu tiên trong `balance.characters` (Nam).
 - Tổng đồ thường trong phòng là 27 slot, tức ít nhất 7 lượt. Mỗi ván có thêm 3 món đồ lạ, mỗi món 1-3 slot. Mốc cân bằng là 4 lượt. Bot chỉ biết món đã rọi đèn tới, nhặt chậm 0,7 giây mỗi món, bỏ qua đồ lạ (120 seed mỗi dòng, riêng dòng cuối 80). Người thật chơi thử 2 ván ở tốc độ 160: 5 lượt, 19-20 slot, sát với bot vơ cả đồ lạ (19,3). Ở mức đang dùng, bot đó cất 14,1 slot.
 
@@ -40,7 +40,7 @@ Phase 1 (điện chớp tắt 3s -> 60s) --resources, items--> [Ngày: Event -> 
 | Sạc dự phòng | 1 | 6 | +1 power |
 | Chăn bông | 2 | 1 | Warmth mất mỗi đêm giảm 3 |
 | Laptop | 2 | 1 | Bắt buộc để làm đồ án |
-| Áo mưa | 1 | 1 | Mang theo khi ra ngoài: đỡ mất 10 warmth, 15% bị hỏng |
+| Áo mưa | 1 | 1 | Mang theo khi ra ngoài: đỡ mất 10 warmth, khỏi ốm vì dầm tuyết, 35% bị hỏng |
 
 **Đồ lạ** (`"oddity": true` trong `items.json`): mỗi ván bốc ngẫu nhiên `scavenge.oddities` (3) món khác nhau trong 8 món, tức 56 bộ. Chúng nằm lẫn với đồ thường, dùng đúng 3 điểm spawn còn dư. Cùng seed thì vị trí đồ thường không đổi. Mỗi ván mỗi món tối đa 1 cái.
 
@@ -68,6 +68,8 @@ Lấy đồ lạ là đánh đổi, đo ở tốc độ 160: bot lấy cả đ�
 2. **Kế hoạch:** mỗi người ăn hay không, uống hay không, và một việc: nghỉ, làm đồ án hoặc expedition (tối đa `maxAway` = 1 người vắng phòng cùng lúc). Cả phòng chọn sưởi hay không.
 3. **Qua đêm:** engine tính theo mục 2, ghi nhật ký, kiểm tra kết thúc.
 
+**Chuyện hôm nay, sáng mai mới tính.** Mọi được mất của event (đồ, tiến độ, chỉ số) nằm trong `state.arriving` tới sáng hôm sau, kết quả cũng chỉ hiện ở trang nhật ký sáng hôm sau. Đồ đã hứa đưa đi thì đêm nay không dùng được (`owed`). Ngoại lệ tính ngay: `submit`, và `stat` đi cùng `sendOut`.
+
 UI phải chặn kế hoạch vượt quá kho.
 
 Giao diện: phòng chiếm toàn màn hình, sổ tay nằm ở biểu tượng góc dưới phải. Bấm vào hoặc nhấn Tab để mở; Esc, nút Đóng hoặc bấm ra ngoài để đóng. Khi sổ mở, Tab vẫn chuyển giữa các ô như bình thường để chơi được bằng bàn phím. Sổ có ba trang: Nhật ký, Sự kiện, Kế hoạch. Còn sự kiện chưa giải quyết thì chưa qua ngày được. Qua ngày xong sổ tự gập.
@@ -82,47 +84,67 @@ Chỉ số mỗi người nằm trong 0..100. Bắt đầu: satiety 70, hydratio
 1. Trừ kho
    food  -= số người ăn
    water -= số người uống
-   power -= (sưởi ? 1 : 0) + (có ít nhất 1 người làm đồ án ? 1 : 0)
+   power -= (sưởi ? 1 : 0) + (có ít nhất 1 người làm đồ án ? 0,5 : 0)
 2. Hồi (chặn trên ở 100)
    ăn:   satiety   += 40
    uống: hydration += 45
-   sưởi: warmth    += 30 cho mỗi người
+   sưởi: warmth    += 50 cho mỗi người
 3. Làm đồ án (cần laptop), mỗi người làm:
-   progress += floor(10 * (min(satiety, hydration, warmth) < 30 ? 0.5 : 1))
+   progress += floor(3 * (min(satiety, hydration, warmth) < 30 ? 0.5 : 1))
    warmth   -= 2
-4. Người lên đường: warmth -= 15 (mang áo mưa: 5), chuyến dài ngẫu nhiên 2-4 ngày
+4. Người lên đường: warmth -= 20 (mang áo mưa: 10), chuyến dài ngẫu nhiên 2-4 ngày
 5. Hao hụt đêm, người ở phòng
-   satiety   -= 8
-   hydration -= 12
-   warmth    -= 9 + min(9, floor(ngày / 15)) (có chăn: bớt 3)
-6. Người đi vắng: mỗi chỉ số -= nửa mức hao cơ bản. Hết chuyến thì về (xem dưới)
+   satiety   -= 4
+   hydration -= 5
+   warmth    -= 4 + min(9, floor(ngày / 15)) (có chăn: bớt 3)
+   đang ốm: mỗi chỉ số -= 4 nữa
+6. Người đi vắng: mỗi chỉ số -= gấp đôi mức hao cơ bản. Hết chuyến thì về (xem dưới)
 7. Chặn mọi chỉ số về 0..100. Chỉ số nào bằng 0 thì người đó gục tới hết game.
+8. Đồ từ event hôm nay vào kho hoặc rời kho, rồi xét bệnh (xem dưới).
 ```
 
-Kho không bao giờ âm. Cả nhóm cùng làm vẫn chỉ tốn 1 power. Ở bước 3-5 chỉ số có thể tạm âm; chỉ xét gục ở bước 7. Effect của event được chặn về 0..100 và xét gục ngay sau khi áp dụng.
+Kho không bao giờ âm. Cả nhóm cùng làm vẫn chỉ tốn nửa power. Ở bước 3-5 chỉ số có thể tạm âm; chỉ xét gục ở bước 7. Chỉ số từ event cộng trừ trước bước 1 của đêm đó.
 
-**Expedition.** Người đi vắng không ăn uống, không làm đồ án, không dính event. Tính cả đêm lên đường, chuyến 2 ngày chỉ vắng mặt một ngày. Chuyện trên đường và lúc về không kéo chỉ số xuống dưới `roadFloor` (10), nên không ai gục giữa đường. Lúc về bốc một outcome theo `weight`, rồi cộng thêm `số ngày đi x loot.perDay` (1,05) món chia theo `loot.weights`, trừ outcome có `"noLoot": true`. Nhãn trong Nhật ký ghi tổng số món mang về, gồm cả phần của outcome.
+**Expedition.** Người đi vắng không ăn uống, không làm đồ án, không dính event. Tính cả đêm lên đường, chuyến 2 ngày chỉ vắng mặt một ngày. Chuyện trên đường và lúc về không kéo chỉ số xuống dưới `roadFloor` (10), nên không ai gục giữa đường. Lúc về bốc một outcome theo `weight`, rồi cộng thêm `số ngày đi x loot.perDay` (0,95) món chia theo `loot.weights`, trừ outcome có `"noLoot": true`. Nhãn trong Nhật ký ghi tổng số món mang về, gồm cả phần của outcome.
+
+Đi ra ngoài không bao giờ làm người đi khoẻ lên: validator chặn effect `stat` dương trong outcome expedition. Đi tay không thì weight của các outcome `noLoot` nhân `bareRisk` (1,5): khoảng 12% gặp tai nạn, 5% về tay trắng, 9% chỉ được một món.
+
+**Bệnh** (`balance.sick`). `survivor.sick.left` là số đêm chăm còn thiếu, lúc đổ bệnh bốc 2-3.
+- Đổ bệnh khi: ngủ dậy mà ấm dưới 30 (30%); ra ngoài về mà không mang món có `trip.warmth` âm là áo mưa, mũ Noel, cà phê (20%); đêm không bật túi sưởi, trong phòng có người ốm và ấm dưới 45 (25%, lây); hoặc tai nạn sụt hố băng.
+- Đang ốm: chỉ nghỉ được, mỗi đêm hao thêm 4 mỗi chỉ số, event không đẩy ra ngoài được.
+- Khỏi: đủ số đêm vừa được ăn hoặc uống vừa có túi sưởi; hoặc uống `thuoc-cam` (khỏi ngay trong đêm, mất thuốc). Thuốc kiếm từ expedition và event `xin-thuoc-cam`.
 
 **Khó dần.** Từ ngày 15 (`loot.fadeFrom`), đồ kiếm thêm giảm 1% mỗi ngày, thấp nhất còn 40%. Mỗi 15 ngày, mỗi đêm mất thêm 1 warmth, tối đa 9. Bỏ phần này thì bot khéo gần như bất tử (95% ván qua ngày 100).
 
 **Phòng trống.** Mọi người ở phòng đều gục mà còn một người ngoài đường thì các ngày tự trôi tới khi người đó về.
 
-**Ngưỡng cân bằng** (bot chạy trên `rules.ts`, chọn event ngẫu nhiên, có sẵn laptop và 14 slot đồ, 200 ván mỗi dòng, vừa làm đồ án vừa cố trụ, không nộp; bot không phải người thật). "Mang đồ" là có thêm 3 slot: áo mưa, mũ, băng keo. `perDay` 1,05, `work.progress` 10; cột trong ngoặc là khi `work.progress` còn 5.
+**Ngưỡng cân bằng.** Bot chạy trên `rules.ts`, không phải người thật. "Mới chơi": 14 slot đồ, chọn event ngẫu nhiên, gần cạn đồ mới đi kiếm, 1.000 ván. "Khá": 16 slot có 5 pin, mỗi ngày thử vài phương án trên ván giả lập rồi mới chọn, 196 ván, sai số khoảng ±6 điểm. Cả hai đều có sẵn laptop và chăn, và luôn kịp về cửa ở Phase 1. Thắng là đủ cả ba người lúc nộp.
 
-| Cách chơi | Ngày kết thúc (p25 / trung vị / p75) | Tới ngày 50 | Đồ án chạm 100% | Ngày xong đồ án (trung vị các ván xong) |
-|---|---|---|---|---|
-| Mới chơi, tay không | 21 / 28 / 35 | 4% | 14% (0%) | 19 (không có) |
-| Mới chơi, mang đồ | 27 / 35 / 45 | 19% | 47% (8%) | 18 (36) |
-| Khá, tay không | 43 / 58 / 78 | 64% | 53% (13%) | 22 (35) |
-| Khá, mang đồ | 54 / 67 / 86 | 80% | 79% (48%) | 18 (31) |
+| Cách chơi | Thắng | Một phần | Thua | Làm xong đồ án | Ngày thắng (p10 / trung vị / p90) | Ngày thua (trung vị) |
+|---|---|---|---|---|---|---|
+| Mới chơi | 0,7% | 1,1% | 98,2% | 3,6% | 24 / 36 / 47 | 34 |
+| Khá | 24,5% | 10,7% | 64,8% | 41% | 20 / 26 / 36 | 33 |
+
+Một chuyến tay không trung bình mang về 2,7 món (gồm cả phần của outcome), người đi mất khoảng 49 ấm, 25 no, 31 nước và 24% về là ốm.
 
 ## 3. Thắng / thua
 
-Không có giới hạn ngày. Game kết thúc khi mọi người đều gục, hoặc khi người chơi bấm nộp bài (không còn event chờ, progress từ `submitFrom` = 50 trở lên). Người đang đi vắng lúc nộp vẫn được tính là còn trụ. Xét ending theo `priority` từ cao xuống, lấy cái đầu tiên đạt:
+Không có giới hạn ngày. Game kết thúc khi mọi người đều gục, khi nộp bài, hoặc khi kẹt ngoài cửa ở Phase 1.
+
+**Chờ sóng** (`balance.signal`). Đồ án đủ 100% thì chưa thắng: 2-4 ngày sau mới có event `co-song-tro-lai`, nộp tốn 1 pin và cần laptop. Không nộp được thì event hẹn lại sau 2-4 ngày nữa. Progress từ `submitFrom` = 50 tới dưới 100 thì được bỏ cuộc và chốt bản dở, ra ending một phần.
+
+ Người đang đi vắng lúc nộp vẫn được tính là còn trụ. Xét ending theo `priority` từ cao xuống, lấy cái đầu tiên đạt:
 
 | Ending | Kết quả | Điều kiện |
 |---|---|---|
-| Phòng tối | Thua | Không còn ai |
+| Kẹt ngoài cửa chống băng | Thua | Hết 60 giây mà chưa về tới cửa |
+| Chờ một vạch sóng | Thua | Không còn ai, progress = 100 |
+| Cả phòng cùng sốt | Thua | Cả ba gục trong lúc đang ốm (`sickDown`) |
+| Đồ án nằm trong cái laptop bỏ quên | Thua | Không còn ai, không có laptop |
+| Để dành tới cuối cùng | Thua | Không còn ai, còn từ 2 mì và 2 nước |
+| Chưa qua nổi hai tuần | Thua | Không còn ai, tới ngày 14 |
+| Cục pin cuối cùng | Thua | Không còn ai, progress từ 50, hết pin |
+| Phòng tối | Thua | Không còn ai, các trường hợp còn lại |
 | Cả dãy KTX ăn lẩu | Thắng | Cả 3 còn trụ, progress = 100, flag `da-mo-tiec-lau`, còn giữ nồi lẩu |
 | Đêm nhạc khu KTX | Thắng | Cả 3 còn trụ, progress = 100, flag `dem-nhac-xom-tro`, còn giữ loa |
 | Qua môn nhờ bùa | Thắng | Cả 3 còn trụ, progress = 100, flag `qua-mon-nho-bua`, còn giữ bùa |
@@ -135,7 +157,7 @@ Không có giới hạn ngày. Game kết thúc khi mọi người đều gục,
 | Hiệp ước gói mì | Một phần | Nộp dở (progress 50-99), flag `hoi-nhin-doi-noi-day` |
 | Hẹn kỳ sau | Một phần | Nộp dở (progress 50-99) |
 
-Ending đã đạt được ghi vào Bộ sưu tập (nút ở màn đầu và màn kết), nhớ theo `id` trong localStorage của từng trình duyệt. Đổi `id` của ending là người chơi mất ô đã mở. Ending mới tự hiện thành ô "???".
+Ending đã đạt được ghi vào Bộ sưu tập (nút ở màn đầu và màn kết), nhớ theo `id` trong localStorage của từng trình duyệt. Đổi `id` của ending là người chơi mất ô đã mở. Ending chưa mở hiện thành ô "???" kèm `hint`.
 
 **Tự lưu.** Một ô duy nhất trong localStorage (`save.ts`), ghi lúc vào Phase 2, mỗi khi sang ngày và ngay sau khi chọn event. Phase 1 không lưu. Có bản lưu thì màn đầu hiện "Chơi tiếp (Ngày N)"; bấm "Chơi mới" hai lần hoặc hết ván thì bản lưu bị xoá. Bản lưu nhắc tới event, item hay nhân vật không còn trong content thì bị bỏ qua, nên gỡ hoặc đổi `id` của chúng là mất ván đang dở của người chơi.
 
@@ -146,7 +168,7 @@ Ending đã đạt được ghi vào Bộ sưu tập (nút ở màn đầu và m
 - Flag nào được đọc thì phải có chỗ bật. Event `scheduled` phải có chỗ gọi `scheduleEvent`. Event `grudge` phải có điều kiện `streak` ở tầng ngoài cùng của `conditions`.
 - Mỗi event có 2-4 choice, ít nhất một choice có `conditions` rỗng. Mỗi choice có ít nhất một outcome không có `conditions`.
 - Ending có `priority` thấp nhất, và chỉ ending đó, có `conditions` rỗng.
-- `target: "actor"` chỉ dùng trong kết quả expedition.
+- `target: "actor"` và effect `sick` chỉ dùng trong kết quả expedition. Effect `submit` chỉ dùng trong event của `balance.signal`.
 - Biên độ một effect theo `balance.effectLimits`: resource tối đa ±2, stat ±20, progress ±10.
 - Item mới dùng một emoji làm `sprite`; chưa có tranh riêng trong `src/icons.ts` thì game vẽ thành gói giấy in emoji đó. Chỗ đặt trong phòng Phase 2 nằm ở `PLACES` của `src/scene.ts`. Tăng `spawnCount` thì phải đủ điểm trong `room.spawns` (đã dùng hết 28 điểm, tính cả 3 món đồ lạ).
 
@@ -172,12 +194,12 @@ Tool có `trip` trong `items.json` thì chọn mang theo được, mỗi ngườ
 
 | Món | Đỡ lạnh | Thêm đồ | Về tay không còn | Hỏng | Rơi mất |
 |---|---|---|---|---|---|
-| Áo mưa | 10 | | | 15% | |
-| Mũ ông già Noel | 3 | +1 | | | 12% |
-| Bùa qua môn | | +0,5 | x0,2 | | 10% |
-| Cuộn băng keo | | +1 | x0,4 | 30% | |
-| Bộ bài Uno | | +1 | | | 20% |
-| Hộp cà phê gói | 6 | +0,5 | | 35% | |
+| Áo mưa | 10 | | | 35% | 5% |
+| Mũ ông già Noel | 3 | +1 | | 15% | 20% |
+| Bùa qua môn | | +0,5 | x0,2 | 10% | 20% |
+| Cuộn băng keo | | +1 | x0,4 | 55% | |
+| Bộ bài Uno | | +1 | | 10% | 30% |
+| Hộp cà phê gói | 6 | +0,5 | | 65% | |
 
 Outcome expedition có `"gear": "ao-mua"` thì chỉ bốc được khi người đi mang món đó. `sendOut` cũng nhận `gear`.
 
@@ -185,7 +207,7 @@ Outcome expedition có `"gear": "ao-mua"` thì chỉ bốc được khi người
 
 `{ "type": "sendOut", "who": "minh", "days": 1 }` cho Minh rời phòng ngay, `days` là 1 hoặc 2. Hao hụt, ấm mất lúc đi và số đồ mang về theo ngày giống expedition, nhưng lúc về không bốc outcome expedition, vì lời dẫn của event đã kể lý do.
 
-- Bắt buộc có `aliveCount >= 2` và `alive` của người đó ở event, choice hoặc outcome. Engine cũng không bao giờ đẩy người cuối cùng ở phòng.
+- Bắt buộc có `aliveCount >= 2`, `alive` và `{ "not": { "sick": ... } }` của người đó ở event, choice hoặc outcome. Engine cũng không bao giờ đẩy người cuối cùng ở phòng.
 - Mỗi outcome tối đa một `sendOut`. Event có thể làm hai người vắng cùng lúc, vượt `maxAway`; `maxAway` chỉ chặn kế hoạch của người chơi.
 - Mẫu: `bao-ve-reo-ten-chan`, `minh-chuon-xuong-cang-tin`, `moi-phong-mot-nguoi`.
 

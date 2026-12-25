@@ -11,3 +11,7 @@ export function el(tag: string, props: Props = {}, ...children: (Node | string)[
   n.append(...children);
   return n;
 }
+
+/** Màn đen hiện một dòng chữ rồi mờ dần và tự gỡ. Chỉ là hình, nội dung thật nằm ở màn bên dưới. */
+export const curtain = (text: string, kind = ""): HTMLElement =>
+  el("div", { class: `dawn ${kind}`, "aria-hidden": "true", animationend: (e) => (e.currentTarget as HTMLElement).remove() }, text);
