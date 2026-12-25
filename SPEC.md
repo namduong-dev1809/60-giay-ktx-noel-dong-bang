@@ -244,7 +244,7 @@ Sau mỗi lần sửa content, chạy `npm run validate:content`. Lệnh báo l�
 ## 5. Cấu trúc thư mục
 
 ```
-noel-cup-dien/
+60-giay-ktx-noel-dong-bang/
   content/             items, events, endings, balance, room, quiet (JSON)
   scripts/
     validate-content.ts  CLI của npm run validate:content

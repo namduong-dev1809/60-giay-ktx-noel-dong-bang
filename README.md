@@ -44,8 +44,8 @@ Phase 1 cần bàn phím nên chưa chơi được trên điện thoại.
 Cần Node.js 22.18 trở lên (đang phát triển trên bản 24).
 
 ```bash
-git clone https://github.com/namduong-dev1809/noel-cup-dien.git
-cd noel-cup-dien
+git clone https://github.com/namduong-dev1809/60-giay-ktx-noel-dong-bang.git
+cd 60-giay-ktx-noel-dong-bang
 npm install
 npm run dev
 ```
