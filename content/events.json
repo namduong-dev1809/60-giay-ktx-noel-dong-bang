@@ -5802,5 +5802,274 @@
         ]
       }
     ]
+  },
+  {
+    "id": "laptop-do-chung",
+    "title": "Laptop dở chứng bốc khói",
+    "text": "Đang mở bản thảo đồ án giữa căn phòng KTX tối om thì chiếc laptop bỗng kêu rè rè như sắp cất cánh. Màn hình chợt xanh lè một mảng kèm dòng chữ báo lỗi dài ngoằng, rồi mùi nhựa khét nhẹ thoang thoảng bốc ra từ khe tản nhiệt. Cả phòng nín thở nhìn chiếc máy đang thoi thóp: mất nó lúc này thì công sức cày bài mấy ngày qua coi như treo lơ lửng.",
+    "trigger": {
+      "type": "random",
+      "weight": 1
+    },
+    "conditions": [
+      {
+        "hasItem": "laptop"
+      },
+      {
+        "var": "day",
+        "op": ">=",
+        "value": 7
+      }
+    ],
+    "choices": [
+      {
+        "id": "dan-bang-keo-cuu-may",
+        "text": "Tháo nắp máy lấy cuộn băng keo dán cố định lại cáp quạt",
+        "conditions": [
+          {
+            "hasItem": "cuon-bang-keo"
+          }
+        ],
+        "outcomes": [
+          {
+            "weight": 1,
+            "text": "Cả phòng lọ mọ tháo ốc dưới ánh nến, lấy băng keo dán chặt đầu cáp quạt bị lỏng rồi lắp lại. Bấm nút nguồn lên cái rụp, máy chạy êm ru không còn mùi khét nữa, chỉ hơi lạnh tay và đói bụng vì mất cả buổi.",
+            "effects": [
+              {
+                "type": "stat",
+                "stat": "warmth",
+                "target": "all",
+                "delta": -5
+              },
+              {
+                "type": "stat",
+                "stat": "satiety",
+                "target": "all",
+                "delta": -5
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "kich-nguon-cai-lai",
+        "text": "Hy sinh hai cục sạc kích nguồn và ngồi cài lại máy xuyên đêm",
+        "conditions": [
+          {
+            "var": "res.power",
+            "op": ">=",
+            "value": 2
+          }
+        ],
+        "outcomes": [
+          {
+            "weight": 3,
+            "text": "Cắm liền hai cục sạc dự phòng chạy cài lại hệ thống suốt từ khuya tới mờ sáng. Cuối cùng màn hình cũng chịu lên giao diện quen thuộc, dữ liệu đồ án vẫn còn nguyên vẹn. Tốn pin thật nhưng cứu được cần câu cơm.",
+            "effects": [
+              {
+                "type": "resource",
+                "resource": "power",
+                "delta": -2
+              },
+              {
+                "type": "stat",
+                "stat": "warmth",
+                "target": "all",
+                "delta": -5
+              }
+            ]
+          },
+          {
+            "weight": 1,
+            "text": "Ngồi thức trắng kích nguồn tới khi cạn sạch hai cục sạc mà màn hình vẫn đen thui như mực. Bo mạch đã cháy thật rồi, cả phòng đành ngậm ngùi cất xác chiếc laptop vào góc tủ, mai phải tính đường đi mượn máy khác.",
+            "effects": [
+              {
+                "type": "resource",
+                "resource": "power",
+                "delta": -2
+              },
+              {
+                "type": "removeItem",
+                "item": "laptop"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "bo-may-hong",
+        "text": "Chấp nhận bỏ chiếc laptop hỏng, giữ pin và sức đi mượn máy khác",
+        "conditions": [],
+        "outcomes": [
+          {
+            "weight": 1,
+            "text": "Cố sửa trong cảnh cúp điện chỉ tổ tốn thêm pin quý giá, cả phòng thống nhất rút dây đem cất chiếc laptop hỏng sang một bên. Mất công cụ làm đồ án nhưng giữ được trọn vẹn kho sạc và sức khỏe để đi tìm máy thay thế.",
+            "effects": [
+              {
+                "type": "removeItem",
+                "item": "laptop"
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "tin-nhan-nguoi-yeu",
+    "title": "Tin nhắn từ dãy KTX nữ",
+    "text": "Sóng 4G vừa nhá lên đúng một vạch yếu ớt thì màn hình điện thoại bỗng sáng rực hàng loạt tin nhắn dồn dập từ người yêu bên khu KTX nữ đối diện. \"Mấy hôm nay bão lạnh cúp điện mà biến mất tăm luôn vậy? Có còn nhớ nhau không hay trốn đi chơi đâu rồi?\" Giữa căn phòng KTX lạnh cóng ngập mùi mì gói, bài toán sống còn bỗng trở nên khó giải hơn cả đồ án.",
+    "trigger": {
+      "type": "random",
+      "weight": 2
+    },
+    "conditions": [],
+    "choices": [
+      {
+        "id": "gui-tang-gau-bong",
+        "text": "Nhờ bác bảo vệ chuyển con gấu bông sang tặng người yêu làm hòa",
+        "conditions": [
+          {
+            "hasItem": "gau-bong"
+          }
+        ],
+        "outcomes": [
+          {
+            "weight": 1,
+            "text": "Con gấu bông được gửi sang tận cửa dãy KTX nữ kèm mảnh giấy viết vội. Lát sau người yêu cảm động gửi ngược lại hẳn hai gói mì và hai bình nước ấm kèm lời nhắn giữ gìn sức khỏe. Chia tay con gấu mà lời quá trời!",
+            "effects": [
+              {
+                "type": "removeItem",
+                "item": "gau-bong"
+              },
+              {
+                "type": "resource",
+                "resource": "food",
+                "delta": 2
+              },
+              {
+                "type": "resource",
+                "resource": "water",
+                "delta": 2
+              },
+              {
+                "type": "stat",
+                "stat": "warmth",
+                "target": "all",
+                "delta": 10
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "goi-dien-do-danh",
+        "text": "Cắm một cục sạc ngồi gọi điện dỗ dành cho yên cửa yên nhà",
+        "conditions": [
+          {
+            "var": "res.power",
+            "op": ">=",
+            "value": 1
+          }
+        ],
+        "outcomes": [
+          {
+            "weight": 1,
+            "text": "Tốn trọn một cục sạc dự phòng ngồi thủ thỉ giải thích cảnh cúp điện mất sóng suốt nửa tiếng đồng hồ. Mấy người còn lại trong phòng ngồi nghe cẩu lương mà cười tủm tỉm, tuy hao pin nhưng không khí ấm áp hẳn lên.",
+            "effects": [
+              {
+                "type": "resource",
+                "resource": "power",
+                "delta": -1
+              },
+              {
+                "type": "stat",
+                "stat": "warmth",
+                "target": "all",
+                "delta": 15
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "chuon-ra-gap-ny",
+        "text": "Minh liều mình chuồn ra khỏi phòng KTX chạy sang gặp người yêu giữa bão",
+        "conditions": [
+          {
+            "var": "aliveCount",
+            "op": ">=",
+            "value": 2
+          },
+          {
+            "alive": "minh"
+          }
+        ],
+        "outcomes": [
+          {
+            "weight": 3,
+            "text": "Minh khoác vội áo lao qua sân KTX sang gặp người yêu đang đứng chờ dưới mái hiên. Gặp được nhau một lát lòng ấm hẳn, Minh còn được dúi thêm gói mì mang theo rồi hẹn mai hết gió sẽ vòng về phòng KTX.",
+            "effects": [
+              {
+                "type": "resource",
+                "resource": "food",
+                "delta": 1
+              },
+              {
+                "type": "stat",
+                "stat": "warmth",
+                "target": "minh",
+                "delta": 10
+              },
+              {
+                "type": "sendOut",
+                "who": "minh",
+                "days": 1
+              }
+            ]
+          },
+          {
+            "weight": 1,
+            "text": "Minh vừa chạy qua sân KTX thì gió bão quật tơi bời, đường ngập sâu khiến cậu phải trú lại dãy bên kia tới tận hai ngày mới mò về được. Gặp được người yêu đúng năm phút mà dính mưa lạnh run cả người.",
+            "effects": [
+              {
+                "type": "stat",
+                "stat": "warmth",
+                "target": "minh",
+                "delta": -15
+              },
+              {
+                "type": "sendOut",
+                "who": "minh",
+                "days": 2
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "tat-may-cay-bai",
+        "text": "Tắt máy giả vờ mất sóng, ở lại phòng tập trung cày đồ án",
+        "conditions": [],
+        "outcomes": [
+          {
+            "weight": 1,
+            "text": "Cắn răng bật chế độ máy bay giả vờ sóng lại sập rồi cắm đầu ngồi viết tiếp báo cáo. Đồ án tiến triển thêm được một đoạn khá ổn, chỉ có cảm giác hơi lạnh lòng khi nghĩ tới cảnh hết bão phải giải thích lại.",
+            "effects": [
+              {
+                "type": "progress",
+                "delta": 10
+              },
+              {
+                "type": "stat",
+                "stat": "warmth",
+                "target": "all",
+                "delta": -5
+              }
+            ]
+          }
+        ]
+      }
+    ]
   }
 ]
