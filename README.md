@@ -67,4 +67,5 @@ Viết bằng TypeScript, Canvas 2D và DOM, build bằng Vite, không dùng gam
 ## Nguồn âm thanh
 
 - Hiệu ứng trong `public/sfx/`: CC0 từ OpenGameArt, tác giả StarNinjas, Kenney và CleytonKauffman.
+- Nhạc nền: CC0 từ OpenGameArt, "[Countdown to Myocardial Infarction](https://opengameart.org/content/countdown-to-myocardial-infarction)" của Peter Gresser và "[Wintery Loop](https://opengameart.org/content/wintery-loop)" của Emma_MA.
 - Font Patrick Hand, giấy phép SIL OFL.

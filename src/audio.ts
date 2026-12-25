@@ -18,7 +18,6 @@ export type Bus = "sfx" | "music";
 export const volume: Record<Bus, number> = { sfx: 100, music: 100 }; // phần trăm
 const LEVEL: Partial<Record<Clip | Track, number>> = {
   "page-flip": 0.44, pickup: 0.48, // mức chọn lúc nghe duyệt
-  "bgm-scavenge": 0.42, "bgm-shelter": 0.25, // hai file nhạc rất to (-12 LUFS), hạ còn khoảng -20 và -24; thay nhạc thì chỉnh lại
 };
 let muted = false;
 try {
