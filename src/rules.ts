@@ -78,6 +78,12 @@ function applyEffects(s: GameState, effects: Effect[], c: Content, actor?: Survi
       case "removeItem": s.items = s.items.filter((x) => x !== e.item); break;
       case "setFlag": s.flags[e.flag] = e.value; break;
       case "scheduleEvent": s.scheduled.push({ event: e.event, day: s.day + e.inDays }); break;
+      case "sendOut": {
+        // Người cuối cùng ở phòng không bao giờ bị đẩy đi.
+        const x = home(s).length >= 2 ? home(s).find((y) => y.id === e.who) : undefined;
+        if (x) leave(s, x, e.days, c), (x.away!.errand = true);
+        break;
+      }
       case "stat":
         for (const x of home(s)) if (e.target === "all" || x.id === (e.target === "actor" ? actor?.id : e.target)) x.stats[e.stat] += e.delta;
         break;
@@ -148,6 +154,7 @@ export function startJournal(prev: GameState, stored: ItemId[], c: Content): Gam
     else if (!s.items.includes(id)) s.items.push(id);
   }
   s.phase = "journal";
+  log(s, [c.opening.story, ...c.opening.remarks.map((group) => group.find((r) => checkAll(r.conditions ?? [], s))!.text)].join(" "));
   drawEvent(s, c);
   return s;
 }
@@ -259,8 +266,7 @@ function night(s: GameState, plan: DayPlan, c: Content): void {
     if (p.action === "expedition") {
       const { min, max } = b.expedition.days;
       const days = min + Math.floor(random(s) * (max - min + 1));
-      x.away = { days, left: days };
-      wear(x, c, () => void (x.stats.warmth -= Math.max(0, b.expedition.warmthCost + modifier(s, c, "expeditionWarmthCost"))));
+      leave(s, x, days, c);
       log(s, `${nameOf(c, x.id)} ra ngoài kiếm đồ, hẹn vài hôm nữa về.`);
       continue;
     }
@@ -277,6 +283,13 @@ function night(s: GameState, plan: DayPlan, c: Content): void {
   settle(s, c);
 }
 
+/** Rời phòng, đêm đầu tiên tính ngay đêm nay. */
+function leave(s: GameState, x: Survivor, days: number, c: Content): void {
+  x.away = { days, left: days };
+  x.streaks.work = 0;
+  wear(x, c, () => void (x.stats.warmth -= Math.max(0, c.balance.expedition.warmthCost + modifier(s, c, "expeditionWarmthCost"))));
+}
+
 /** Chuyện trên đường không làm ai gục: chỉ số không tụt dưới roadFloor, hoặc dưới mức sẵn có nếu đã thấp hơn. */
 function wear(x: Survivor, c: Content, hurt: () => void): void {
   const was = { ...x.stats };
@@ -286,16 +299,17 @@ function wear(x: Survivor, c: Content, hurt: () => void): void {
 
 function comeBack(s: GameState, x: Survivor, c: Content): void {
   const { loot, outcomes } = c.balance.expedition;
-  const days = x.away!.days;
+  const { days, errand } = x.away!;
   x.away = null;
   const had = { ...s.resources };
-  const out = pickWeighted(s, outcomes.filter((o) => checkAll(o.conditions, s)), (o) => o.weight)!;
-  wear(x, c, () => applyEffects(s, out.effects, c, x));
-  const amount = out.noLoot ? 0 : days * loot.perDay * Math.max(loot.min, 1 - Math.max(0, s.day - loot.fadeFrom) * loot.fadePerDay);
+  // Đi vì event thì lời dẫn của event đã kể lý do, không bốc thêm chuyện của chuyến expedition.
+  const out = errand ? undefined : pickWeighted(s, outcomes.filter((o) => checkAll(o.conditions, s)), (o) => o.weight)!;
+  if (out) wear(x, c, () => applyEffects(s, out.effects, c, x));
+  const amount = out?.noLoot ? 0 : days * loot.perDay * Math.max(loot.min, 1 - Math.max(0, s.day - loot.fadeFrom) * loot.fadePerDay);
   for (let n = Math.floor(amount) + (random(s) < amount % 1 ? 1 : 0); n > 0; n--) s.resources[pickWeighted(s, [...RESOURCES], (r) => loot.weights[r])!]++;
   const label = { food: "mì", water: "nước", power: "pin" };
   const haul = RESOURCES.filter((r) => s.resources[r] > had[r]).map((r) => `${s.resources[r] - had[r]} ${label[r]}`);
-  log(s, `${nameOf(c, x.id)} về sau ${days} ngày${haul.length ? `, mang theo ${haul.join(", ")}` : ""}. ${out.text}`);
+  log(s, `${nameOf(c, x.id)} về sau ${days} ngày${haul.length ? `, mang theo ${haul.join(", ")}` : ""}.${out ? ` ${out.text}` : ""}`);
 }
 
 export const canSubmit = (s: GameState, c: Content): boolean => s.phase === "journal" && !s.currentEvent && s.progress >= c.balance.submitFrom;

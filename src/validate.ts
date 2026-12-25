@@ -1,9 +1,9 @@
 // Kiểm tra content JSON. Dùng chung cho `npm run validate:content` và lúc game load.
-import { blocked, reachable } from "./scavengeSim.ts";
-import { RESOURCES, STATS, STREAKS } from "./types.ts";
+import { blocked, reachable, sees } from "./scavengeSim.ts";
+import { FLOORS, RESOURCES, STATS, STREAKS } from "./types.ts";
 import type { Balance, Content, Room } from "./types.ts";
 
-export const CONTENT_FILES = ["items", "events", "endings", "balance", "room", "quiet"] as const;
+export const CONTENT_FILES = ["items", "events", "endings", "balance", "room", "quiet", "opening"] as const;
 export type RawContent = Record<(typeof CONTENT_FILES)[number], unknown>;
 type Obj = Record<string, unknown>;
 
@@ -153,7 +153,7 @@ export function validateContent(raw: RawContent): { errors: string[]; warnings: 
 
   const EFFECT_KEYS: Record<string, string[]> = {
     resource: ["resource", "delta"], stat: ["stat", "target", "delta"], progress: ["delta"],
-    addItem: ["item"], removeItem: ["item"], setFlag: ["flag", "value"], scheduleEvent: ["event", "inDays"],
+    addItem: ["item"], removeItem: ["item"], setFlag: ["flag", "value"], scheduleEvent: ["event", "inDays"], sendOut: ["who", "days"],
   };
   const effect = (v: unknown, at: string, from: string | null): void => {
     const type = String((v as Obj | null)?.type);
@@ -176,12 +176,25 @@ export function validateContent(raw: RawContent): { errors: string[]; warnings: 
       const flag = str(o.flag, `${at}.flag`);
       if (typeof o.value !== "boolean") fail(`${at}.value`, "phải là true hoặc false");
       if (o.value === true) flagsSet.set(flag, at);
+    } else if (type === "sendOut") {
+      ref(o.who, charIds, "nhân vật", `${at}.who`);
+      int(o.days, `${at}.days`, 1, 2);
+      if (from === null) fail(at, "sendOut chỉ dùng trong event");
     } else {
       ref(o.event, eventIds, "event", `${at}.event`);
       int(o.inDays, `${at}.inDays`, 1);
       const key = from ?? "";
       chains.set(key, [...(chains.get(key) ?? []), String(o.event)]);
     }
+  };
+  /** sendOut mà điều kiện không bảo đảm thì lời dẫn nói đã đi nhưng người vẫn ngồi đó. */
+  const sendsOut = (effects: unknown, at: string, ...scopes: unknown[]): void => {
+    const sent = (Array.isArray(effects) ? (effects as (Obj | null)[]) : []).filter((e) => e?.type === "sendOut");
+    if (!sent.length) return;
+    const guards = scopes.flatMap((x) => (Array.isArray(x) ? (x as (Obj | null)[]) : []));
+    if (sent.length > 1) fail(at, "mỗi kết quả chỉ được có một sendOut");
+    if (!guards.some((g) => g?.var === "aliveCount" && (g.op === ">=" || g.op === "==") && Number(g.value) >= 2)) fail(at, "sendOut cần điều kiện aliveCount >= 2 ở event, lựa chọn hoặc kết quả");
+    for (const e of sent) if (!guards.some((g) => g?.alive === e!.who || g?.who === e!.who)) fail(at, `sendOut "${String(e!.who)}" cần điều kiện alive của người này`);
   };
   const outcome = (o: Obj, at: string, from: string | null): void => {
     num(o.weight, `${at}.weight`, 0.001);
@@ -200,7 +213,7 @@ export function validateContent(raw: RawContent): { errors: string[]; warnings: 
     const count = int(o.spawnCount, `${at}.spawnCount`, 0);
     if ("oddity" in o) {
       odd.push(String(o.id));
-      if (o.oddity !== true || o.kind !== "tool" || o.slots !== 1 || count !== 1) fail(at, "đồ lạ phải có oddity: true, kind tool, slots 1 và spawnCount 1");
+      if (o.oddity !== true || o.kind !== "tool" || count !== 1) fail(at, "đồ lạ phải có oddity: true, kind tool và spawnCount 1");
     } else spawnTotal += count;
     oneOf(o.kind, ["supply", "tool"], `${at}.kind`);
     if (o.kind === "supply") {
@@ -249,6 +262,7 @@ export function validateContent(raw: RawContent): { errors: string[]; warnings: 
         const oo = obj(ov, oat, ["weight", "text", "conditions", "effects"]);
         if (oo.conditions === undefined || conditions(oo.conditions, `${oat}.conditions`) === 0) freeOutcome = true;
         outcome(oo, oat, id);
+        sendsOut(oo.effects, `${oat}.effects`, o.conditions, co.conditions, oo.conditions);
         mentions(oo.text, `${oat}.text`, o.conditions, co.conditions, oo.conditions);
       }
       if (!freeOutcome) fail(`${cat}.outcomes`, "cần ít nhất một kết quả không có conditions, nếu không bấm vào có thể không ra gì");
@@ -290,6 +304,20 @@ export function validateContent(raw: RawContent): { errors: string[]; warnings: 
   }
   if (!freeLine) fail("quiet", "cần ít nhất một câu không có conditions");
 
+  // ----- Mở đầu ngày 1 -----
+  const op = obj(raw.opening, "opening", ["story", "remarks"]);
+  str(op.story, "opening.story");
+  for (const [i, group] of list(op.remarks, "opening.remarks").entries()) {
+    const lines = list(group, `opening.remarks[${i}]`, 1);
+    lines.forEach((v, j) => {
+      const at = `opening.remarks[${i}][${j}]`;
+      const o = obj(v, at, ["text", "conditions"]);
+      str(o.text, `${at}.text`);
+      const free = o.conditions === undefined || conditions(o.conditions, `${at}.conditions`) === 0;
+      if (free !== (j === lines.length - 1)) fail(at, free ? "không có conditions nên che mất các câu sau" : "câu cuối nhóm phải không có conditions");
+    });
+  }
+
   // ----- Endings -----
   const endings = list(raw.endings, "endings", 1).map((v, i) => {
     const at = `endings[${i}] ${String((v as Obj | null)?.id)}`;
@@ -318,11 +346,16 @@ export function validateContent(raw: RawContent): { errors: string[]; warnings: 
   for (const id of scheduledOnly) if (!live.has(id)) fail(`events ${id}`, "chain đứt: không event nào chạy được dẫn tới event này");
 
   // ----- Room -----
-  const r = obj(raw.room, "room", ["width", "height", "start", "door", "obstacles", "spawns"]);
+  const r = obj(raw.room, "room", ["width", "height", "start", "door", "floors", "obstacles", "spawns"]);
   num(r.width, "room.width", 1);
   num(r.height, "room.height", 1);
   numbers(r.start, "room.start", ["x", "y"]);
   numbers(r.door, "room.door", ["x", "y", "w", "h"]);
+  for (const [i, v] of list(r.floors, "room.floors").entries()) {
+    const { kind, ...area } = obj(v, `room.floors[${i}]`, ["x", "y", "w", "h", "kind"]);
+    numbers(area, `room.floors[${i}]`, ["x", "y", "w", "h"]);
+    oneOf(kind, FLOORS, `room.floors[${i}].kind`);
+  }
   for (const [i, v] of list(r.obstacles, "room.obstacles").entries()) {
     const o = obj(v, `room.obstacles[${i}]`, ["x", "y", "w", "h", "label", "color"]);
     for (const k of ["x", "y"]) num(o[k], `room.obstacles[${i}].${k}`, 0);
@@ -343,7 +376,7 @@ export function validateContent(raw: RawContent): { errors: string[]; warnings: 
     const d = room.door;
     if (!walk.some((p) => p.x > d.x && p.x < d.x + d.w && p.y > d.y && p.y < d.y + d.h)) fail("room.door", "không đi tới được");
     room.spawns.forEach((q: Room["start"], i) => {
-      if (!walk.some((p) => Math.hypot(p.x - q.x, p.y - q.y) <= pickupRadius)) fail(`room.spawns[${i}]`, `(${q.x}, ${q.y}) không với tới được`);
+      if (!walk.some((p) => Math.hypot(p.x - q.x, p.y - q.y) <= pickupRadius && sees(room, p, q))) fail(`room.spawns[${i}]`, `(${q.x}, ${q.y}) không với tới được`);
     });
   }
   return { errors, warnings };

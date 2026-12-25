@@ -48,7 +48,8 @@ export type Effect =
   | { type: "addItem"; item: ItemId }
   | { type: "removeItem"; item: ItemId }
   | { type: "setFlag"; flag: FlagId; value: boolean }
-  | { type: "scheduleEvent"; event: EventId; inDays: number }; // inDays >= 1, tạo event chain
+  | { type: "scheduleEvent"; event: EventId; inDays: number } // inDays >= 1, tạo event chain
+  | { type: "sendOut"; who: CharacterId; days: number }; // 1..2, người này rời phòng ngay như đi expedition. Phòng phải còn từ 2 người ở nhà
 
 // ---------- Item ----------
 
@@ -132,6 +133,12 @@ export interface QuietLine {
   conditions?: Conditions;
 }
 
+/** Mở đầu nhật ký ngày 1: cốt truyện, rồi mỗi nhóm remarks góp câu đầu tiên đạt điều kiện. */
+export interface Opening {
+  story: string;
+  remarks: QuietLine[][]; // câu cuối mỗi nhóm không có conditions
+}
+
 export interface Balance {
   statMax: number;
   progressMax: number;
@@ -181,12 +188,16 @@ export interface Rect {
   h: number;
 }
 
+export const FLOORS = ["tile", "loft", "stairs"] as const;
+export type FloorKind = (typeof FLOORS)[number];
+
 export interface Room {
   width: number;
   height: number;
   start: { x: number; y: number };
   door: Rect; // chạm chân vào vùng này là cất đồ
-  obstacles: (Rect & { label: string; color: string })[];
+  floors: (Rect & { kind: FloorKind })[]; // mảng sàn khác màu, chỉ để vẽ
+  obstacles: (Rect & { label: string; color: string })[]; // label bắt đầu bằng "Vách" thì chắn cả ánh sáng
   spawns: { x: number; y: number }[]; // ít nhất bằng tổng spawnCount
 }
 
@@ -197,6 +208,7 @@ export interface Content {
   balance: Balance;
   room: Room;
   quiet: QuietLine[];
+  opening: Opening;
 }
 
 // ---------- GameState ----------
@@ -208,7 +220,7 @@ export interface Survivor {
   stats: Record<StatId, number>;
   collapsed: boolean;
   streaks: Record<StreakId, number>; // số ngày liền tính tới hôm qua
-  away: { days: number; left: number } | null; // đang đi expedition: chuyến dài mấy ngày, còn mấy ngày
+  away: { days: number; left: number; errand?: true } | null; // đang đi expedition hoặc bị event đẩy ra ngoài (errand): chuyến dài mấy ngày, còn mấy ngày
 }
 
 /**

@@ -1,6 +1,6 @@
 # Noel Cúp Điện: SPEC (Vertical Slice)
 
-Ba sinh viên Nam, Minh, Chân kẹt trong phòng trọ vì bão lạnh và cúp điện, không biết bao giờ có lại, mà đồ án vẫn phải nộp. Người chơi có 60 giây gom đồ, sau đó sống bằng những gì gom được. Điểm riêng so với "60 Seconds!": **pin vừa để sưởi vừa để làm đồ án**.
+Ba sinh viên Nam, Minh, Chân kẹt trong phòng ký túc xá vì bão lạnh và cúp điện, không biết bao giờ có lại, mà đồ án vẫn phải nộp. Người chơi có 60 giây gom đồ, sau đó sống bằng những gì gom được. Điểm riêng so với "60 Seconds!": **pin vừa để sưởi vừa để làm đồ án**.
 
 **Stack:** TypeScript + Canvas 2D (Phase 1) + DOM (Phase 2), build bằng Vite. Không dùng Phaser: va chạm chỉ có hình chữ nhật, còn Phase 2 gần như toàn chữ và nút bấm.
 
@@ -15,13 +15,22 @@ Phase 1 (điện chớp tắt 3s -> 60s) --resources, items--> [Ngày: Event -> 
 ### Phase 1: Scavenge
 - Nhặt đồ, mang về cửa để cất. Tay chứa 4 slot mỗi lượt. Không đủ slot thì không nhặt được.
 - Mở màn: điện sáng hai lần trong `blackoutSeconds` rồi sập, sau đó đồng hồ mới chạy. Trong lúc này chưa di chuyển được.
-- Bóng tối: chỉ thấy đồ trong nón đèn pin, quầng nhỏ quanh người và quầng ở thảm cất đồ (`lightAt` trong `scavengeSim.ts`). Ngoài vùng sáng chỉ còn viền mờ của nội thất. Nhặt đồ vẫn chỉ tính theo khoảng cách; bán kính nhặt nằm gọn trong quầng quanh người.
+- Bóng tối: chỉ thấy đồ trong nón đèn pin, quầng nhỏ quanh người và quầng ở thảm cất đồ (`lightAt` trong `scavengeSim.ts`). Ngoài vùng sáng chỉ còn viền mờ của nội thất. Vách ngăn chắn cả đèn lẫn tầm với (`sees`), đồ nội thất thì không. Nhặt đồ tính theo khoảng cách; bán kính nhặt nằm gọn trong quầng quanh người.
 - Đèn pin rọi theo hướng chạy; di chuột thì theo con trỏ trong `mouseAimSeconds`.
+- Bản đồ chia bốn khu bằng vách: khu cửa và để xe, khu ngủ, gác lửng (chỉ có một lối cầu thang), bếp. Cùng một màn hình. Trong `room.json`, vật cản có `label` bắt đầu bằng "Vách" là vách; `floors` là các mảng sàn chỉ để vẽ.
+- Món từ 2 slot trở lên có nhãn tròn ghi số slot ngay trên món, vẽ trên lớp tối.
 - Trọng lượng: mỗi slot trên tay giảm `encumbrance` (7%) tốc độ, đầy tay còn 72%.
 - Từ `rushSeconds` (20s) cuối đồng hồ đỏ và rung nhẹ. Từ `panicSeconds` (10s) cuối đồng hồ và viền đỏ đập theo nhịp, rung mạnh hơn. Cả hai chỉ là hình, không có tiếng đếm ngược.
 - Hết 60 giây: đồ đã cất được giữ, đồ còn trên tay mất. Nhân vật luôn vào được chỗ trú, không thua ở phase này.
 - Người chơi điều khiển nhân vật đầu tiên trong `balance.characters` (Nam).
-- Tổng đồ thường trong phòng là 27 slot, tức ít nhất 7 lượt. Mỗi ván có thêm 3 món đồ lạ, mỗi món 1 slot. Mốc cân bằng là 4 lượt. Bot chỉ biết món đã rọi đèn tới (16 seed, tốc độ 145, `encumbrance` 0,07) luôn kịp 4 lượt, gom đủ 16 slot cần cho ending tốt nhất ở giây 48-55. Bot nhặt chậm 0,7 giây mỗi món chỉ đủ 16 slot ở 69% số ván. Người thật chưa đo.
+- Tổng đồ thường trong phòng là 27 slot, tức ít nhất 7 lượt. Mỗi ván có thêm 3 món đồ lạ, mỗi món 1-3 slot. Mốc cân bằng là 4 lượt. Bot chỉ biết món đã rọi đèn tới, nhặt chậm 0,7 giây mỗi món, bỏ qua đồ lạ (120 seed mỗi dòng). Người thật chưa đo.
+
+| Bản đồ | `moveSpeed` | Slot cất được (trung bình) | Cất từ 16 slot | Tìm được laptop |
+|---|---|---|---|---|
+| Cũ, một phòng trống | 145 | 16,4 | 93% | 88% |
+| Chia phòng | 145 | 16,4 | 93% | 70% |
+| Chia phòng | 160 | 17,4 | 99% | 74% |
+| **Chia phòng, laptop không lên gác (đang dùng)** | **160** | **17,5** | **99%** | **85%** |
 
 | Item | Slot | Số lượng | Tác dụng |
 |---|---|---|---|
@@ -32,25 +41,25 @@ Phase 1 (điện chớp tắt 3s -> 60s) --resources, items--> [Ngày: Event -> 
 | Laptop | 2 | 1 | Bắt buộc để làm đồ án |
 | Áo mưa | 1 | 1 | Warmth mất khi đi expedition giảm 10 |
 
-**Đồ lạ** (`"oddity": true` trong `items.json`): mỗi ván bốc ngẫu nhiên `scavenge.oddities` (3) món khác nhau trong 8 món, tức 56 bộ. Chúng nằm lẫn với đồ thường, dùng đúng 3 điểm spawn còn dư. Cùng seed thì vị trí đồ thường không đổi. Món nào cũng 1 slot, mỗi ván tối đa 1 cái.
+**Đồ lạ** (`"oddity": true` trong `items.json`): mỗi ván bốc ngẫu nhiên `scavenge.oddities` (3) món khác nhau trong 8 món, tức 56 bộ. Chúng nằm lẫn với đồ thường, dùng đúng 3 điểm spawn còn dư. Cùng seed thì vị trí đồ thường không đổi. Mỗi ván mỗi món tối đa 1 cái.
 
-| Đồ lạ | id | Tác dụng thường trực |
-|---|---|---|
-| Loa kẹo kéo | `loa-keo-keo` | Không |
-| Bộ bài Uno | `bo-bai-uno` | Không |
-| Nồi lẩu mini | `noi-lau-mini` | Không |
-| Bùa qua môn | `bua-qua-mon` | Không |
-| Mũ ông già Noel | `mu-noel` | Warmth mất khi đi expedition giảm 3 |
-| Gấu bông | `gau-bong` | Warmth mất mỗi đêm giảm 1 |
-| Cuộn băng keo | `cuon-bang-keo` | Không |
-| Hộp cà phê gói | `ca-phe-goi` | Không |
+| Đồ lạ | id | Slot | Tác dụng thường trực |
+|---|---|---|---|
+| Loa kẹo kéo | `loa-keo-keo` | 3 | Không |
+| Bộ bài Uno | `bo-bai-uno` | 1 | Không |
+| Nồi lẩu mini | `noi-lau-mini` | 2 | Không |
+| Bùa qua môn | `bua-qua-mon` | 1 | Không |
+| Mũ ông già Noel | `mu-noel` | 1 | Warmth mất khi đi expedition giảm 3 |
+| Gấu bông | `gau-bong` | 2 | Warmth mất mỗi đêm giảm 1 |
+| Cuộn băng keo | `cuon-bang-keo` | 1 | Không |
+| Hộp cà phê gói | `ca-phe-goi` | 1 | Không |
 
-Lấy đồ lạ là đánh đổi: bot lấy cả đồ lạ chỉ còn gom đủ 16 slot sống còn ở 9-72% số ván (32 seed), so với 78-100% khi bỏ qua.
+Lấy đồ lạ là đánh đổi: bot lấy cả đồ lạ chỉ còn gom đủ 16 slot sống còn (laptop, chăn, 4 mì, 6 nước, 2 pin) ở 13% số ván, so với 28% khi bỏ qua (120 seed).
 
 **Va chạm (bắt buộc):**
 - Sprite 32x32, hitbox 16x10 đặt ở chân. Vật cản là AABB.
 - Wall-sliding: di chuyển và xử lý va chạm trục X trước, rồi tới trục Y. Bị chặn một trục thì trục kia vẫn đi tiếp. Chuẩn hoá vector khi đi chéo.
-- `dt` tối đa 1/30 giây. Tốc độ 145 px/s nên mỗi bước không quá 5 px; vật cản mỏng nhất là 16 px để không bị xuyên.
+- `dt` tối đa 1/30 giây. Tốc độ 160 px/s nên mỗi bước không quá 5,4 px; vật cản mỏng nhất là 16 px để không bị xuyên.
 - Lối đi hẹp nhất là 28 px. Nhặt đồ theo bán kính 28 px tính từ chân, không cần chạm đúng sprite.
 
 ### Phase 2: Journal, mỗi ngày
@@ -114,13 +123,13 @@ Không có giới hạn ngày. Game kết thúc khi mọi người đều gục,
 | Ending | Kết quả | Điều kiện |
 |---|---|---|
 | Phòng tối | Thua | Không còn ai |
-| Cả dãy trọ ăn lẩu | Thắng | Cả 3 còn trụ, progress = 100, flag `da-mo-tiec-lau`, còn giữ nồi lẩu |
-| Đêm nhạc xóm trọ | Thắng | Cả 3 còn trụ, progress = 100, flag `dem-nhac-xom-tro`, còn giữ loa |
+| Cả dãy KTX ăn lẩu | Thắng | Cả 3 còn trụ, progress = 100, flag `da-mo-tiec-lau`, còn giữ nồi lẩu |
+| Đêm nhạc khu KTX | Thắng | Cả 3 còn trụ, progress = 100, flag `dem-nhac-xom-tro`, còn giữ loa |
 | Qua môn nhờ bùa | Thắng | Cả 3 còn trụ, progress = 100, flag `qua-mon-nho-bua`, còn giữ bùa |
 | Đồ án bốn tác giả | Thắng | Cả 3 còn trụ, progress = 100, flag `meo-o-lai`, còn từ 6 mì |
 | Chiến thần deadline | Thắng | Cả 3 còn trụ, progress = 100, flag `chay-kpi-qua-da`, nộp trước hết ngày 18 |
-| Khách VIP xóm trọ | Thắng | Cả 3 còn trụ, progress = 100, flag `chu-tro-quy-men` và `da-giup-hang-xom` |
-| Huyền thoại xóm trọ | Thắng | Cả 3 còn trụ, progress = 100, flag `du-tiec-xom-tro`, nộp từ ngày 30 |
+| Khách VIP khu KTX | Thắng | Cả 3 còn trụ, progress = 100, flag `chu-tro-quy-men` và `da-giup-hang-xom` |
+| Huyền thoại khu KTX | Thắng | Cả 3 còn trụ, progress = 100, flag `du-tiec-xom-tro`, nộp từ ngày 30 |
 | Noel trọn vẹn | Thắng | Cả 3 còn trụ, progress = 100 |
 | Nộp bài thiếu người | Một phần | Progress = 100, còn 1-2 người |
 | Hiệp ước gói mì | Một phần | Nộp dở (progress 50-99), flag `hoi-nhin-doi-noi-day` |
@@ -148,6 +157,22 @@ Ending đã đạt được ghi vào Bộ sưu tập (nút ở màn đầu và m
 ### Ngày yên bình: `quiet.json`
 
 Mỗi câu là `{ "text": "...", "conditions": [...] }`, một tới hai câu ngắn, không có effect. `conditions` bỏ trống được; phải có ít nhất một câu không điều kiện. Câu nhắc tên cần `alive` như ở dưới.
+
+### Mở đầu ngày 1: `opening.json`
+
+`story` là cốt truyện, luôn hiện. `remarks` là các nhóm câu nhận xét đồ vừa gom: mỗi nhóm góp câu đầu tiên đạt điều kiện, câu cuối nhóm không có `conditions`. Sổ tự mở ở trang Nhật ký khi vào ngày 1.
+
+### Đường kiếm lại laptop
+
+Quên laptop ở Phase 1 thì có event `phong-ben-du-laptop` (chỉ ra khi thiếu laptop, `weight` 40 nên thường gặp trong tuần đầu): đổi 2 mì, đổi 1 pin, hoặc trả công bằng 12 ấm và 12 nước mỗi người. Chuyến expedition cũng có thể nhặt được laptop. Lựa chọn trả công không có điều kiện, nên phòng hết đồ vẫn mượn được.
+
+### Đẩy người ra ngoài: `sendOut`
+
+`{ "type": "sendOut", "who": "minh", "days": 1 }` cho Minh rời phòng ngay, `days` là 1 hoặc 2. Hao hụt, ấm mất lúc đi và số đồ mang về theo ngày giống expedition, nhưng lúc về không bốc outcome expedition, vì lời dẫn của event đã kể lý do.
+
+- Bắt buộc có `aliveCount >= 2` và `alive` của người đó ở event, choice hoặc outcome. Engine cũng không bao giờ đẩy người cuối cùng ở phòng.
+- Mỗi outcome tối đa một `sendOut`. Event có thể làm hai người vắng cùng lúc, vượt `maxAway`; `maxAway` chỉ chặn kế hoạch của người chơi.
+- Mẫu: `bao-ve-reo-ten-chan`, `minh-chuon-xuong-cang-tin`, `moi-phong-mot-nguoi`.
 
 ### Người ở phòng: `alive`
 

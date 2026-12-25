@@ -162,6 +162,13 @@ const kitchen: Draw = (p, w, h) => {
   for (const [i, x] of [226, 246, 266].entries()) p.shape(rect(x, -26 - i * 4, 15, 26 + i * 4), { fill: ["#e0b04a", "#c9675a", "#6b8f4e"][i]!, line: 2.2 });
 };
 
+/** Vách ngăn thấp: mặt trên sáng cho dễ thấy lối đi, mặt trước ốp ván. */
+const partition: Draw = (p, w, h, color) => {
+  p.box(0, 0, w, h, 24, shade(color, 1.35), color);
+  for (let x = 20; x < w - 8; x += 24) p.line([[x, h - 20], [x, h - 3]], 1.4, shade(color, 0.6));
+  p.line([[1, h - 5], [w - 1, h - 5]], 2, shade(color, 0.6));
+};
+
 const crate: Draw = (p, w, h, color) => {
   p.box(0, 0, w, h, 24, shade(color, 1.25), color);
   for (let x = 16; x < w - 6; x += 18) p.line([[x, h - 22], [x, h - 2]], 1.8);
@@ -170,7 +177,7 @@ const crate: Draw = (p, w, h, color) => {
 /** Tra theo phần đầu của label. H là phần nhô cao, dùng cho lề vẽ và để làm mờ khi che nhân vật. */
 const KINDS: [prefix: string, H: number, draw: Draw][] = [
   ["Giường", 34, bed], ["Bàn đồ án", 30, projectTable], ["Bàn", 52, studyDesk], ["Tủ lạnh", 60, fridge], ["Tủ", 56, wardrobe], ["Kệ", 48, bookshelf],
-  ["Thùng", 54, cartons], ["Cây thông", 46, tree], ["Xe", 26, motorbike], ["Đồ giặt", 14, laundry], ["Bếp", 40, kitchen],
+  ["Thùng", 54, cartons], ["Cây thông", 46, tree], ["Xe", 26, motorbike], ["Đồ giặt", 14, laundry], ["Bếp", 40, kitchen], ["Vách", 24, partition],
 ];
 export function furniture(label: string): { H: number; draw: Draw } {
   const hit = KINDS.find(([k]) => label.normalize().startsWith(k));

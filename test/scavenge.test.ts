@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { blocked, grab, lightAt, moveSlide, newScavenge, speedOf, step } from "../src/scavengeSim.ts";
+import { blocked, grab, lightAt, moveSlide, nearest, newScavenge, reachable, sees, speedOf, step } from "../src/scavengeSim.ts";
 import { realContent } from "./content.ts";
 import type { Content } from "../src/types.ts";
 
@@ -67,6 +67,38 @@ test("đèn pin chỉ sáng phía trước, thảm cất đồ luôn sáng", () 
 test("mọi món trong tầm với đều nằm trong quầng sáng quanh người", () => {
   const me = { x: 500, y: 200 };
   assert.ok(lightAt(me, 0, { x: 500 - c.balance.scavenge.pickupRadius, y: 200 }, c) > 0.5);
+});
+
+test("vách chắn tầm nhìn và tầm với, đồ nội thất thì không", () => {
+  const wall = { x: 100, y: 0, w: 16, h: 100, label: "Vách thử", color: "#fff" };
+  const room = { ...c.room, obstacles: [wall] };
+  const me = { x: 92, y: 50 }, there = { x: 118, y: 50 };
+  assert.equal(sees(room, me, there), false);
+  assert.equal(sees(room, there, me), false);
+  assert.equal(sees(room, me, { x: 92, y: 300 }), true); // đi dọc vách
+  assert.equal(sees(room, { x: 92, y: 120 }, { x: 118, y: 120 }), true); // qua khe cửa
+  assert.equal(sees({ ...room, obstacles: [{ ...wall, label: "Bàn" }] }, me, there), true);
+  const g = { ...newScavenge(c, 1), pos: me, loot: [{ item: "mi-goi", ...there }] };
+  assert.equal(nearest(g, { ...c, room }), undefined);
+  assert.equal(nearest(g, { ...c, room: { ...room, obstacles: [] } }), g.loot[0]);
+});
+
+test("mọi góc phòng đều đi tới được qua các ô cửa", () => {
+  const walk = new Set(reachable(c.room, hit).map((p) => `${Math.floor(p.x / 40)},${Math.floor(p.y / 40)}`));
+  for (const [name, x, y] of [["ngủ", 340, 270], ["gác", 900, 240], ["bếp", 850, 500], ["cửa", 240, 100]] as const) assert.ok(walk.has(`${Math.floor(x / 40)},${Math.floor(y / 40)}`), name);
+});
+
+test("laptop không bao giờ nằm trên gác lửng", () => {
+  const loft = c.room.floors.find((f) => f.kind === "loft")!;
+  const spots = new Set<string>();
+  for (let seed = 1; seed <= 1000; seed++) {
+    const g = newScavenge(c, seed);
+    const [l, ...more] = g.loot.filter((x) => x.item === c.balance.work.requiresItem);
+    assert.equal(more.length, 0);
+    assert.ok(!(l!.x >= loft.x && l!.y < loft.y + loft.h), `seed ${seed}: ${l!.x},${l!.y}`);
+    spots.add(`${l!.x},${l!.y}`);
+  }
+  assert.equal(spots.size, 21); // mọi chỗ ở tầng dưới đều có thể có
 });
 
 const oddIds = (x: Content) => x.items.filter((it) => it.kind === "tool" && it.oddity).map((it) => it.id);
