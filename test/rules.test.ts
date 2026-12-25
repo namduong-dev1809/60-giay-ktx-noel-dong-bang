@@ -109,6 +109,7 @@ test("condition: not, any, min bỏ qua người đã gục", () => {
 
 test("event chain: cho nước ngày 1 thì hàng xóm trả ơn ngày 3, mỗi event một lần", () => {
   const c = realContent();
+  c.events = c.events.filter((e) => ["hang-xom-go-cua", "hang-xom-tra-on", "sap-nguon"].includes(e.id));
   let s = startJournal(newGame(c, 1), Array(9).fill("binh-nuoc"), c);
   assert.equal(s.currentEvent, "hang-xom-go-cua"); // event random duy nhất đủ điều kiện khi chưa có laptop
   assert.throws(() => endDay(s, plan(s), c), /Chưa thể/);
@@ -126,6 +127,7 @@ test("event chain: cho nước ngày 1 thì hàng xóm trả ơn ngày 3, mỗi 
 
 test("choose từ chối lựa chọn bị khoá", () => {
   const c = realContent();
+  c.events = c.events.filter((e) => e.id === "hang-xom-go-cua");
   const s = startJournal(newGame(c, 1), [], c);
   assert.throws(() => choose(s, "cho-nuoc", c), /không hợp lệ/);
 });
@@ -138,4 +140,84 @@ test("cùng seed cho cùng kết quả", () => {
     return endDay(s, p, c);
   };
   assert.deepEqual(run(), run());
+});
+
+/** Content chỉ còn một event, vừa mở ra ở ngày 1. */
+function only(id: string, items: string[] = [], tweak: (s: GameState) => void = () => {}) {
+  const c = realContent();
+  c.events = c.events.filter((e) => e.id === id);
+  const s = startJournal(newGame(c, 1), items, { ...c, events: [] });
+  tweak(s);
+  return { c, s: { ...s, currentEvent: id } };
+}
+const texts = (s: GameState, choice: string, c: Content) =>
+  new Set(Array.from({ length: 200 }, (_, i) => choose({ ...s, rngState: i * 7919 }, choice, c).journal.at(-1)!.text));
+
+test("condition alive và streak: người đã gục thì cả hai đều sai", () => {
+  const { s } = quiet();
+  const minh = s.survivors[1]!;
+  minh.streaks.hungry = 2;
+  assert.ok(check({ alive: "minh" }, s));
+  assert.ok(check({ streak: "hungry", who: "minh", days: 2 }, s));
+  assert.ok(!check({ streak: "hungry", who: "minh", days: 3 }, s));
+  assert.ok(!check({ streak: "work", who: "minh", days: 1 }, s));
+  assert.ok(!check({ streak: "hungry", who: "nam", days: 1 }, s));
+  minh.collapsed = true;
+  assert.ok(!check({ alive: "minh" }, s));
+  assert.ok(!check({ streak: "hungry", who: "minh", days: 1 }, s));
+});
+
+test("streak đếm ngày liền: chỉ tính nhịn khi có người khác ăn, đứt là về 0", () => {
+  const { c, s } = quiet({ food: 9, water: 9, power: 9 }, ["laptop"]);
+  const p = plan(s, { drink: true });
+  p.survivors.nam = { eat: true, drink: true, action: "work" };
+  const d1 = endDay(s, p, c);
+  const d2 = endDay(d1, p, c);
+  assert.deepEqual(d2.survivors.map((x) => x.streaks), [{ hungry: 0, work: 2 }, { hungry: 2, work: 0 }, { hungry: 2, work: 0 }]);
+  const d3 = endDay(d2, plan(d2, { drink: true }), c); // không ai ăn thì không ai bị ra rìa
+  assert.deepEqual(d3.survivors.map((x) => x.streaks), Array(3).fill({ hungry: 0, work: 0 }));
+  assert.equal(d1.survivors[1]!.streaks.hungry, 1, "không sửa state cũ");
+});
+
+test("kết quả theo hoàn cảnh: có mèo thì mới có cảnh mèo vồ kẻ trộm", () => {
+  const { c, s } = only("ke-trom-mo-cua");
+  const cat = (t: Set<string>) => [...t].some((x) => x.includes("mèo mướp phóng"));
+  assert.equal(cat(texts(s, "la-lon-chan-cua", c)), false);
+  assert.equal(cat(texts({ ...s, flags: { "meo-o-lai": true } }, "la-lon-chan-cua", c)), true);
+});
+
+test("kết quả nhắc tên người đã gục không bao giờ được bốc", () => {
+  const { c, s } = only("tieng-nhai-trong-dem", ["mi-goi"]);
+  const chan = (t: Set<string>) => [...t].some((x) => x.includes("Chân"));
+  assert.equal(chan(texts(s, "gia-vo-ngu", c)), true);
+  s.survivors[2]!.collapsed = true;
+  assert.equal(chan(texts(s, "gia-vo-ngu", c)), false);
+});
+
+test("thù dai: bỏ đói Minh thì hôm sau có chuyện, chia đều thì không", () => {
+  const next = (chance: number, minhEats: boolean) => {
+    const { c, s } = quiet({ food: 9, water: 9 }, [], (x) => {
+      x.balance.grudgeChance = chance;
+      x.events = realContent().events.filter((e) => ["tieng-nhai-trong-dem", "loa-keo-hang-xom"].includes(e.id));
+    });
+    s.currentEvent = null;
+    s.seenEvents = [];
+    const p = plan(s, { eat: true });
+    p.survivors.minh!.eat = minhEats;
+    return endDay(s, p, c).currentEvent;
+  };
+  assert.equal(next(1, false), "tieng-nhai-trong-dem");
+  assert.equal(next(1, true), "loa-keo-hang-xom");
+  assert.equal(next(0, false), "loa-keo-hang-xom");
+});
+
+test("event hẹn trước vẫn đứng trước event thù dai", () => {
+  const { c, s } = quiet({ food: 9 }, [], (x) => {
+    x.balance.grudgeChance = 1;
+    x.events = realContent().events.filter((e) => ["tieng-nhai-trong-dem", "hang-xom-tra-on"].includes(e.id));
+  });
+  s.scheduled = [{ event: "hang-xom-tra-on", day: 2 }];
+  const p = plan(s, { eat: true });
+  p.survivors.minh!.eat = false;
+  assert.equal(endDay(s, p, c).currentEvent, "hang-xom-tra-on");
 });

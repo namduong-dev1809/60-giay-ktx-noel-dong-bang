@@ -1,6 +1,6 @@
 // Kiểm tra content JSON. Dùng chung cho `npm run validate:content` và lúc game load.
 import { blocked, reachable } from "./scavengeSim.ts";
-import { RESOURCES, STATS } from "./types.ts";
+import { RESOURCES, STATS, STREAKS } from "./types.ts";
 import type { Balance, Content, Room } from "./types.ts";
 
 export const CONTENT_FILES = ["items", "events", "endings", "balance", "room"] as const;
@@ -58,7 +58,8 @@ export function validateContent(raw: RawContent): { errors: string[]; warnings: 
   };
 
   // ----- Balance trước, vì các file khác cần giới hạn của nó -----
-  const b = obj(raw.balance, "balance", ["totalDays", "statMax", "progressMax", "scavenge", "characters", "decay", "rationGain", "heat", "work", "expedition", "effectLimits"]);
+  const b = obj(raw.balance, "balance", ["totalDays", "statMax", "progressMax", "scavenge", "characters", "decay", "rationGain", "heat", "work", "expedition", "grudgeChance", "effectLimits"]);
+  num(b.grudgeChance, "balance.grudgeChance", 0, 1);
   const totalDays = int(b.totalDays, "balance.totalDays", 1);
   const statMax = num(b.statMax, "balance.statMax", 1);
   const progressMax = num(b.progressMax, "balance.progressMax", 1);
@@ -66,10 +67,13 @@ export function validateContent(raw: RawContent): { errors: string[]; warnings: 
     const o = obj(v, at, [...keys]);
     for (const k of keys) num(o[k], `${at}.${k}`, min);
   };
-  const sc = obj(b.scavenge, "balance.scavenge", ["seconds", "carrySlots", "moveSpeed", "maxStep", "pickupRadius", "hitbox"]);
+  const sc = obj(b.scavenge, "balance.scavenge", ["seconds", "carrySlots", "moveSpeed", "maxStep", "pickupRadius", "hitbox", "encumbrance", "blackoutSeconds", "mouseAimSeconds", "rushSeconds", "panicSeconds", "light"]);
   for (const k of ["seconds", "moveSpeed", "maxStep", "pickupRadius"]) num(sc[k], `balance.scavenge.${k}`, 0.001);
   const carrySlots = int(sc.carrySlots, "balance.scavenge.carrySlots", 1);
   numbers(sc.hitbox, "balance.scavenge.hitbox", ["w", "h"], 1);
+  numbers(sc.light, "balance.scavenge.light", ["beamLength", "beamHalfAngle", "haloRadius", "doorRadius"], 0.001);
+  for (const k of ["blackoutSeconds", "mouseAimSeconds", "rushSeconds", "panicSeconds"]) num(sc[k], `balance.scavenge.${k}`, 0);
+  if (num(sc.encumbrance, "balance.scavenge.encumbrance", 0) * carrySlots >= 1) fail("balance.scavenge.encumbrance", "cầm đầy tay thì không đi được nữa");
   numbers(b.decay, "balance.decay", STATS);
   numbers(b.rationGain, "balance.rationGain", ["food", "water"]);
   numbers(b.heat, "balance.heat", ["powerCost", "warmthGain"]);
@@ -99,13 +103,19 @@ export function validateContent(raw: RawContent): { errors: string[]; warnings: 
   const chains = new Map<string, string[]>(); // event -> các event nó hẹn
 
   const condition = (v: unknown, at: string): void => {
-    const o = obj(v, at, ["var", "op", "value", "hasItem", "flag", "not", "any"]);
-    const kinds = ["var", "hasItem", "flag", "not", "any"].filter((k) => k in o);
-    if (kinds.length !== 1) return fail(at, "phải có đúng một trong: var, hasItem, flag, not, any");
+    const o = obj(v, at, ["var", "op", "value", "hasItem", "flag", "alive", "streak", "who", "days", "not", "any"]);
+    const kinds = ["var", "hasItem", "flag", "alive", "streak", "not", "any"].filter((k) => k in o);
+    if (kinds.length !== 1) return fail(at, "phải có đúng một trong: var, hasItem, flag, alive, streak, not, any");
     if (kinds[0] !== "var" && ("op" in o || "value" in o)) fail(at, "op và value chỉ đi với var");
+    if (kinds[0] !== "streak" && ("who" in o || "days" in o)) fail(at, "who và days chỉ đi với streak");
     if ("hasItem" in o) ref(o.hasItem, itemIds, "item", at);
     else if ("flag" in o) flagsRead.set(str(o.flag, `${at}.flag`), at);
-    else if ("not" in o) condition(o.not, `${at}.not`);
+    else if ("alive" in o) ref(o.alive, charIds, "nhân vật", `${at}.alive`);
+    else if ("streak" in o) {
+      oneOf(o.streak, STREAKS, `${at}.streak`);
+      ref(o.who, charIds, "nhân vật", `${at}.who`);
+      int(o.days, `${at}.days`, 1, totalDays - 1);
+    } else if ("not" in o) condition(o.not, `${at}.not`);
     else if ("any" in o) list(o.any, `${at}.any`, 1).forEach((x, i) => condition(x, `${at}.any[${i}]`));
     else {
       oneOf(o.var, VARS, `${at}.var`);
@@ -118,6 +128,16 @@ export function validateContent(raw: RawContent): { errors: string[]; warnings: 
     const l = list(v, at);
     l.forEach((x, i) => condition(x, `${at}[${i}]`));
     return l.length;
+  };
+
+  /** Cảnh báo câu nhắc tên một nhân vật mà không điều kiện nào quanh nó (AND) bảo đảm người ấy chưa gục. */
+  const mentions = (text: unknown, at: string, ...scopes: unknown[]): void => {
+    const guards = scopes.flatMap((x) => (Array.isArray(x) ? (x as (Obj | null)[]) : []));
+    if (guards.some((g) => g?.var === "aliveCount" && (g.op === ">=" || g.op === "==") && g.value === charIds.size)) return;
+    const missing = (Array.isArray(b.characters) ? (b.characters as (Obj | null)[]) : []).filter(
+      (ch) => typeof ch?.name === "string" && new RegExp(`(?<!\\p{L})${ch.name}(?!\\p{L})`, "u").test(String(text)) && !guards.some((g) => g?.alive === ch.id || g?.who === ch.id),
+    );
+    if (missing.length) warnings.push(`${at}: nhắc ${missing.map((ch) => ch!.name).join(", ")} mà thiếu alive: "${String(text)}"`);
   };
 
   const EFFECT_KEYS: Record<string, string[]> = {
@@ -188,10 +208,12 @@ export function validateContent(raw: RawContent): { errors: string[]; warnings: 
     str(o.title, `${at}.title`);
     str(o.text, `${at}.text`);
     const t = obj(o.trigger, `${at}.trigger`, ["type", "weight"]);
-    oneOf(t.type, ["random", "scheduled"], `${at}.trigger.type`);
-    if (t.type === "random") num(t.weight, `${at}.trigger.weight`, 0.001), roots.push(id);
+    oneOf(t.type, ["random", "scheduled", "grudge"], `${at}.trigger.type`);
+    if (t.type === "random" || t.type === "grudge") num(t.weight, `${at}.trigger.weight`, 0.001), roots.push(id);
     else scheduledOnly.push(id);
+    if (t.type === "grudge" && !(Array.isArray(o.conditions) && o.conditions.some((x) => typeof x === "object" && x !== null && "streak" in x))) fail(`${at}.conditions`, "event grudge phải có ít nhất một điều kiện streak ở tầng ngoài cùng");
     conditions(o.conditions, `${at}.conditions`);
+    for (const k of ["title", "text"]) mentions(o[k], `${at}.${k}`, o.conditions);
     const choices = list(o.choices, `${at}.choices`, 2);
     if (choices.length > 4) fail(`${at}.choices`, "tối đa 4 lựa chọn");
     ids(choices, `${at}.choices`);
@@ -200,8 +222,17 @@ export function validateContent(raw: RawContent): { errors: string[]; warnings: 
       const cat = `${at}.choices[${j}]`;
       const co = obj(cv, cat, ["id", "text", "conditions", "outcomes"]);
       str(co.text, `${cat}.text`);
+      mentions(co.text, `${cat}.text`, o.conditions, co.conditions);
       if (conditions(co.conditions, `${cat}.conditions`) === 0) free = true;
-      list(co.outcomes, `${cat}.outcomes`, 1).forEach((ov, k) => outcome(obj(ov, `${cat}.outcomes[${k}]`, ["weight", "text", "effects"]), `${cat}.outcomes[${k}]`, id));
+      let freeOutcome = false;
+      for (const [k, ov] of list(co.outcomes, `${cat}.outcomes`, 1).entries()) {
+        const oat = `${cat}.outcomes[${k}]`;
+        const oo = obj(ov, oat, ["weight", "text", "conditions", "effects"]);
+        if (oo.conditions === undefined || conditions(oo.conditions, `${oat}.conditions`) === 0) freeOutcome = true;
+        outcome(oo, oat, id);
+        mentions(oo.text, `${oat}.text`, o.conditions, co.conditions, oo.conditions);
+      }
+      if (!freeOutcome) fail(`${cat}.outcomes`, "cần ít nhất một kết quả không có conditions, nếu không bấm vào có thể không ra gì");
     }
     if (!free) fail(`${at}.choices`, "cần ít nhất một lựa chọn có conditions rỗng, nếu không người chơi có thể bị kẹt");
   }
@@ -216,6 +247,7 @@ export function validateContent(raw: RawContent): { errors: string[]; warnings: 
     const o = obj(v, at, ["weight", "conditions", "text", "effects"]);
     if (conditions(o.conditions, `${at}.conditions`) === 0) freeOutcome = true;
     outcome(o, at, null);
+    mentions(o.text, `${at}.text`, o.conditions);
   }
   if (!freeOutcome) fail("balance.expedition.outcomes", "cần ít nhất một kết quả có conditions rỗng");
 

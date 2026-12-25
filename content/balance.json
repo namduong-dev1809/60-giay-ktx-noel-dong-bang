@@ -2,7 +2,9 @@
   "totalDays": 5,
   "statMax": 100,
   "progressMax": 100,
-  "scavenge": { "seconds": 60, "carrySlots": 4, "moveSpeed": 130, "maxStep": 0.0333, "pickupRadius": 28, "hitbox": { "w": 16, "h": 10 } },
+  "scavenge": { "seconds": 60, "carrySlots": 4, "moveSpeed": 145, "maxStep": 0.0333, "pickupRadius": 28, "hitbox": { "w": 16, "h": 10 },
+    "encumbrance": 0.07, "blackoutSeconds": 3, "mouseAimSeconds": 3, "rushSeconds": 20, "panicSeconds": 10,
+    "light": { "beamLength": 330, "beamHalfAngle": 0.5, "haloRadius": 62, "doorRadius": 110 } },
   "characters": [
     { "id": "nam", "name": "Nam", "color": "#d94f4f", "start": { "satiety": 70, "hydration": 70, "warmth": 80 } },
     { "id": "minh", "name": "Minh", "color": "#4f8fd9", "start": { "satiety": 70, "hydration": 70, "warmth": 80 } },
@@ -23,5 +25,6 @@
       { "weight": 2, "conditions": [], "text": "Đường ngập, phải quay về tay không.", "effects": [{ "type": "stat", "stat": "warmth", "target": "actor", "delta": -10 }] }
     ]
   },
+  "grudgeChance": 0.6,
   "effectLimits": { "resource": 2, "stat": 20, "progress": 20 }
 }

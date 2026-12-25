@@ -1,9 +1,16 @@
+import "@fontsource/patrick-hand";
+import "./style.css";
+import { sfx } from "./audio.ts";
 import { content as c, contentErrors } from "./content.ts";
 import { el } from "./dom.ts";
+import { iconEl } from "./icons.ts";
 import { journalLog, runJournal } from "./journal.ts";
 import { newGame, startJournal } from "./rules.ts";
 import { runScavenge } from "./scavenge.ts";
+import { sceneView } from "./scene.ts";
+import { mountSettings } from "./settings.ts";
 import { slotsOf } from "./scavengeSim.ts";
+import { FONT } from "./sketch.ts";
 
 const root = document.getElementById("app")!;
 const card = (...children: (Node | string)[]) => root.replaceChildren(el("section", { class: "card" }, ...children));
@@ -12,10 +19,12 @@ const show = (...children: (Node | string)[]) => (card(...children), root.queryS
 
 function title(): void {
   const names = c.balance.characters.map((x) => x.name).join(", ");
+  const cover = newGame(c, 1);
   show(
+    sceneView(c, () => cover),
     el("h1", {}, "Noel Cúp Điện"),
     el("p", {}, `${names} kẹt trong phòng trọ vì bão lạnh. Điện vừa tắt, còn ${c.balance.totalDays} ngày là tới deadline đồ án.`),
-    el("p", {}, `Bạn có ${c.balance.scavenge.seconds} giây gom đồ, mỗi lượt cầm tối đa ${c.balance.scavenge.carrySlots} slot. Món ghi ×2 chiếm hai slot. Đồ còn trên tay lúc hết giờ sẽ mất.`),
+    el("p", {}, `Bạn có ${c.balance.scavenge.seconds} giây gom đồ, mỗi lượt cầm tối đa ${c.balance.scavenge.carrySlots} slot. Món có nhãn số 2 chiếm hai slot. Đồ còn trên tay lúc hết giờ sẽ mất.`),
     el("p", { class: "note" }, "WASD hoặc phím mũi tên để chạy, Space hoặc E để nhặt."),
     button("Bắt đầu", play),
   );
@@ -23,17 +32,18 @@ function title(): void {
 
 function play(): void {
   const seed = Number(new URLSearchParams(location.search).get("seed")) || Date.now(); // ?seed=1 để chơi lại đúng một ván
+  sfx.storm();
   runScavenge(root, c, seed, (g) => {
     const state = startJournal(newGame(c, seed), g.stored, c);
     const count = c.items.map((it) => ({ it, n: g.stored.filter((id) => id === it.id).length })).filter((x) => x.n);
     show(
       el("h1", {}, "Hết giờ!"),
       el("p", {}, `Bạn chạy được ${g.trips} lượt, cất ${slotsOf(g.stored, c)} slot đồ.${g.carry.length ? ` Rơi mất ${g.carry.length} món còn trên tay.` : ""}`),
-      el("ul", { class: "haul" }, ...count.map(({ it, n }) => el("li", {}, `${it.sprite} ${it.name} × ${n}`))),
-      button("Mở sổ tay", () =>
+      el("ul", { class: "haul" }, ...count.map(({ it, n }) => el("li", {}, iconEl(it, 44), `${it.name} × ${n}`))),
+      button("Vào phòng trú ẩn", () =>
         runJournal(root, c, state, (s) => {
           const e = c.endings.find((x) => x.id === s.ending)!;
-          show(el("p", { class: `result ${e.result}` }, { win: "Thắng", partial: "Một phần", lose: "Thua" }[e.result]), el("h1", {}, e.title), el("p", {}, e.text), el("p", { class: "note" }, `Đồ án: ${s.progress}%`), journalLog(s), button("Chơi lại", title));
+          show(sceneView(c, () => s), el("p", { class: `result ${e.result}` }, { win: "Thắng", partial: "Một phần", lose: "Thua" }[e.result]), el("h1", {}, e.title), el("p", {}, e.text), el("p", { class: "note" }, `Đồ án: ${s.progress}%`), journalLog(s), button("Chơi lại", title));
         }),
         false, // đang bấm Space lúc hết giờ thì không được nhảy qua màn tổng kết
       ),
@@ -41,5 +51,11 @@ function play(): void {
   });
 }
 
-if (contentErrors.length) card(el("h1", {}, "Content có lỗi"), el("ul", {}, ...contentErrors.map((e) => el("li", {}, e))));
-else title();
+mountSettings();
+
+function boot(): void {
+  if (contentErrors.length) card(el("h1", {}, "Content có lỗi"), el("ul", {}, ...contentErrors.map((e) => el("li", {}, e))));
+  else title();
+}
+// Canvas không tự vẽ lại khi font tới muộn, nên chờ font; lỗi font thì chơi bằng font hệ thống.
+document.fonts.load(`20px ${FONT}`, "aăđếộ").then(boot, boot);

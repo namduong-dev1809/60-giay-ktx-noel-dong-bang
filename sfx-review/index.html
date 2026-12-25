@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Duyệt SFX: Noel Cúp Điện</title>
+<style>
+  :root { --ink: #1d1512; --paper: #dccb9b; --red: #9c2f27; }
+  * { box-sizing: border-box; }
+  body { margin: 0; padding: 20px 16px 96px; background: #1d1d24; color: var(--ink); font: 16px/1.35 system-ui, sans-serif; }
+  main { max-width: 980px; margin: auto; } h1, .lead { color: #f4ead2; margin: 0 0 6px; } h1 { font-size: 26px; } .lead { margin-bottom: 16px; }
+  fieldset { margin: 0 0 14px; padding: 8px 14px 10px; background: var(--paper); border: 3px solid var(--ink); border-radius: 6px; }
+  legend { padding: 1px 10px; font-weight: 700; background: #efe5c9; border: 2px solid var(--ink); border-radius: 4px; }
+  .row { display: grid; grid-template-columns: 1fr 118px 150px; gap: 4px 14px; align-items: center; padding: 6px 0; border-top: 1px solid #1d151233; } .row:first-of-type { border: 0; }
+  .row label { display: flex; gap: 8px; align-items: baseline; cursor: pointer; } small { display: block; color: #55422c; } a { color: #1f4f7d; }
+  input[type="radio"] { accent-color: var(--red); } input[type="range"] { width: 100%; accent-color: var(--red); }
+  button { font: inherit; padding: 6px 12px; color: var(--ink); background: #efe5c9; border: 2px solid var(--ink); border-radius: 5px; cursor: pointer; } button.on { background: var(--red); color: #fff; }
+  :focus-visible { outline: 3px solid #2f7fc0; outline-offset: 2px; }
+  footer { position: fixed; inset: auto 0 0; display: flex; gap: 10px; padding: 12px 16px; background: #121219; } footer input { flex: 1; min-width: 0; padding: 6px 10px; font: 14px ui-monospace, monospace; }
+  @media (max-width: 640px) { .row { grid-template-columns: 1fr 1fr; } .row label { grid-column: 1 / -1; } }
+</style>
+</head>
+<body>
+<main>
+  <h1>Duyệt âm thanh</h1>
+  <p class="lead">Nghe, chỉnh âm lượng, chọn một tiếng cho mỗi mục rồi bấm "Copy lựa chọn". Các file đã được cân cho to xấp xỉ nhau.</p>
+  <form id="slots"></form>
+</main>
+<footer><input id="out" readonly aria-label="Dòng lựa chọn" /><button type="button" id="copy">Copy lựa chọn</button></footer>
+<script>
+const NOTE = {
+  "page-flip": "lật giấy sổ tay", pickup: "nhặt đồ", drop: "cất đồ vào góc trú ẩn", "power-out": "cúp điện đột ngột",
+  tick: "tích tắc 20 giây cuối, bấm nghe là phát cả chuỗi nhanh dần như trong game", alarm: "hết 60 giây", "ambient-storm": "nền mưa gió, lặp tới khi bấm dừng",
+};
+const DATA = [{"slot": "page-flip", "n": 1, "label": "Lật sách nhanh, gọn", "who": "StarNinjas", "urls": ["https://opengameart.org/content/10-book-page-flips"], "sec": 0.6, "kb": 6}, {"slot": "page-flip", "n": 2, "label": "Lật trang to, rõ", "who": "Voltiment555", "urls": ["https://opengameart.org/content/book-flip-sounds"], "sec": 0.7, "kb": 8}, {"slot": "page-flip", "n": 3, "label": "Lật trang ngắn", "who": "Voltiment555", "urls": ["https://opengameart.org/content/book-flip-sounds"], "sec": 0.5, "kb": 6}, {"slot": "page-flip", "n": 4, "label": "Lật sách kiểu game RPG", "who": "Kenney", "urls": ["https://opengameart.org/content/50-rpg-sound-effects"], "sec": 0.6, "kb": 8}, {"slot": "pickup", "n": 1, "label": "Vải sột soạt, nhét vào túi", "who": "Kenney", "urls": ["https://opengameart.org/content/50-rpg-sound-effects"], "sec": 0.5, "kb": 6}, {"slot": "pickup", "n": 2, "label": "Chộp đồ, có tiếng khóa da", "who": "Kenney", "urls": ["https://opengameart.org/content/50-rpg-sound-effects"], "sec": 0.2, "kb": 4}, {"slot": "pickup", "n": 3, "label": "Nhặt món đồ lách cách", "who": "rubberduck", "urls": ["https://opengameart.org/content/100-cc0-sfx-2"], "sec": 0.4, "kb": 6}, {"slot": "pickup", "n": 4, "label": "Tiếng \"póc\" vui kiểu hoạt hình", "who": "rubberduck", "urls": ["https://opengameart.org/content/100-cc0-sfx"], "sec": 0.1, "kb": 2}, {"slot": "drop", "n": 1, "label": "Thả túi da xuống sàn", "who": "Kenney", "urls": ["https://opengameart.org/content/50-rpg-sound-effects"], "sec": 0.3, "kb": 3}, {"slot": "drop", "n": 2, "label": "Đặt vật nặng xuống bàn", "who": "Kenney", "urls": ["https://opengameart.org/content/50-rpg-sound-effects"], "sec": 0.2, "kb": 3}, {"slot": "drop", "n": 3, "label": "Thả xuống thùng gỗ", "who": "rubberduck", "urls": ["https://opengameart.org/content/100-cc0-sfx"], "sec": 0.3, "kb": 3}, {"slot": "drop", "n": 4, "label": "Quăng mạnh, trầm", "who": "rubberduck", "urls": ["https://opengameart.org/content/100-cc0-sfx"], "sec": 0.4, "kb": 5}, {"slot": "power-out", "n": 1, "label": "Gạt cầu dao thật", "who": "CleytonKauffman", "urls": ["https://opengameart.org/content/sfx-circuit-breaker"], "sec": 0.2, "kb": 2}, {"slot": "power-out", "n": 2, "label": "Gạt cầu dao rồi máy tắt dần (ghép 2 file)", "who": "CleytonKauffman + Cough-E", "urls": ["https://opengameart.org/content/sfx-circuit-breaker", "https://opengameart.org/content/machine-shutting-down"], "sec": 2.6, "kb": 26}, {"slot": "power-out", "n": 3, "label": "Máy tắt nguồn, rề dần", "who": "Cough-E", "urls": ["https://opengameart.org/content/machine-shutting-down"], "sec": 1.9, "kb": 20}, {"slot": "power-out", "n": 4, "label": "Điện tụt dần, hơi viễn tưởng", "who": "qubodup", "urls": ["https://opengameart.org/content/energy-drain"], "sec": 2.3, "kb": 16}, {"slot": "tick", "n": 1, "label": "Đồng hồ thật, tiếng 1", "who": "bart", "urls": ["https://opengameart.org/content/ticking-clock"], "sec": 0.1, "kb": 2}, {"slot": "tick", "n": 2, "label": "Đồng hồ treo tường", "who": "AntumDeluge", "urls": ["https://opengameart.org/content/ticking-clock-0"], "sec": 0.1, "kb": 1}, {"slot": "tick", "n": 3, "label": "Tích nhẹ, khô", "who": "cemkalyoncu", "urls": ["https://opengameart.org/content/tick-and-tock"], "sec": 0.1, "kb": 1}, {"slot": "tick", "n": 4, "label": "Tích gọn kiểu giao diện", "who": "Kenney", "urls": ["https://opengameart.org/content/interface-sounds"], "sec": 0.1, "kb": 1}, {"slot": "alarm", "n": 1, "label": "Chuông reng cổ, giống đồng hồ báo thức", "who": "Dub", "urls": ["https://opengameart.org/content/doorbell-ring"], "sec": 2.9, "kb": 32}, {"slot": "alarm", "n": 2, "label": "Chuông xe đạp reng ngắn", "who": "AntumDeluge", "urls": ["https://opengameart.org/content/bicycle-sounds"], "sec": 1.2, "kb": 12}, {"slot": "alarm", "n": 3, "label": "Báo động điện tử ngắn", "who": "yd", "urls": ["https://opengameart.org/content/short-alarm"], "sec": 1.4, "kb": 12}, {"slot": "alarm", "n": 4, "label": "Còi hú", "who": "aquinn", "urls": ["https://opengameart.org/content/sirens-and-alarm-noise"], "sec": 3.2, "kb": 31}, {"slot": "ambient-storm", "n": 1, "label": "Gió bão thật (bão Arwen 2022)", "who": "Tsorthan Grove", "urls": ["https://opengameart.org/content/storm-arwen-2022"], "sec": 24.0, "kb": 281}, {"slot": "ambient-storm", "n": 2, "label": "Mưa gõ cửa sổ", "who": "alxl", "urls": ["https://opengameart.org/content/rain-on-window-loop"], "sec": 8.8, "kb": 103}, {"slot": "ambient-storm", "n": 3, "label": "Gió bão + mưa gõ cửa sổ (ghép 1 và 2)", "who": "Tsorthan Grove + alxl", "urls": ["https://opengameart.org/content/storm-arwen-2022", "https://opengameart.org/content/rain-on-window-loop"], "sec": 24.0, "kb": 281}, {"slot": "ambient-storm", "n": 4, "label": "Mưa chảy máng xối", "who": "Ogrebane", "urls": ["https://opengameart.org/content/rain-gutter-loop"], "sec": 24.0, "kb": 281}];
+const form = document.getElementById("slots"), out = document.getElementById("out"), copy = document.getElementById("copy");
+const make = (tag, props = {}, ...kids) => { const n = Object.assign(document.createElement(tag), props); n.append(...kids); return n; };
+let ac, stop = () => {};
+
+async function toggle(c, btn, vol) {
+  const same = btn.classList.contains("on");
+  stop();
+  if (same) return;
+  ac ??= new AudioContext();
+  void ac.resume();
+  let live = true, sources = [];
+  btn.classList.add("on"); btn.textContent = "■ Dừng";
+  stop = () => { live = false; sources.forEach((s) => s.stop()); btn.classList.remove("on"); btn.textContent = "▶ Nghe thử"; stop = () => {}; };
+  const mine = stop;
+  try {
+    const res = await fetch(`sfx-candidates/${c.slot}/${c.n}.mp3`);
+    if (!res.ok) throw new Error(res.status);
+    const buffer = await ac.decodeAudioData(await res.arrayBuffer());
+    if (!live) return;
+    const g = ac.createGain();
+    g.gain.value = vol.value / 100; vol.oninput = () => { g.gain.value = vol.value / 100; refresh(); };
+    g.connect(ac.destination);
+    let at = ac.currentTime + 0.03;
+    const times = c.slot === "tick" ? [0.9, 0.8, 0.7, 0.6, 0.5, 0.4, 0.3, 0.25, 0.2, 0.2] : [0];
+    sources = times.map((gap, i) => {
+      const s = ac.createBufferSource();
+      s.buffer = buffer; s.loop = c.slot === "ambient-storm"; if (c.slot === "tick" && i % 2) s.playbackRate.value = 0.9;
+      s.connect(g); s.start(at); at += gap; return s;
+    });
+    sources.at(-1).onended = () => live && mine();
+  } catch (e) { mine(); btn.textContent = "Lỗi file"; }
+}
+
+function refresh() {
+  out.value = Object.keys(NOTE).map((slot) => {
+    const n = form.elements[slot].value;
+    const vol = n > 0 ? form.elements[`${slot}-${n}-vol`].value : 100;
+    return `${slot}: ${n === "" ? "?" : n}${vol == 100 ? "" : ` (${vol}%)`}`;
+  }).join(", ");
+}
+
+for (const [slot, note] of Object.entries(NOTE)) {
+  const box = make("fieldset", {}, make("legend", { textContent: slot }), make("small", { textContent: note }));
+  for (const c of DATA.filter((x) => x.slot === slot)) {
+    const info = make("small", {}, `${c.who}, CC0, ${c.sec} giây, ${c.kb} KB. Nguồn: `);
+    c.urls.forEach((u, i) => info.append(i ? ", " : "", make("a", { href: u, target: "_blank", rel: "noopener", textContent: u.split("/").at(-1) })));
+    const vol = make("input", { type: "range", min: 0, max: 100, value: 100, name: `${slot}-${c.n}-vol`, oninput: refresh });
+    vol.setAttribute("aria-label", `Âm lượng ${slot} ${c.n}`);
+    const btn = make("button", { type: "button", textContent: "▶ Nghe thử" });
+    btn.onclick = () => toggle(c, btn, vol);
+    box.append(make("div", { className: "row" }, make("label", {}, make("input", { type: "radio", name: slot, value: c.n, onchange: refresh }), make("span", {}, `${c.n}. ${c.label}`, info)), btn, vol));
+  }
+  box.append(make("div", { className: "row" }, make("label", {}, make("input", { type: "radio", name: slot, value: 0, onchange: refresh }), make("span", {}, slot === "ambient-storm" ? "0. Không dùng tiếng nền" : "0. Không ưng, giữ tiếng tổng hợp hiện tại"))));
+  form.append(box);
+}
+refresh();
+copy.onclick = async () => {
+  try { await navigator.clipboard.writeText(out.value); copy.textContent = "Đã copy"; }
+  catch { out.select(); copy.textContent = "Nhấn Ctrl+C"; }
+  setTimeout(() => (copy.textContent = "Copy lựa chọn"), 1600);
+};
+</script>
+</body>
+</html>

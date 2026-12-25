@@ -10,7 +10,11 @@ const run = (break_: (c: any) => void) => {
   return validateContent(c as never);
 };
 
-test("content thật hợp lệ", () => assert.deepEqual(run(() => {}), { errors: [], warnings: [] }));
+test("content thật hợp lệ, chỉ được phép còn cảnh báo thiếu alive", () => {
+  const r = run(() => {});
+  assert.deepEqual(r.errors, []);
+  assert.deepEqual(r.warnings.filter((w) => !w.includes("mà thiếu alive")), []);
+});
 
 const cases: [string, (c: any) => void, RegExp][] = [
   ["trùng id", (c) => c.items.push({ ...c.items[0], spawnCount: 0 }), /trùng id "mi-goi"/],
@@ -28,8 +32,18 @@ const cases: [string, (c: any) => void, RegExp][] = [
   ["gõ sai tên trường", (c) => (c.events[0].condition = []), /trường lạ "condition"/],
   ["ngày vượt totalDays", (c) => (c.events[0].conditions[0].value = 6), /ngoài khoảng 0..5/],
   ["actor ngoài expedition", (c) => (c.events[1].choices[0].outcomes[0].effects = [{ type: "stat", stat: "warmth", target: "actor", delta: 1 }]), /"actor" chỉ dùng/],
+  ["alive sai tên", (c) => (c.events[0].conditions = [{ alive: "chân" }]), /nhân vật "chân" không tồn tại/],
+  ["streak lạ", (c) => (c.events[0].conditions = [{ streak: "sleepy", who: "nam", days: 1 }]), /"sleepy" không hợp lệ/],
+  ["streak thiếu days", (c) => (c.events[0].conditions = [{ streak: "work", who: "nam" }]), /days: phải là số/],
+  ["streak dài hơn ván", (c) => (c.events[0].conditions = [{ streak: "work", who: "nam", days: 5 }]), /ngoài khoảng 1..4/],
+  ["who đi với alive", (c) => (c.events[0].conditions = [{ alive: "nam", days: 1 }]), /chỉ đi với streak/],
+  ["mọi kết quả đều có điều kiện", (c) => (c.events[0].choices[0].outcomes[0].conditions = [{ alive: "nam" }]), /không có conditions/],
+  ["sai id trong điều kiện của kết quả", (c) => c.events[0].choices[0].outcomes.push({ weight: 1, text: "x", conditions: [{ hasItem: "meo" }], effects: [] }), /item "meo" không tồn tại/],
+  ["grudge không có streak", (c) => (c.events[0].trigger = { type: "grudge", weight: 1 }), /ít nhất một điều kiện streak/],
+  ["grudgeChance quá 1", (c) => (c.balance.grudgeChance = 60), /ngoài khoảng 0..1/],
   ["mất ending dự phòng", (c) => c.endings.pop(), /priority thấp nhất/],
   ["đồ nằm chỗ không với tới", (c) => (c.room.spawns[0] = { x: 900, y: 90 }), /không với tới/],
+  ["ôm đầy tay thì đứng yên", (c) => (c.balance.scavenge.encumbrance = 0.25), /không đi được/],
   ["sai kiểu hoàn toàn", (c) => (c.events = { a: 1 }), /events: phải là mảng/],
   ["phần tử null", (c) => (c.events[0].choices[0].outcomes[0].effects = [null]), /type/],
 ];
@@ -39,4 +53,28 @@ test("flag bật mà không ai đọc chỉ là cảnh báo", () => {
   const r = run((c) => c.events[2].choices.splice(1, 1));
   assert.deepEqual(r.errors, []);
   assert.match(r.warnings.join(), /không nơi nào đọc/);
+});
+
+test("nhắc tên mà thiếu alive: cảnh báo đúng chỗ, tính cả điều kiện cấp trên", () => {
+  const warned = (event: unknown[], choice: unknown[], outcome: unknown[], text = "Chân cười.") => {
+    const r = run((c) => {
+      const e = c.events[0];
+      e.conditions = event;
+      e.choices[0].conditions = choice;
+      e.choices[0].outcomes.push({ weight: 1, text, conditions: outcome, effects: [] });
+    });
+    assert.deepEqual(r.errors, []);
+    return r.warnings.filter((w) => w.startsWith("events[0] "));
+  };
+  const alive = { alive: "chan" };
+  assert.match(warned([], [], []).join(), /choices\[0\]\.outcomes\[1\]\.text: nhắc Chân mà thiếu alive/);
+  assert.equal(warned([], [], [{ alive: "nam" }]).length, 1);
+  assert.equal(warned([], [], [{ not: alive }]).length, 1);
+  assert.equal(warned([], [], [{ any: [alive, { hasItem: "laptop" }] }]).length, 1);
+  assert.deepEqual(warned([alive], [], []), []);
+  assert.deepEqual(warned([], [alive], []), []);
+  assert.deepEqual(warned([], [], [alive]), []);
+  assert.deepEqual(warned([], [], [{ streak: "hungry", who: "chan", days: 1 }]), []);
+  assert.deepEqual(warned([], [], [{ var: "aliveCount", op: ">=", value: 3 }]), []);
+  assert.deepEqual(warned([], [], [], "Đập trúng chân bàn, sang tháng Namibia."), []);
 });

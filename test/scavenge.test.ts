@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { blocked, grab, moveSlide, newScavenge, step } from "../src/scavengeSim.ts";
+import { blocked, grab, lightAt, moveSlide, newScavenge, speedOf, step } from "../src/scavengeSim.ts";
 import { realContent } from "./content.ts";
 
 const c = realContent();
@@ -39,4 +39,31 @@ test("tay đầy thì không nhặt, về cửa thì cất, hết giờ thì d�
   const at = { ...g.pos };
   step(g, -1, 0, 1, c);
   assert.deepEqual(g.pos, at);
+});
+
+test("cầm càng nhiều slot càng chậm, cất xong nhanh lại", () => {
+  const g = newScavenge(c, 1);
+  const { moveSpeed, encumbrance } = c.balance.scavenge;
+  assert.equal(speedOf(g, c), moveSpeed);
+  g.carry = ["laptop", "mi-goi"]; // 2 + 1 slot
+  assert.equal(speedOf(g, c), moveSpeed * (1 - 3 * encumbrance));
+  const slow = { ...g, pos: { x: 100, y: 320 } };
+  step(slow, 1, 0, 0.1, c);
+  assert.ok(Math.abs(slow.pos.x - 100 - speedOf(g, c) * 0.1) < 0.01);
+  step(g, -1, 0, 1, c);
+  assert.equal(speedOf(g, c), moveSpeed);
+});
+
+test("đèn pin chỉ sáng phía trước, thảm cất đồ luôn sáng", () => {
+  const me = { x: 500, y: 200 };
+  assert.ok(lightAt(me, 0, { x: 620, y: 200 }, c) > 0.9);
+  assert.equal(lightAt(me, 0, { x: 380, y: 200 }, c), 0);
+  assert.ok(lightAt(me, Math.PI, { x: 380, y: 200 }, c) > 0.9);
+  assert.equal(lightAt(me, 0, { x: 500 + c.balance.scavenge.light.beamLength + 1, y: 200 }, c), 0);
+  assert.ok(lightAt(me, 0, { x: c.room.door.x + 10, y: c.room.door.y + 50 }, c) > 0.9);
+});
+
+test("mọi món trong tầm với đều nằm trong quầng sáng quanh người", () => {
+  const me = { x: 500, y: 200 };
+  assert.ok(lightAt(me, 0, { x: 500 - c.balance.scavenge.pickupRadius, y: 200 }, c) > 0.5);
 });

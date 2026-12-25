@@ -9,7 +9,7 @@ export function newGame(c: Content, seed: number): GameState {
     day: 1,
     resources: { food: 0, water: 0, power: 0 },
     items: [],
-    survivors: c.balance.characters.map((ch) => ({ id: ch.id, stats: { ...ch.start }, collapsed: false })),
+    survivors: c.balance.characters.map((ch) => ({ id: ch.id, stats: { ...ch.start }, collapsed: false, streaks: { hungry: 0, work: 0 } })),
     progress: 0,
     flags: {},
     scheduled: [],
@@ -42,6 +42,8 @@ export function check(cond: Condition, s: GameState): boolean {
   if ("any" in cond) return cond.any.some((x) => check(x, s));
   if ("hasItem" in cond) return s.items.includes(cond.hasItem);
   if ("flag" in cond) return s.flags[cond.flag] === true;
+  if ("alive" in cond) return alive(s).some((x) => x.id === cond.alive);
+  if ("streak" in cond) return alive(s).some((x) => x.id === cond.who && x.streaks[cond.streak] >= cond.days);
   const a = readVar(cond.var, s);
   switch (cond.op) {
     case "<": return a < cond.value;
@@ -115,8 +117,9 @@ function drawEvent(s: GameState, c: Content): void {
   const due = s.scheduled.filter((x) => x.day <= s.day).map((x) => c.events.find((e) => e.id === x.event)!).filter(usable);
   // Event hẹn trước đã tới ngày mà không đạt điều kiện thì bỏ; đạt nhưng bị xếp sau thì chờ hôm sau.
   s.scheduled = s.scheduled.filter((x) => x.day > s.day || due.slice(1).some((e) => e.id === x.event));
-  const pool = c.events.filter((e) => e.trigger.type === "random" && usable(e));
-  const ev = due[0] ?? pickWeighted(s, pool, (e) => (e.trigger.type === "random" ? e.trigger.weight : 0));
+  const pick = (type: "random" | "grudge") =>
+    pickWeighted(s, c.events.filter((e) => e.trigger.type === type && usable(e)), (e) => ("weight" in e.trigger ? e.trigger.weight : 0));
+  const ev = due[0] ?? (random(s) < c.balance.grudgeChance ? pick("grudge") : undefined) ?? pick("random");
   s.currentEvent = ev?.id ?? null;
   if (ev) s.seenEvents.push(ev.id);
 }
@@ -139,7 +142,7 @@ export function choose(prev: GameState, choiceId: string, c: Content): GameState
   const ev = c.events.find((e) => e.id === s.currentEvent);
   const choice = ev?.choices.find((x) => x.id === choiceId);
   if (!ev || !choice || !checkAll(choice.conditions, s)) throw new Error(`Lựa chọn không hợp lệ: ${s.currentEvent}/${choiceId}`);
-  const out = pickWeighted(s, choice.outcomes, (o) => o.weight)!;
+  const out = pickWeighted(s, choice.outcomes.filter((o) => checkAll(o.conditions ?? [], s)), (o) => o.weight)!;
   s.currentEvent = null;
   log(s, `${ev.title}: ${out.text}`);
   applyEffects(s, out.effects, c);
@@ -183,6 +186,11 @@ export function endDay(prev: GameState, plan: DayPlan, c: Content): GameState {
     if (p.eat) x.stats.satiety = Math.min(b.statMax, x.stats.satiety + b.rationGain.food);
     if (p.drink) x.stats.hydration = Math.min(b.statMax, x.stats.hydration + b.rationGain.water);
     if (plan.heat) x.stats.warmth = Math.min(b.statMax, x.stats.warmth + b.heat.warmthGain);
+  }
+
+  for (const { x, p } of team) {
+    x.streaks.hungry = !p.eat && team.some((t) => t.p.eat) ? x.streaks.hungry + 1 : 0;
+    x.streaks.work = p.action === "work" ? x.streaks.work + 1 : 0;
   }
 
   const before = s.progress;

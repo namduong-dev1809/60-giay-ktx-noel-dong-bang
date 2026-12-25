@@ -1,39 +1,77 @@
-// Phase 1: bàn phím và vẽ Canvas. Luật nằm ở scavengeSim.ts.
+// Phase 1: bàn phím, âm thanh và vẽ Canvas. Luật và hitbox nằm ở scavengeSim.ts.
+import { sfx } from "./audio.ts";
 import { el } from "./dom.ts";
-import { grab, nearest, newScavenge, slotsOf, step } from "./scavengeSim.ts";
+import { furniture, treeLights } from "./furniture.ts";
+import { drawIcon } from "./icons.ts";
+import { beamAt, ease, grab, lightAt, nearest, newScavenge, slotsOf, speedOf, step } from "./scavengeSim.ts";
 import type { Scavenge } from "./scavengeSim.ts";
+import { isPaused } from "./settings.ts";
+import { bake, calm, INK, oval, Pen, RATIO, rect } from "./sketch.ts";
 import type { Content } from "./types.ts";
 
 const KEYS: Record<string, [number, number]> = {
   KeyW: [0, -1], ArrowUp: [0, -1], KeyS: [0, 1], ArrowDown: [0, 1],
   KeyA: [-1, 0], ArrowLeft: [-1, 0], KeyD: [1, 0], ArrowRight: [1, 0],
 };
-const HUD = 56;
+const WALL = 104; // dải tường phía trên phòng, cũng là chỗ dán HUD
+const PAD = { x: 16, top: 70, bottom: 14 };
 
 export function runScavenge(root: HTMLElement, c: Content, seed: number, onDone: (g: Scavenge) => void): void {
+  const { room, balance: b } = c;
+  const sc = b.scavenge;
   const g = newScavenge(c, seed);
+  const still = calm();
   const canvas = document.createElement("canvas");
-  const ratio = Math.min(2, window.devicePixelRatio || 1);
-  canvas.width = c.room.width * ratio;
-  canvas.height = (c.room.height + HUD) * ratio;
+  canvas.className = "room";
+  canvas.width = room.width * RATIO;
+  canvas.height = (room.height + WALL) * RATIO;
+  canvas.style.aspectRatio = `${room.width} / ${room.height + WALL}`;
   canvas.setAttribute("role", "img");
-  canvas.setAttribute("aria-label", "Phòng trọ nhìn từ trên xuống");
-  root.replaceChildren(canvas, el("p", { class: "hint" }, "Di chuyển: WASD hoặc phím mũi tên. Nhặt: Space hoặc E. Chạy vào vùng sáng bên trái để cất đồ."));
+  canvas.setAttribute("aria-label", "Phòng trọ cúp điện nhìn từ trên xuống");
+  root.replaceChildren(canvas, el("p", { class: "hint" }, "Chạy: WASD hoặc phím mũi tên. Rọi đèn: theo hướng chạy, hoặc rê chuột. Nhặt: Space hoặc E. Ôm càng nhiều chạy càng chậm. Esc: tạm dừng."));
   const ctx = canvas.getContext("2d")!;
-  ctx.scale(ratio, ratio);
+  ctx.scale(RATIO, RATIO);
+
+  const item = (id: string) => c.items.find((x) => x.id === id)!;
+  const pieces = room.obstacles.map((o, i) => {
+    const f = furniture(o.label);
+    const img = bake(o.w + PAD.x * 2, o.h + PAD.top + PAD.bottom, PAD.x, PAD.top, i * 97 + 5, (p) => f.draw(p, o.w, o.h, o.color));
+    return { o, H: f.H, img, rim: rimOf(img) };
+  });
+  const lights = room.obstacles.filter((o) => o.label.normalize().startsWith("Cây thông")).flatMap((o) => treeLights(o.w, o.h).map(([x, y]) => [o.x + x, o.y + y] as const));
+  const floor = bake(room.width, room.height + WALL, 0, WALL, 3, (p) => drawFloor(p, c));
+  const notes = bake(room.width, WALL, 0, 0, 21, (p) => drawNotes(p, c));
+  const beam = bakeBeam(c);
+  const dark = document.createElement("canvas");
+  dark.width = room.width;
+  dark.height = room.height + WALL;
+  const dctx = dark.getContext("2d")!;
 
   const held = new Set<string>();
   let toast = { text: "", until: 0 };
   let facing = 1;
   let walk = 0;
   let clock = 0;
+  let aim = 0; // hướng đèn pin
+  let aimTo = 0;
+  let intro = sc.blackoutSeconds;
+  let lit = 0; // điện lưới lúc chớp tắt, 0..1
+  let over = false;
+  const mouse = { x: 0, y: 0, until: -1 };
+  let tickIn = 0;
+  let high = false;
+  let beat = 1; // pha nhịp tim 0..1
   const say = (text: string) => (toast = { text, until: clock + 1.2 });
 
   const down = (e: KeyboardEvent) => {
+    if (isPaused()) return;
     if (KEYS[e.code]) held.add(e.code), e.preventDefault();
     if (e.code === "Space" || e.code === "KeyE") {
       e.preventDefault();
-      if (!e.repeat && !grab(g, c)) say("Tay không đủ chỗ!");
+      if (e.repeat) return;
+      const n = g.carry.length;
+      if (!grab(g, c)) say("Tay không đủ chỗ!"), sfx.full();
+      else if (g.carry.length > n) sfx.pick();
     }
   };
   const up = (e: KeyboardEvent) => held.delete(e.code);
@@ -41,134 +79,375 @@ export function runScavenge(root: HTMLElement, c: Content, seed: number, onDone:
   addEventListener("keydown", down);
   addEventListener("keyup", up);
   addEventListener("blur", blur);
+  canvas.addEventListener("pointermove", (e) => {
+    const box = canvas.getBoundingClientRect();
+    const k = room.width / canvas.clientWidth;
+    mouse.x = (e.clientX - box.left - canvas.clientLeft) * k;
+    mouse.y = (e.clientY - box.top - canvas.clientTop) * k - WALL;
+    mouse.until = clock + sc.mouseAimSeconds;
+  });
 
   let last = performance.now();
   const frame = (now: number) => {
     // Chuyển tab thì trình duyệt ngừng vẽ; chặn dt để đồng hồ không nhảy cóc.
     const dt = Math.min(0.25, Math.max(0, now - last) / 1000);
     last = now;
+    if (isPaused()) return void requestAnimationFrame(frame);
     clock += dt;
+    if (intro > 0) return blink(dt);
+
     let dx = 0, dy = 0;
     for (const k of held) (dx += KEYS[k]![0]), (dy += KEYS[k]![1]);
     dx = Math.sign(dx);
     dy = Math.sign(dy);
     if (dx) facing = dx;
-    walk = dx || dy ? walk + dt * 12 : 0;
+    if (dx || dy) aimTo = Math.atan2(dy, dx);
+    turnTorch(dt);
+    walk = dx || dy ? walk + (dt * 13 * speedOf(g, c)) / sc.moveSpeed : 0;
     const trips = g.trips;
     step(g, dx, dy, dt, c);
-    if (g.trips > trips) say(`Đã cất lượt ${g.trips}`);
+    if (g.trips > trips) say(`Đã cất lượt ${g.trips}`), sfx.store();
+    pressure(dt);
+    over = g.timeLeft <= 0;
     draw();
-    if (g.timeLeft > 0) return void requestAnimationFrame(frame);
+    if (!over) return void requestAnimationFrame(frame);
     removeEventListener("keydown", down);
     removeEventListener("keyup", up);
     removeEventListener("blur", blur);
-    onDone(g);
+    sfx.timeUp();
+    setTimeout(() => onDone(g), 1700); // đủ lâu để còi hú xong và thấy con dấu
   };
 
-  function draw(): void {
-    const { room, balance: b } = c;
-    ctx.save();
-    ctx.fillStyle = "#14161f";
-    ctx.fillRect(0, 0, room.width, HUD);
-    ctx.translate(0, HUD);
-    ctx.fillStyle = "#4a3a30";
-    ctx.fillRect(0, 0, room.width, room.height);
-    ctx.fillStyle = "#43342b";
-    for (let y = 0; y < room.height; y += 64) ctx.fillRect(0, y, room.width, 32);
-
-    const d = room.door;
-    ctx.fillStyle = `rgba(255, 205, 110, ${0.45 + 0.15 * Math.sin(clock * 4)})`;
-    ctx.fillRect(d.x, d.y, d.w, d.h);
-    ctx.textAlign = "center";
-    ctx.textBaseline = "middle";
-    ctx.fillStyle = "#fff3d0";
-    ctx.font = "bold 13px system-ui, sans-serif";
-    ctx.fillText("CẤT", d.x + d.w / 2, d.y + d.h / 2);
-
-    for (const o of room.obstacles) {
-      ctx.fillStyle = "rgba(0,0,0,.35)";
-      ctx.beginPath(); ctx.roundRect(o.x + 3, o.y + 5, o.w, o.h, 6); ctx.fill();
-      ctx.fillStyle = o.color;
-      ctx.beginPath(); ctx.roundRect(o.x, o.y, o.w, o.h, 6); ctx.fill();
-      ctx.fillStyle = "rgba(255,255,255,.12)";
-      ctx.fillRect(o.x + 4, o.y + 4, o.w - 8, 4);
-      ctx.fillStyle = "rgba(255,255,255,.75)";
-      ctx.font = "12px system-ui, sans-serif";
-      ctx.fillText(o.label, o.x + o.w / 2, o.y + o.h / 2, o.w - 8);
+  /** Chuột vừa di thì đèn theo chuột, không thì theo hướng chạy. */
+  function turnTorch(dt: number): void {
+    if (clock < mouse.until) {
+      aimTo = Math.atan2(mouse.y - eye().y, mouse.x - eye().x);
+      if (Math.abs(Math.cos(aimTo)) > 0.15) facing = Math.sign(Math.cos(aimTo));
     }
+    aim += Math.atan2(Math.sin(aimTo - aim), Math.cos(aimTo - aim)) * Math.min(1, dt * 14);
+  }
 
-    // Tối dần theo khoảng cách tới đèn pin, đồ vật vẽ sau nên vẫn thấy được.
+  /** Màn mở đầu: điện sáng hai lần cho kịp liếc rồi sập hẳn. Đồng hồ chưa chạy. */
+  function blink(dt: number): void {
+    intro -= dt;
+    const f = 1 - Math.max(0, intro) / sc.blackoutSeconds;
+    const on = still ? f < 0.84 : (f > 0.08 && f < 0.36) || (f > 0.5 && f < 0.84);
+    if (on && !lit) sfx.powerOn();
+    if (!on && lit) f > 0.8 ? sfx.blackout() : sfx.powerOff();
+    lit = on ? 1 : 0;
+    turnTorch(dt);
+    draw();
+    requestAnimationFrame(frame);
+  }
+
+  /** Tích tắc dồn dần từ rushSeconds, thêm nhịp tim từ panicSeconds. */
+  function pressure(dt: number): void {
+    const left = g.timeLeft;
+    if (left > sc.rushSeconds || left <= 0) return;
+    tickIn -= dt;
+    if (tickIn <= 0) {
+      sfx.tick((high = !high));
+      tickIn = 0.2 + 0.8 * (left / sc.rushSeconds); // từ 1 giây một nhịp xuống 0,2 giây
+    }
+    if (left > sc.panicSeconds) return;
+    beat += dt * (1.1 + 0.9 * (1 - left / sc.panicSeconds)); // nhịp mỗi giây, tối đa 2
+    if (beat >= 1) (beat %= 1), sfx.heart();
+  }
+
+  const eye = () => ({ x: g.pos.x, y: g.pos.y - 14 });
+
+  function draw(): void {
     const { x, y } = g.pos;
-    const dark = ctx.createRadialGradient(x, y - 10, 90, x, y - 10, 520);
-    dark.addColorStop(0, "rgba(8,10,24,0)");
-    dark.addColorStop(1, "rgba(8,10,24,.5)");
-    ctx.fillStyle = dark;
-    ctx.fillRect(0, 0, room.width, room.height);
+    ctx.drawImage(floor, 0, 0, room.width, room.height + WALL);
+    ctx.save();
+    ctx.translate(0, WALL);
 
     const target = nearest(g, c);
+    const place = (p: (typeof pieces)[number]) => {
+      const hides = x > p.o.x - 10 && x < p.o.x + p.o.w + 10 && y <= p.o.y && y > p.o.y - p.H;
+      ctx.globalAlpha = hides ? 0.55 : 1;
+      ctx.drawImage(p.img, p.o.x - PAD.x, p.o.y - PAD.top, p.o.w + PAD.x * 2, p.o.h + PAD.top + PAD.bottom);
+      ctx.globalAlpha = 1;
+    };
+    const depth = (p: (typeof pieces)[number]) => p.o.y + p.o.h;
+    const sorted = [...pieces].sort((p, q) => depth(p) - depth(q));
+    sorted.filter((p) => depth(p) <= y).forEach(place);
+    // Đồ chỉ hiện ra khi có ánh sáng rọi tới.
     for (const l of g.loot) {
-      const it = c.items.find((i) => i.id === l.item)!;
-      ctx.fillStyle = l === target ? "#ffe08a" : "rgba(255,255,255,.22)";
-      ctx.beginPath(); ctx.arc(l.x, l.y, l === target ? 19 : 16, 0, 7); ctx.fill();
-      ctx.fillStyle = "#fff";
-      ctx.font = "20px system-ui, sans-serif";
-      ctx.fillText(it.sprite, l.x, l.y + 1);
-      if (it.slots > 1) {
-        ctx.font = "bold 11px system-ui, sans-serif";
-        ctx.fillText(`×${it.slots}`, l.x + 17, l.y + 14);
-      }
+      ctx.globalAlpha = Math.max(lit, Math.min(1, lightAt(eye(), aim, l, c) / 0.3));
+      if (ctx.globalAlpha > 0.02) drawLoot(l, l === target);
     }
+    ctx.globalAlpha = 1;
+    drawHero(new Pen(ctx, 40 + (Math.floor(walk * 1.3) % 4)), x, y, b.characters[0]!.color, facing, walk, aim, slotsOf(g.carry, c));
+    sorted.filter((p) => depth(p) > y).forEach(place);
 
-    // Nhân vật 32x32, chân ở (x, y).
-    const bob = Math.abs(Math.sin(walk)) * 3;
-    const foot = Math.sin(walk) * 4;
-    ctx.fillStyle = "rgba(0,0,0,.4)";
-    ctx.beginPath(); ctx.ellipse(x, y + 3, 11, 5, 0, 0, 7); ctx.fill();
-    ctx.fillStyle = "#23263a";
-    ctx.fillRect(x - 6 + foot / 2, y - 4, 5, 8);
-    ctx.fillRect(x + 1 - foot / 2, y - 4, 5, 8);
-    ctx.fillStyle = b.characters[0]!.color;
-    ctx.beginPath(); ctx.roundRect(x - 9, y - 17 - bob, 18, 15, 5); ctx.fill();
-    ctx.fillStyle = "#f0c9a0";
-    ctx.beginPath(); ctx.arc(x, y - 21 - bob, 8, 0, 7); ctx.fill();
-    ctx.fillStyle = "#222";
-    ctx.fillRect(x + facing * 3 - 1, y - 22 - bob, 2, 3);
-    ctx.fillStyle = "#c8323c";
-    ctx.beginPath(); ctx.moveTo(x - 9, y - 25 - bob); ctx.lineTo(x + 9, y - 25 - bob); ctx.lineTo(x - facing * 7, y - 38 - bob); ctx.fill();
-    ctx.fillStyle = "#fff";
-    ctx.fillRect(x - 9, y - 27 - bob, 18, 4);
-    ctx.beginPath(); ctx.arc(x - facing * 7, y - 38 - bob, 3, 0, 7); ctx.fill();
-
-    if (clock < toast.until) {
-      ctx.font = "bold 15px system-ui, sans-serif";
-      ctx.fillStyle = "#ffe08a";
-      ctx.fillText(toast.text, Math.max(80, x), Math.max(16, y - 54));
+    if (!lit) drawDark(x, y);
+    for (const [i, [lx, ly]] of lights.entries()) {
+      const on = still || Math.sin(clock * 3 + i * 2.1) > -0.2;
+      const color = ["#ff5a4a", "#ffd84a", "#6fd3ff"][i % 3]!;
+      ctx.fillStyle = color;
+      ctx.globalAlpha = on ? 0.16 : 0;
+      ctx.beginPath(); ctx.arc(lx, ly, 9, 0, 7); ctx.fill();
+      ctx.globalAlpha = on ? 0.8 : 0.2;
+      ctx.beginPath(); ctx.arc(lx, ly, 3.4, 0, 7); ctx.fill();
+      ctx.lineWidth = 1.3;
+      ctx.strokeStyle = INK;
+      ctx.stroke();
+      ctx.globalAlpha = 1;
     }
+    if (clock < toast.until) drawToast(toast.text, Math.max(90, Math.min(room.width - 90, x)), Math.max(-20, y - 66));
+    if (intro > 0) drawToast("Điện chập chờn, nhìn kỹ đồ nằm đâu!", room.width / 2, room.height / 2 - 40);
+    ctx.restore();
+    drawHud();
+    if (over) drawStamp();
+  }
+
+  function drawStamp(): void {
+    ctx.fillStyle = "rgba(8,6,14,.55)";
+    ctx.fillRect(0, 0, room.width, room.height + WALL);
+    ctx.save();
+    ctx.translate(room.width / 2, (room.height + WALL) / 2);
+    ctx.rotate(-0.08);
+    const p = new Pen(ctx, 3);
+    p.shape(rect(-220, -72, 440, 144), { fill: "#e3d3a4", line: 6, ink: "#a3211f", wobble: 2 });
+    p.shape(rect(-205, -58, 410, 116), { line: 3, ink: "#a3211f", wobble: 1.6 });
+    p.text("HẾT GIỜ!", 0, 6, 96, "#a3211f");
+    ctx.restore();
+  }
+
+  function drawLoot(l: Scavenge["loot"][number], hot: boolean): void {
+    const it = item(l.item);
+    const lift = hot && !still ? Math.sin(clock * 7) * 2 - 3 : 0;
+    ctx.fillStyle = "rgba(20,10,20,.4)";
+    ctx.beginPath(); ctx.ellipse(l.x + 4, l.y + 15, 15, 5, 0, 0, 7); ctx.fill();
+    drawIcon(ctx, it, l.x, l.y + lift, hot ? 56 : 48, hot);
+    if (it.slots > 1) {
+      const p = new Pen(ctx, 9);
+      p.shape(oval(l.x + 17, l.y + 13, 9), { fill: "#fbf1da", line: 1.8 });
+      p.text(`${it.slots}`, l.x + 17, l.y + 14, 15);
+    }
+  }
+
+  function drawDark(x: number, y: number): void {
+    const d = dctx;
+    d.setTransform(1, 0, 0, 1, 0, 0);
+    d.globalCompositeOperation = "source-over";
+    d.clearRect(0, 0, dark.width, dark.height);
+    d.fillStyle = "rgba(6,9,26,.955)";
+    d.fillRect(0, 0, dark.width, dark.height);
+    d.translate(0, WALL);
+    // Viền đồ lớn vẽ thẳng lên lớp tối, nên chỗ nào đèn rọi tới thì viền cũng tan theo.
+    d.globalAlpha = 0.3;
+    for (const p of pieces) d.drawImage(p.rim, p.o.x - PAD.x, p.o.y - PAD.top, p.o.w + PAD.x * 2, p.o.h + PAD.top + PAD.bottom);
+    d.globalAlpha = 1;
+    d.globalCompositeOperation = "destination-out";
+    const glow = (cx: number, cy: number, r: number) => {
+      const g = d.createRadialGradient(cx, cy, 0, cx, cy, r);
+      for (let i = 0; i <= 8; i++) g.addColorStop(i / 8, `rgba(0,0,0,${ease((1 - i / 8) / 0.6)})`);
+      d.fillStyle = g;
+      d.fillRect(cx - r, cy - r, r * 2, r * 2);
+    };
+    glow(x, y - 14, sc.light.haloRadius);
+    glow(room.door.x, room.door.y + room.door.h / 2, sc.light.doorRadius);
+    drawBeam(d, x, y - 14, 1);
+    ctx.drawImage(dark, 0, -WALL);
+    drawBeam(ctx, x, y - 14, 0.2);
+  }
+
+  function drawBeam(t: CanvasRenderingContext2D, x: number, y: number, alpha: number): void {
+    t.save();
+    t.translate(x, y);
+    t.rotate(aim);
+    t.globalAlpha = alpha;
+    t.drawImage(beam, 0, -beam.height, beam.width * 2, beam.height * 2); // ảnh nửa độ phân giải
+    t.restore();
+  }
+
+  function drawToast(text: string, x: number, y: number): void {
+    const p = new Pen(ctx, 5);
+    ctx.font = "20px sans-serif";
+    const w = Math.max(110, text.length * 9.5);
+    p.shape([[x - w / 2, y - 15], [x + w / 2, y - 16], [x + w / 2 - 2, y + 13], [x + 6, y + 13], [x, y + 23], [x - 6, y + 13], [x - w / 2 + 2, y + 14]], { fill: "#fbf1da", line: 2.4 });
+    p.text(text, x, y, 20);
+  }
+
+  function drawHud(): void {
+    const rush = g.timeLeft <= sc.rushSeconds;
+    const panic = g.timeLeft <= sc.panicSeconds;
+    // Hai cú "thịch thịch" trong một nhịp tim, khớp với sfx.heart
+    const pulse = !panic ? 0 : still ? 0.5 : Math.max(Math.exp(-beat * 9), beat > 0.26 ? 0.7 * Math.exp(-(beat - 0.26) * 9) : 0);
+    const hot = pulse > 0.4;
+    ctx.drawImage(notes, 0, 0, room.width, WALL);
+    const p = new Pen(ctx, 7);
+
+    ctx.save();
+    ctx.translate(58, 54);
+    const shake = still || !rush || over ? 0 : panic ? 1.5 + 2.5 * (1 - g.timeLeft / sc.panicSeconds) : 0.6;
+    ctx.translate(Math.sin(clock * 53) * 1.7 * shake, Math.cos(clock * 47) * 1.1 * shake);
+    ctx.rotate(Math.sin(clock * 40) * 0.05 * shake);
+    ctx.scale(1 + pulse * 0.1, 1 + pulse * 0.1);
+    for (const s of [-1, 1]) {
+      p.shape(oval(s * 19, -33, 11, 8), { fill: hot ? "#ff6a4d" : "#d9a43c", line: 2.8 });
+      p.line([[s * 20, 28], [s * 27, 38]], 4.5);
+    }
+    p.shape(oval(0, 0, 36), { fill: hot ? "#e0392b" : "#c8453a", line: 3.6 });
+    p.shape(oval(0, 0, 28), { fill: hot ? "#ffd9cf" : "#fbf1da", line: 2.2 });
+    p.text(`${Math.ceil(g.timeLeft)}`, 0, 2, 38, rush ? "#c01f16" : INK);
     ctx.restore();
 
-    // HUD
-    ctx.textBaseline = "middle";
-    ctx.textAlign = "left";
-    ctx.font = "bold 28px system-ui, sans-serif";
-    ctx.fillStyle = g.timeLeft <= 10 ? "#ff6b6b" : "#fff";
-    ctx.fillText(`${Math.ceil(g.timeLeft)}s`, 16, HUD / 2);
-    const icons = g.carry.flatMap((id) => {
-      const it = c.items.find((i) => i.id === id)!;
-      return [it.sprite, ...Array<string>(it.slots - 1).fill("·")];
-    });
-    ctx.textAlign = "center";
-    for (let i = 0; i < b.scavenge.carrySlots; i++) {
-      ctx.fillStyle = "#2a2e40";
-      ctx.beginPath(); ctx.roundRect(110 + i * 46, 8, 40, 40, 6); ctx.fill();
-      ctx.fillStyle = "#fff";
-      ctx.font = "22px system-ui, sans-serif";
-      ctx.fillText(icons[i] ?? "", 130 + i * 46, HUD / 2);
+    let slot = 0;
+    for (const id of g.carry) {
+      const it = item(id);
+      drawIcon(ctx, it, slotX(slot) + ((it.slots - 1) * 60) / 2, 59, 50);
+      if (it.slots > 1) p.line([[slotX(slot) - 18, 82], [slotX(slot + it.slots - 1) + 18, 82]], 2.4);
+      slot += it.slots;
     }
-    ctx.textAlign = "right";
-    ctx.fillStyle = "#cfd3e6";
-    ctx.font = "15px system-ui, sans-serif";
-    ctx.fillText(`Lượt đã cất: ${g.trips}   Slot đã cất: ${slotsOf(g.stored, c)}`, room.width - 16, HUD / 2);
+    p.text(`Đã cất ${g.trips} lượt`, 855, 41, 23);
+    p.text(`${slotsOf(g.stored, c)} slot đồ`, 855, 67, 21, "#7a4a2a");
+
+    if (panic) {
+      const w = room.width, h = room.height + WALL;
+      const v = ctx.createRadialGradient(w / 2, h / 2, h * 0.42, w / 2, h / 2, w * 0.62);
+      v.addColorStop(0, "rgba(190,20,14,0)");
+      v.addColorStop(1, `rgba(190,20,14,${0.3 + pulse * 0.6})`);
+      ctx.fillStyle = v;
+      ctx.fillRect(0, 0, w, h);
+    }
   }
 
   requestAnimationFrame((t) => ((last = t), frame(t)));
+}
+
+const slotX = (i: number) => 172 + i * 60;
+
+/** Chùm đèn pin chiếu sang phải từ giữa cạnh trái, cùng công thức sáng với luật nhìn thấy đồ. Nửa độ phân giải. */
+function bakeBeam(c: Content): HTMLCanvasElement {
+  const { beamLength, beamHalfAngle } = c.balance.scavenge.light;
+  const cv = document.createElement("canvas");
+  cv.width = Math.ceil(beamLength / 2);
+  cv.height = Math.ceil(beamLength * Math.sin(Math.min(beamHalfAngle, Math.PI / 2)));
+  const t = cv.getContext("2d")!;
+  const img = t.createImageData(cv.width, cv.height);
+  for (let y = 0; y < cv.height; y++) {
+    for (let x = 0; x < cv.width; x++) {
+      const v = y - cv.height / 2;
+      img.data.set([255, 196, 96, 255 * beamAt(Math.hypot(x, v) * 2, Math.atan2(v, x + 0.01), c)], (y * cv.width + x) * 4);
+    }
+  }
+  t.putImageData(img, 0, 0);
+  return cv;
+}
+
+/** Chỉ đường viền ngoài của một món đồ, màu ánh trăng. */
+function rimOf(img: HTMLCanvasElement): HTMLCanvasElement {
+  const cv = document.createElement("canvas");
+  cv.width = img.width;
+  cv.height = img.height;
+  const t = cv.getContext("2d")!;
+  for (let a = 0; a < 6.28; a += Math.PI / 4) t.drawImage(img, Math.cos(a) * 2 * RATIO, Math.sin(a) * 2 * RATIO);
+  t.globalCompositeOperation = "source-in";
+  t.fillStyle = "#93a6da";
+  t.fillRect(0, 0, cv.width, cv.height);
+  t.globalCompositeOperation = "destination-out";
+  t.drawImage(img, 0, 0);
+  return cv;
+}
+
+/** Giấy note cố định của HUD: 4 ô slot và bảng đếm. */
+function drawNotes(p: Pen, c: Content): void {
+  const n = c.balance.scavenge.carrySlots;
+  p.shape(rect(slotX(0) - 34 + 5, 15, n * 60 + 10, 86), { fill: "rgba(20,10,20,.4)", line: 0 });
+  p.shape(rect(slotX(0) - 34, 8, n * 60 + 8, 88), { fill: "#f4e2ad", line: 2.8 });
+  for (let i = 0; i < n; i++) p.shape(rect(slotX(i) - 26, 33, 52, 54), { fill: "#fbf1da", line: 2.2, wobble: 1.3 });
+  p.text("Trên tay", slotX(0) - 24, 21, 18, "#7a4a2a", "left");
+  p.shape([[slotX(n - 1) - 6, 2], [slotX(n - 1) + 38, 8], [slotX(n - 1) + 34, 22], [slotX(n - 1) - 10, 15]], { fill: "rgba(226,200,130,.9)", line: 1.2 });
+  p.shape([[779, 18], [940, 14], [944, 90], [782, 93]], { fill: "rgba(20,10,20,.4)", line: 0 });
+  p.shape([[773, 13], [935, 9], [938, 85], [776, 88]], { fill: "#f6d86b", line: 2.8 });
+  p.shape(oval(855, 15, 6), { fill: "#c8453a", line: 2 });
+}
+
+function drawFloor(p: Pen, c: Content): void {
+  const { width: W, height: H, door: d, obstacles } = c.room;
+  // Sàn gỗ
+  p.shape(rect(0, 0, W, H), { fill: "#c08a55", line: 0 });
+  const tones = ["#c9945d", "#bb8450", "#c48d58", "#b57e4b"];
+  for (let y = 0, r = 0; y < H; y += 40, r++) {
+    let x = -p.rnd(0, 160);
+    while (x < W) {
+      const w = p.rnd(130, 230);
+      p.shape(rect(x, y, w, 40), { fill: tones[Math.floor(p.rnd(0, 4))]!, line: 1.5, ink: "#6b4427" });
+      p.line([[x + 14, y + p.rnd(10, 30)], [x + w * 0.4, y + p.rnd(12, 28)], [x + w - 20, y + p.rnd(10, 30)]], 0.9, "rgba(107,68,39,.55)");
+      x += w;
+    }
+  }
+  // Tường và cửa sổ bão tuyết
+  p.shape(rect(0, -WALL, W, WALL), { fill: "#8d9a7c", line: 0 });
+  for (let x = 12; x < W; x += 34) p.line([[x, -WALL], [x, -12]], 5, "#84916f");
+  p.shape(rect(-4, -14, W + 8, 14), { fill: "#7a4e2e", line: 3 });
+  p.shape(rect(470, -96, 150, 72), { fill: "#e9dcc0", line: 3 });
+  p.shape(rect(478, -88, 134, 56), { fill: "#22335f", line: 2.2 });
+  for (const [x, h] of [[482, 24], [508, 34], [540, 20], [570, 38], [594, 26]] as const) p.shape(rect(x, -32 - h, 20, h), { fill: "#141f42", line: 0 });
+  for (let i = 0; i < 34; i++) p.shape(oval(p.rnd(482, 608), p.rnd(-85, -36), p.rnd(0.8, 2)), { fill: "#f1f5ff", line: 0 });
+  p.line([[545, -88], [545, -32]], 4, "#e9dcc0");
+  p.line([[478, -60], [612, -60]], 4, "#e9dcc0");
+  p.shape([[466, -26], [624, -27], [626, -18], [464, -17]], { fill: "#f7f6f0", line: 2.6 });
+  // Lịch và bóng đèn tắt
+  p.shape(rect(664, -88, 50, 58), { fill: "#fbf1da", line: 2.6 });
+  p.shape(rect(664, -88, 50, 15), { fill: "#c8453a", line: 2 });
+  p.text("24", 689, -51, 28);
+  // Thảm và ngách trú ẩn
+  p.shape([[d.x - 6, d.y - 10], [d.x + d.w + 12, d.y - 6], [d.x + d.w + 16, d.y + d.h + 8], [d.x - 6, d.y + d.h + 12]], { fill: "#b5402f", line: 3.2 });
+  p.shape([[d.x - 6, d.y + 2], [d.x + d.w + 2, d.y + 4], [d.x + d.w + 5, d.y + d.h - 3], [d.x - 6, d.y + d.h]], { fill: "#f2c55c", line: 2 });
+  for (let y = d.y; y < d.y + d.h + 6; y += 12) p.line([[d.x + d.w + 14, y], [d.x + d.w + 22, y + 1]], 2.2);
+  p.text("CẤT", d.x + d.w / 2, d.y + d.h / 2 - 12, 24);
+  p.text("ĐỒ", d.x + d.w / 2, d.y + d.h / 2 + 12, 24);
+  // Bóng đổ cứng, một hướng cho cả phòng
+  for (const o of obstacles) p.shape([[o.x + 6, o.y + o.h], [o.x + 6, o.y + 14], [o.x + o.w, o.y + 2], [o.x + o.w + 15, o.y + 14], [o.x + o.w + 15, o.y + o.h + 12], [o.x + 18, o.y + o.h + 12]], { fill: "rgba(38,18,28,.5)", line: 0 });
+}
+
+/** Nhân vật, chân ở (x, y). Hai chân là đúng tâm hitbox. */
+function drawHero(p: Pen, x: number, y: number, shirt: string, facing: number, walk: number, aim: number, load: number): void {
+  const c = p.ctx;
+  const swing = Math.sin(walk);
+  const bob = Math.abs(swing) * 2.6;
+  c.fillStyle = "rgba(38,18,28,.5)";
+  c.beginPath(); c.ellipse(x + 5, y + 4, 15, 5.5, 0, 0, 7); c.fill();
+  c.save();
+  c.translate(x, y);
+  c.scale(facing, 1);
+  c.rotate(swing * 0.035 + load * 0.03);
+  for (const s of [-1, 1]) {
+    const fx = s * 4 + swing * s * 5;
+    const fy = Math.max(0, swing * s) * -3;
+    p.line([[s * 4, -11 - bob], [fx, -1 + fy]], 6.5);
+    p.line([[s * 4, -11 - bob], [fx, -2 + fy]], 3.2, "#4a5a78");
+    p.shape(oval(fx + 2.5, 2 + fy, 5.5, 3.2), { fill: "#7a4a2a", line: 1.8 });
+  }
+  c.translate(0, -bob);
+  if (load) {
+    // Bọc đồ sau lưng phình theo số slot
+    p.shape(oval(-11 - load, -19 - load, 7 + load * 1.8, 8 + load * 2), { fill: "#a9824f", line: 2.4 });
+    p.line([[-12 - load, -26 - load * 2], [-6, -28]], 2.4);
+  }
+  p.line([[-7, -23], [-11, -16 + swing * 3], [-9, -11 + swing * 3]], 6);
+  p.line([[-7, -23], [-11, -16 + swing * 3], [-9, -12 + swing * 3]], 3, shirt);
+  p.shape([[-8, -27], [8, -27], [10, -9], [-10, -9]], { fill: shirt, line: 2.4 });
+  p.line([[-8, -15], [9, -15]], 2.2, "#fbf1da");
+  p.shape(oval(1, -35, 10.5, 10), { fill: "#f3c79a", line: 2.4 });
+  p.shape(oval(5, -36, 1.4, 2.2), { fill: INK, line: 0.6 });
+  p.shape(oval(-1.5, -36, 1.4, 2.2), { fill: INK, line: 0.6 });
+  p.shape(oval(10.5, -33.5, 2.6, 2.2), { fill: "#eba981", line: 1.4 });
+  p.line([[2, -30], [7, -30]], 1.6);
+  p.shape([[-10, -41], [11, -42], [4, -54], [-13, -51], [-17, -43]], { fill: "#c8323c", line: 2.4 });
+  p.shape([[-11, -44], [12, -45], [12, -39], [-11, -38]], { fill: "#fffaf0", line: 2 });
+  p.shape(oval(-17, -43, 4), { fill: "#fffaf0", line: 1.8 });
+  // Tay cầm đèn pin xoay theo hướng chiếu
+  const a = facing > 0 ? aim : Math.PI - aim;
+  c.translate(5, -20);
+  c.rotate(a);
+  p.line([[0, 0], [9, 0]], 6.5);
+  p.line([[0, 0], [8, 0]], 3.4, shirt);
+  p.shape([[8, -2.6], [16, -2.6], [21, -5], [21, 5], [16, 2.6], [8, 2.6]], { fill: "#4a5262", line: 1.8 });
+  p.shape(rect(20, -4.5, 2.6, 9), { fill: "#fff0a8", line: 1.2 });
+  c.restore();
 }

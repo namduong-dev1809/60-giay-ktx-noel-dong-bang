@@ -9,14 +9,19 @@ Ba sinh viên Nam, Minh, Chân kẹt trong phòng trọ vì bão lạnh và cúp
 ## 1. Game loop
 
 ```
-Phase 1 (60s) --resources, items--> [Ngày: Event -> Kế hoạch -> Qua đêm] x5 --> Ending
+Phase 1 (điện chớp tắt 3s -> 60s) --resources, items--> [Ngày: Event -> Kế hoạch -> Qua đêm] x5 --> Ending
 ```
 
 ### Phase 1: Scavenge
 - Nhặt đồ, mang về cửa để cất. Tay chứa 4 slot mỗi lượt. Không đủ slot thì không nhặt được.
+- Mở màn: điện sáng hai lần trong `blackoutSeconds` rồi sập, sau đó đồng hồ mới chạy. Trong lúc này chưa di chuyển được.
+- Bóng tối: chỉ thấy đồ trong nón đèn pin, quầng nhỏ quanh người và quầng ở thảm cất đồ (`lightAt` trong `scavengeSim.ts`). Ngoài vùng sáng chỉ còn viền mờ của nội thất. Nhặt đồ vẫn chỉ tính theo khoảng cách; bán kính nhặt nằm gọn trong quầng quanh người.
+- Đèn pin rọi theo hướng chạy; di chuột thì theo con trỏ trong `mouseAimSeconds`.
+- Trọng lượng: mỗi slot trên tay giảm `encumbrance` (7%) tốc độ, đầy tay còn 72%.
+- Từ `rushSeconds` (20s) cuối tích tắc dồn dần. Từ `panicSeconds` (10s) cuối thêm nhịp tim, viền đỏ theo nhịp, đồng hồ rung mạnh. Hết giờ có còi.
 - Hết 60 giây: đồ đã cất được giữ, đồ còn trên tay mất. Nhân vật luôn vào được chỗ trú, không thua ở phase này.
 - Người chơi điều khiển nhân vật đầu tiên trong `balance.characters` (Nam).
-- Tổng đồ trong phòng là 27 slot, tức ít nhất 7 lượt. Mốc cân bằng là 4 lượt. Bot chạy trên bản đồ hiện tại gom đủ 16 slot cần cho ending tốt nhất ở giây 44-54, tuỳ độ trễ 0,1-0,8 giây mỗi lần nhặt. Người thật chưa đo.
+- Tổng đồ trong phòng là 27 slot, tức ít nhất 7 lượt. Mốc cân bằng là 4 lượt. Bot chỉ biết món đã rọi đèn tới (16 seed, tốc độ 145, `encumbrance` 0,07) luôn kịp 4 lượt, gom đủ 16 slot cần cho ending tốt nhất ở giây 48-55. Bot nhặt chậm 0,7 giây mỗi món chỉ đủ 16 slot ở 69% số ván. Người thật chưa đo.
 
 | Item | Slot | Số lượng | Tác dụng |
 |---|---|---|---|
@@ -30,15 +35,17 @@ Phase 1 (60s) --resources, items--> [Ngày: Event -> Kế hoạch -> Qua đêm] 
 **Va chạm (bắt buộc):**
 - Sprite 32x32, hitbox 16x10 đặt ở chân. Vật cản là AABB.
 - Wall-sliding: di chuyển và xử lý va chạm trục X trước, rồi tới trục Y. Bị chặn một trục thì trục kia vẫn đi tiếp. Chuẩn hoá vector khi đi chéo.
-- `dt` tối đa 1/30 giây. Tốc độ 130 px/s nên mỗi bước không quá 5 px; vật cản mỏng nhất là 16 px để không bị xuyên.
+- `dt` tối đa 1/30 giây. Tốc độ 145 px/s nên mỗi bước không quá 5 px; vật cản mỏng nhất là 16 px để không bị xuyên.
 - Lối đi hẹp nhất là 28 px. Nhặt đồ theo bán kính 28 px tính từ chân, không cần chạm đúng sprite.
 
 ### Phase 2: Journal, mỗi ngày
-1. **Event** (tối đa 1): event hẹn trước đã tới ngày được ưu tiên. Nếu không có, bốc ngẫu nhiên theo `weight` trong các event đủ điều kiện và chưa gặp. Không còn event nào thì là ngày yên tĩnh.
+1. **Event** (tối đa 1): event hẹn trước đã tới ngày được ưu tiên. Kế đó là event thù dai (`grudge`) đủ điều kiện, mỗi ngày có `grudgeChance` (60%) xảy ra. Còn lại bốc ngẫu nhiên theo `weight` trong các event `random` đủ điều kiện và chưa gặp. Không còn event nào thì là ngày yên tĩnh.
 2. **Kế hoạch:** mỗi người ăn hay không, uống hay không, và một việc: nghỉ, làm đồ án hoặc expedition (tối đa 1 người đi mỗi ngày). Cả phòng chọn sưởi hay không.
 3. **Qua đêm:** engine tính theo mục 2, ghi nhật ký, kiểm tra kết thúc.
 
 UI phải chặn kế hoạch vượt quá kho.
+
+Giao diện: phòng chiếm toàn màn hình, sổ tay nằm ở biểu tượng góc dưới phải. Bấm vào hoặc nhấn Tab để mở; Esc, nút Đóng hoặc bấm ra ngoài để đóng. Khi sổ mở, Tab vẫn chuyển giữa các ô như bình thường để chơi được bằng bàn phím. Sổ có ba trang: Nhật ký, Sự kiện, Kế hoạch. Còn sự kiện chưa giải quyết thì chưa qua ngày được. Qua ngày xong sổ tự gập.
 
 ## 2. Công thức mỗi ngày
 
@@ -91,14 +98,55 @@ Game kết thúc khi mọi người đều gục, hoặc sau bước Qua đêm c
 
 - Chỉ sửa `content/*.json`, không sửa `src/`. Chỉ dùng `Condition` và `Effect` có trong `types.ts`.
 - Id viết kebab-case không dấu, không trùng. Mọi id được tham chiếu (item, event, nhân vật) phải tồn tại.
-- Flag nào được đọc thì phải có chỗ bật. Event `scheduled` phải có chỗ gọi `scheduleEvent`.
-- Mỗi event có 2-4 choice, ít nhất một choice có `conditions` rỗng.
+- Flag nào được đọc thì phải có chỗ bật. Event `scheduled` phải có chỗ gọi `scheduleEvent`. Event `grudge` phải có điều kiện `streak` ở tầng ngoài cùng của `conditions`.
+- Mỗi event có 2-4 choice, ít nhất một choice có `conditions` rỗng. Mỗi choice có ít nhất một outcome không có `conditions`.
 - Ending có `priority` thấp nhất, và chỉ ending đó, có `conditions` rỗng.
 - `target: "actor"` chỉ dùng trong kết quả expedition.
 - Biên độ một effect theo `balance.effectLimits`: resource tối đa ±2, stat ±20, progress ±20.
-- Item mới dùng một emoji làm `sprite`. Tăng `spawnCount` thì phải đủ điểm trong `room.spawns`.
+- Item mới dùng một emoji làm `sprite`; chưa có tranh riêng trong `src/icons.ts` thì game vẽ thành gói giấy in emoji đó. Tăng `spawnCount` thì phải đủ điểm trong `room.spawns`.
 
-Sau mỗi lần sửa content, chạy `npm run validate:content`. Lệnh báo lỗi kèm vị trí và thoát mã 1 nếu có lỗi. `npm run build` và game lúc load cũng dùng chung bộ kiểm tra này (`src/validate.ts`).
+### Người đã gục: `alive`
+
+`{ "alive": "chan" }` đúng khi Chân chưa gục. Câu chữ nhắc tên ai thì chỗ đó phải có `alive` của người ấy. Đặt ở đâu tuỳ tên nằm ở đâu:
+
+- Tên nằm trong `title` hoặc `text` của event: đặt ở `conditions` của event.
+- Tên nằm trong `text` của choice: đặt ở `conditions` của choice.
+- Tên nằm trong `text` của outcome: đặt ở `conditions` của outcome.
+- Choice hoặc outcome dự phòng (loại phải để trống điều kiện) mà có nhắc tên: viết lại câu cho khỏi nhắc tên, hoặc đặt `alive` ở cấp trên.
+- Câu có "cả ba", "ba đứa": dùng `{ "var": "aliveCount", "op": ">=", "value": 3 }`.
+
+Ưu tiên viết lại câu hơn là khoá cả event. Khoá quá nhiều thì khi có người gục, phòng chỉ còn toàn ngày yên tĩnh. `streak` đã bao gồm `alive` của người đó.
+
+### Kết quả theo hoàn cảnh: `conditions` trong outcome
+
+Khi người chơi bấm một choice, engine bỏ các outcome không đạt điều kiện rồi bốc theo `weight` trong phần còn lại. Điều kiện xét trước khi áp dụng effect của choice đó. Outcome có điều kiện không tự thắng: muốn nó hay ra thì cho `weight` lớn hơn tổng các outcome thường, ví dụ 6 so với 3 là 67%.
+
+```json
+{ "weight": 6, "text": "Con mèo mướp phóng thẳng vào mặt kẻ trộm.",
+  "conditions": [{ "flag": "meo-o-lai" }],
+  "effects": [{ "type": "resource", "resource": "power", "delta": 1 }] }
+```
+
+- Mỗi outcome chỉ nên có một điều kiện hoàn cảnh, không tính `alive`.
+- Phần lớn nên dùng điều kiện hay gặp: `hasItem`, `res.*`, `min.*`, `day`, `streak`. Flag do event khác bật thì rất hiếm gặp vì một ván chỉ có khoảng 5 event; để dành cho vài màn bất ngờ.
+
+### Thù dai: `streak` và trigger `grudge`
+
+`{ "streak": "hungry", "who": "minh", "days": 2 }` đúng khi Minh chưa gục và tính tới hôm qua đã chịu ít nhất 2 ngày liền. `days` từ 1 tới 4.
+
+| `streak` | Cộng một ngày khi | Về 0 khi |
+|---|---|---|
+| `hungry` | Nhịn ăn trong khi có người khác ăn | Được ăn, hoặc hôm đó không ai ăn |
+| `work` | Làm đồ án | Làm việc khác |
+
+`streak` dùng được ở mọi chỗ nhận điều kiện. Event dùng `"trigger": { "type": "grudge", "weight": 1 }` thì được chen trước event random; `weight` chỉ so giữa các event thù dai với nhau.
+
+- Event thù dai trừ đồ thì nên trả lại thứ khác tương xứng. Khoảng một nửa nên vô hại hoặc có lợi, vì người bị nhịn đã chịu thiệt chỉ số rồi.
+- Mẫu để chép: `tieng-nhai-trong-dem` (hungry), `bon-muoi-trang-chu-j` (work), `ke-trom-mo-cua` (alive và outcome theo flag).
+
+### Kiểm tra
+
+Sau mỗi lần sửa content, chạy `npm run validate:content`. Lệnh báo lỗi kèm vị trí và thoát mã 1 nếu có lỗi. Câu nhắc tên nhân vật mà thiếu `alive` thì chỉ cảnh báo, không chặn build; các câu "cả ba", "ba đứa" phải tự rà. `npm run build` và game lúc load cũng dùng chung bộ kiểm tra này (`src/validate.ts`).
 
 ## 5. Cấu trúc thư mục
 
@@ -113,16 +161,35 @@ noel-cup-dien/
     scavengeSim.ts     luật Phase 1: va chạm, nhặt, cất
     validate.ts        kiểm tra content
     content.ts         load JSON
-    scavenge.ts        Phase 1: bàn phím, Canvas
-    journal.ts         Phase 2: sổ tay bằng DOM
+    scavenge.ts        Phase 1: bàn phím, ánh sáng, HUD (Canvas)
+    scene.ts           Phase 2: phòng trú ẩn toàn màn hình (Canvas)
+    journal.ts         Phase 2: sổ tay bung ra, ba trang (DOM, <dialog>)
+    sketch.ts          bộ cọ mực dùng chung
+    furniture.ts       tranh nội thất, tra theo phần đầu của label trong room.json
+    icons.ts           tranh item, tra theo id
+    audio.ts           SFX tổng hợp bằng Web Audio
     main.ts, dom.ts, style.css
   test/                chạy bằng node --test
+  public/assets/       ảnh tuỳ chọn
 ```
 
 `rules.ts`, `scavengeSim.ts` và `validate.ts` không đụng tới DOM, nhờ vậy test được bằng Node. Mọi hằng số cân bằng nằm trong `balance.json`.
 
 Lệnh: `npm run dev`, `npm test`, `npm run validate:content`, `npm run build`. Thêm `?seed=1` vào URL để chơi lại đúng một ván.
 
-## 6. Chưa làm trong slice
+## 6. Hình và tiếng
 
-Trait riêng cho nhân vật, expedition nhiều ngày, save/load, âm thanh, đa ngôn ngữ, mobile.
+- Phong cách: nét mực đậm nhạt không đều. Phase 1 lúc có điện màu ấm, lúc mất điện gần như đen; bóng đổ cứng về phía dưới bên phải. Phase 2 tông xám bẩn, ánh nến giữa phòng, bốn góc chìm vào tối. Vẽ hình mới bằng `Pen` trong `sketch.ts`.
+- Phần cao của đồ nội thất chỉ là hình vẽ. Va chạm vẫn dùng đúng rect trong `room.json`.
+- Biểu cảm nhân vật suy từ chỉ số: dưới `work.tiredBelow` là kiệt sức (kèm bong bóng nhu cầu), dưới nửa `statMax` là mệt. Không có chỉ số mood riêng.
+- Ba chỗ ngồi trong `scene.ts` (`SEATS`) dùng lần lượt theo thứ tự nhân vật: gù lưng ôm laptop, cuộn trong chăn, tựa tường. Có chăn bông thì người thứ hai quấn chăn vá dày thay cho tấm ga mỏng.
+- Mì, nước, pin xếp đống dưới sàn đúng theo kho, vẽ tối đa 8-10 món mỗi loại. Phòng không có nhãn cố định: rê chuột vào người hoặc đống đồ mới hiện tên và số lượng, còn lại xem trong sổ.
+- Ảnh nền phòng trú ẩn: đặt file `public/assets/shelter-bg.png`, tỉ lệ 16:9 (ví dụ 1920x1080), màn khác tỉ lệ sẽ bị cắt mép. Đống đồ, nhân vật, nến và lớp ánh sáng vẫn vẽ đè lên. Không có file thì dùng nền vẽ tay.
+- Hệ điều hành bật giảm chuyển động thì game bỏ rung, nháy và hiệu ứng chuyển trang.
+- Sổ tay không bao giờ có thanh cuộn: khung giấy cao cố định, nội dung dài hơn thì thu nhỏ cho vừa (`shrink` trong `journal.ts`). Riêng danh sách nhật ký vẫn lăn chuột được để xem ngày cũ.
+- Cài đặt (`settings.ts`): nút góc màn hình hoặc Esc. Mở ra là đồng hồ Phase 1 dừng và phòng bị che kín để không ngắm đồ lúc tạm dừng. Có âm lượng hiệu ứng, âm lượng mưa gió và tắt hết tiếng, nhớ trong localStorage. Khi sổ đang mở, Esc đóng sổ trước.
+- Âm thanh: `audio.ts` ưu tiên `public/sfx/{page-flip,pickup,drop,power-out,tick,alarm,ambient-storm}.mp3`. Thiếu file nào thì dùng tiếng tổng hợp, riêng bão nền thì im. `tick.mp3` là một tiếng tích duy nhất vì game tự điều nhịp. Mức to nhỏ từng file nằm ở `LEVEL`. Nguồn (đều CC0, OpenGameArt): StarNinjas, Kenney, CleytonKauffman, AntumDeluge, Dub, Tsorthan Grove. Trang nghe lại ứng viên: `/sfx-review/index.html` khi chạy dev, không vào bản build.
+
+## 7. Chưa làm trong slice
+
+Trait riêng cho nhân vật, expedition nhiều ngày, save/load, nhạc nền, đa ngôn ngữ, mobile.

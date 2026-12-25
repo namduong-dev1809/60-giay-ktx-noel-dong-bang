@@ -5,6 +5,9 @@ export const RESOURCES = ["food", "water", "power"] as const;
 export type ResourceId = (typeof RESOURCES)[number];
 export const STATS = ["satiety", "hydration", "warmth"] as const; // 0..statMax, về 0 là gục
 export type StatId = (typeof STATS)[number];
+/** Chuyện một người chịu nhiều ngày liền. hungry: nhịn trong khi có người khác ăn. work: làm đồ án. */
+export const STREAKS = ["hungry", "work"] as const;
+export type StreakId = (typeof STREAKS)[number];
 export type CharacterId = string;
 export type ItemId = string;
 export type EventId = string;
@@ -25,6 +28,8 @@ export type Condition =
   | { var: NumericVar; op: CompareOp; value: number }
   | { hasItem: ItemId }
   | { flag: FlagId } // đúng khi flag đang bật
+  | { alive: CharacterId } // đúng khi người này chưa gục
+  | { streak: StreakId; who: CharacterId; days: number } // chưa gục, và tính tới hôm qua đã chịu ít nhất từng này ngày liền
   | { not: Condition }
   | { any: Condition[] };
 
@@ -68,6 +73,7 @@ export type Item =
 export interface Outcome {
   weight: number; // > 0, tỉ lệ tương đối trong cùng một choice
   text: string;
+  conditions?: Conditions; // không đạt thì không được bốc; bỏ trống = luôn bốc được
   effects: Effect[];
 }
 
@@ -75,15 +81,18 @@ export interface Choice {
   id: string;
   text: string;
   conditions: Conditions; // không đạt: hiện mờ, không bấm được
-  outcomes: Outcome[];
+  outcomes: Outcome[]; // ít nhất một outcome không có conditions
 }
 
 export interface GameEvent {
   id: EventId;
   title: string;
   text: string;
-  /** random: bốc theo weight. scheduled: chỉ xuất hiện qua effect scheduleEvent. */
-  trigger: { type: "random"; weight: number } | { type: "scheduled" };
+  /**
+   * random: bốc theo weight. scheduled: chỉ xuất hiện qua effect scheduleEvent.
+   * grudge: thù dai, conditions phải có streak; đủ điều kiện thì có balance.grudgeChance chen trước event random.
+   */
+  trigger: { type: "random" | "grudge"; weight: number } | { type: "scheduled" };
   conditions: Conditions; // event hẹn trước mà không đạt điều kiện thì bị bỏ
   choices: Choice[]; // ít nhất một choice có conditions rỗng
 }
@@ -123,6 +132,12 @@ export interface Balance {
     maxStep: number; // giây, mỗi bước va chạm không dài hơn mức này
     pickupRadius: number;
     hitbox: { w: number; h: number }; // tâm đặt ở chân nhân vật
+    encumbrance: number; // phần tốc độ mất đi cho mỗi slot đang cầm
+    blackoutSeconds: number; // màn điện chớp tắt trước khi đồng hồ chạy
+    mouseAimSeconds: number; // đèn pin theo chuột bao lâu sau lần di chuột cuối
+    rushSeconds: number; // còn từng này giây thì tích tắc dồn dần
+    panicSeconds: number; // còn từng này giây thì có nhịp tim và viền đỏ
+    light: { beamLength: number; beamHalfAngle: number; haloRadius: number; doorRadius: number }; // px, radian
   };
   characters: Character[];
   decay: Record<StatId, number>; // trừ mỗi người mỗi đêm
@@ -130,6 +145,7 @@ export interface Balance {
   heat: { powerCost: number; warmthGain: number }; // warmthGain cho mỗi người
   work: { requiresItem: ItemId; powerCost: number; progress: number; warmthCost: number; tiredBelow: number; tiredMultiplier: number };
   expedition: { maxPerDay: number; warmthCost: number; outcomes: ExpeditionOutcome[] };
+  grudgeChance: number; // 0..1, mỗi ngày có event thù dai đủ điều kiện
   effectLimits: { resource: number; stat: number; progress: number }; // biên độ một effect, chỉ validator dùng
 }
 
@@ -167,6 +183,7 @@ export interface Survivor {
   id: CharacterId;
   stats: Record<StatId, number>;
   collapsed: boolean;
+  streaks: Record<StreakId, number>; // số ngày liền tính tới hôm qua
 }
 
 /**

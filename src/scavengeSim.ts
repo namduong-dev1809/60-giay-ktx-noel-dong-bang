@@ -75,12 +75,36 @@ export function grab(g: Scavenge, c: Content): boolean {
   return true;
 }
 
+/** Càng nhiều slot trên tay càng chậm. */
+export const speedOf = (g: Scavenge, c: Content): number => c.balance.scavenge.moveSpeed * (1 - c.balance.scavenge.encumbrance * slotsOf(g.carry, c));
+
+export const ease = (v: number): number => ((v = Math.max(0, Math.min(1, v))), v * v * (3 - 2 * v));
+
+/** Độ sáng 0..1 của chùm đèn pin tại khoảng cách dist, lệch angle so với tâm chùm. */
+export function beamAt(dist: number, angle: number, c: Content): number {
+  const { beamLength, beamHalfAngle } = c.balance.scavenge.light;
+  return ease((beamHalfAngle - Math.abs(angle)) / (beamHalfAngle * 0.6)) * ease((1 - dist / beamLength) / 0.55);
+}
+
+/** Độ sáng 0..1 tại p khi nhân vật đứng ở from và rọi về hướng aim. */
+export function lightAt(from: Point, aim: number, p: Point, c: Content): number {
+  const { haloRadius, doorRadius } = c.balance.scavenge.light;
+  const d = c.room.door;
+  const dist = Math.hypot(p.x - from.x, p.y - from.y);
+  const turn = Math.atan2(p.y - from.y, p.x - from.x) - aim;
+  return Math.max(
+    beamAt(dist, Math.atan2(Math.sin(turn), Math.cos(turn)), c),
+    ease((1 - dist / haloRadius) / 0.6),
+    ease((1 - Math.hypot(p.x - d.x, p.y - d.y - d.h / 2) / doorRadius) / 0.6),
+  );
+}
+
 /** Tiến dt giây, tự chia nhỏ để không xuyên vật cản. dirX, dirY là -1, 0 hoặc 1. */
 export function step(g: Scavenge, dirX: number, dirY: number, dt: number, c: Content): void {
-  const { moveSpeed, maxStep, hitbox } = c.balance.scavenge;
+  const { maxStep, hitbox } = c.balance.scavenge;
   const len = Math.hypot(dirX, dirY) || 1;
   for (let left = Math.min(dt, g.timeLeft); left > 1e-9; left -= maxStep) {
-    const dist = (moveSpeed * Math.min(left, maxStep)) / len;
+    const dist = (speedOf(g, c) * Math.min(left, maxStep)) / len;
     g.pos = moveSlide(c.room, g.pos, dirX * dist, dirY * dist, hitbox);
     if (g.carry.length && overlaps(g.pos, hitbox, c.room.door)) {
       g.stored.push(...g.carry);

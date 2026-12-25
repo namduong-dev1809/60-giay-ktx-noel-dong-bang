@@ -793,7 +793,8 @@
             "text": "Nó rúc giữa chăn kêu rừ rừ như cái túi sưởi có lông. Cả ba ngủ ngon hẳn.",
             "effects": [
               { "type": "resource", "resource": "food", "delta": -1 },
-              { "type": "stat", "stat": "warmth", "target": "all", "delta": 20 }
+              { "type": "stat", "stat": "warmth", "target": "all", "delta": 20 },
+              { "type": "setFlag", "flag": "meo-o-lai", "value": true }
             ]
           }
         ]
@@ -809,7 +810,8 @@
             "effects": [
               { "type": "resource", "resource": "water", "delta": -1 },
               { "type": "stat", "stat": "warmth", "target": "minh", "delta": 10 },
-              { "type": "stat", "stat": "warmth", "target": "chan", "delta": 5 }
+              { "type": "stat", "stat": "warmth", "target": "chan", "delta": 5 },
+              { "type": "setFlag", "flag": "meo-o-lai", "value": true }
             ]
           }
         ]
@@ -1160,7 +1162,7 @@
     "title": "Tiếng cạy khóa nửa đêm",
     "text": "Nửa đêm tối om, có tiếng lạch cạch ngoài ổ khóa phòng. Chân nín thở lay vai Nam và Minh dậy.",
     "trigger": { "type": "random", "weight": 2 },
-    "conditions": [{ "var": "day", "op": ">=", "value": 3 }],
+    "conditions": [{ "var": "day", "op": ">=", "value": 3 }, { "alive": "nam" }, { "alive": "minh" }, { "alive": "chan" }],
     "choices": [
       {
         "id": "chieu-den-pin",
@@ -1209,6 +1211,12 @@
             "weight": 1,
             "text": "Hóa ra chỉ là anh phòng trên say rượu nhầm cửa, nhưng cả ba tỉnh ngủ lạnh cóng.",
             "effects": [{ "type": "stat", "stat": "warmth", "target": "all", "delta": -15 }]
+          },
+          {
+            "weight": 6,
+            "text": "Cửa vừa hé, con mèo mướp phóng thẳng vào mặt kẻ trộm. Hắn bỏ chạy, để lại cả cục sạc đang soi đèn.",
+            "conditions": [{ "flag": "meo-o-lai" }],
+            "effects": [{ "type": "resource", "resource": "power", "delta": 1 }]
           }
         ]
       }
@@ -1442,6 +1450,115 @@
             "weight": 1,
             "text": "Nửa đêm hơi lạnh vẫn thấm qua. Ba đứa co quắp run tới sáng.",
             "effects": [{ "type": "stat", "stat": "warmth", "target": "all", "delta": -15 }]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "tieng-nhai-trong-dem",
+    "title": "Tiếng nhai rộp rộp",
+    "text": "Nửa đêm có tiếng rộp rộp phát ra từ góc để mì. Hôm qua có người được ăn còn Minh thì nhịn, giờ chỗ nằm của Minh trống trơn.",
+    "trigger": { "type": "grudge", "weight": 1 },
+    "conditions": [{ "streak": "hungry", "who": "minh", "days": 1 }, { "var": "res.food", "op": ">=", "value": 1 }],
+    "choices": [
+      {
+        "id": "nau-dang-hoang",
+        "text": "Gọi Minh ra, nấu hẳn một gói cho ăn đàng hoàng",
+        "conditions": [{ "var": "res.water", "op": ">=", "value": 1 }],
+        "outcomes": [
+          {
+            "weight": 1,
+            "text": "Minh húp cạn cả nước, thề từ nay đói sẽ nói chứ không ăn vụng nữa.",
+            "effects": [
+              { "type": "resource", "resource": "food", "delta": -1 },
+              { "type": "resource", "resource": "water", "delta": -1 },
+              { "type": "stat", "stat": "satiety", "target": "minh", "delta": 20 },
+              { "type": "stat", "stat": "hydration", "target": "minh", "delta": 15 },
+              { "type": "stat", "stat": "warmth", "target": "minh", "delta": 15 }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "gia-vo-ngu",
+        "text": "Giả vờ ngủ, sáng mai tính",
+        "conditions": [],
+        "outcomes": [
+          {
+            "weight": 2,
+            "text": "Sáng ra còn cái vỏ mì gấp thành con hạc giấy, trên cánh ghi chữ xin lỗi.",
+            "effects": [
+              { "type": "resource", "resource": "food", "delta": -1 },
+              { "type": "stat", "stat": "satiety", "target": "minh", "delta": 15 }
+            ]
+          },
+          {
+            "weight": 2,
+            "text": "Chân mò dậy bắt quả tang, được chia nửa gói để bịt miệng. Sáng ra hai đứa cùng khai không biết gì.",
+            "conditions": [{ "alive": "chan" }],
+            "effects": [
+              { "type": "resource", "resource": "food", "delta": -1 },
+              { "type": "stat", "stat": "satiety", "target": "minh", "delta": 10 },
+              { "type": "stat", "stat": "satiety", "target": "chan", "delta": 10 }
+            ]
+          },
+          {
+            "weight": 6,
+            "text": "Thủ phạm là con mèo mướp. Minh ngồi cạnh năn nỉ nó chia cho một miếng, nó không chia.",
+            "conditions": [{ "flag": "meo-o-lai" }],
+            "effects": [
+              { "type": "resource", "resource": "food", "delta": -1 },
+              { "type": "stat", "stat": "warmth", "target": "minh", "delta": 10 }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "bon-muoi-trang-chu-j",
+    "title": "Bốn mươi trang chữ j",
+    "text": "Nam cày đồ án hai ngày liền rồi gục mặt xuống bàn phím ngủ. Trên màn hình, chữ j đã chạy tới trang bốn mươi.",
+    "trigger": { "type": "grudge", "weight": 1 },
+    "conditions": [{ "streak": "work", "who": "nam", "days": 2 }, { "hasItem": "laptop" }],
+    "choices": [
+      {
+        "id": "lay-nam-day",
+        "text": "Lay Nam dậy viết nốt cho xong mục đang dở",
+        "conditions": [],
+        "outcomes": [
+          {
+            "weight": 1,
+            "text": "Nam viết nốt trong lúc mắt nhắm mắt mở. Đọc lại vẫn hiểu được, trừ đoạn nói về bún bò.",
+            "effects": [
+              { "type": "progress", "delta": 5 },
+              { "type": "stat", "stat": "warmth", "target": "nam", "delta": -10 }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "cho-nam-ngu",
+        "text": "Đắp áo cho Nam ngủ tiếp",
+        "conditions": [],
+        "outcomes": [
+          {
+            "weight": 1,
+            "text": "Nam ngủ một mạch tới sáng, rồi mất cả buổi xóa chữ j. Xóa lố mất một đoạn thật.",
+            "effects": [
+              { "type": "progress", "delta": -5 },
+              { "type": "stat", "stat": "warmth", "target": "nam", "delta": 15 }
+            ]
+          },
+          {
+            "weight": 2,
+            "text": "Minh xóa chữ j giúp rồi viết hộ trang lời cảm ơn. Người được cảm ơn nhiều nhất là quán mì đầu hẻm.",
+            "conditions": [{ "alive": "minh" }],
+            "effects": [
+              { "type": "progress", "delta": 5 },
+              { "type": "stat", "stat": "warmth", "target": "nam", "delta": 15 }
+            ]
           }
         ]
       }
