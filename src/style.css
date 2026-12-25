@@ -12,6 +12,13 @@
 body { margin: 0; min-height: 100vh; background: radial-gradient(ellipse at 50% 45%, #45444a, #25252d 55%, #121219) fixed; color: #f4ead2; font: 19px/1.35 "Patrick Hand", system-ui, sans-serif; }
 #app { min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 16px; }
 canvas.room { display: block; width: min(960px, 100%, calc((100vh - 76px) * 960 / 744)); height: auto; border: 4px solid var(--ink); border-radius: 6px; box-shadow: 9px 9px 0 #0008; }
+/* Thanh cuộn: nét mực làm rãnh, mẩu giấy đỏ làm tay kéo. Trên nền tối thì đổi sang màu giấy. */
+::-webkit-scrollbar { width: 16px; }
+::-webkit-scrollbar-track { background: linear-gradient(90deg, #0000 7px, var(--groove, #1d151266) 7px 9px, #0000 9px); }
+::-webkit-scrollbar-thumb { min-height: 34px; background: var(--grip, var(--red)); border: 2.5px solid var(--ink); border-radius: 9px 4px 8px 5px / 5px 9px 4px 8px; }
+::-webkit-scrollbar-thumb:hover { background: var(--grip-hover, #c63d33); }
+html { --groove: #dccb9b55; --grip: #dccb9b; --grip-hover: #fffaf0; background: #1d1d24; } .card, .notebook { --groove: initial; --grip: initial; --grip-hover: initial; }
+@supports not selector(::-webkit-scrollbar) { html { scrollbar-color: #dccb9b #1d1d24; } .log { scrollbar-color: var(--red) #0000; scrollbar-width: thin; } }
 .hint { margin: 14px 0 0; color: #d9d3bd; }
 h1, h2 { line-height: 1.1; margin: 0 0 8px; font-weight: 400; } h1 { font-size: 36px; } h2 { font-size: 25px; }
 h1:focus { outline: none; }
@@ -22,7 +29,7 @@ h1:focus { outline: none; }
 .card::before, .notebook::before { content: ""; position: absolute; z-index: 3; top: -17px; left: 50%; width: 120px; height: 30px; margin-left: -60px; rotate: -2.5deg; background: #e6d39acc; border: 1.5px solid #6b553299; clip-path: polygon(0 0, 100% 0, 97% 25%, 100% 50%, 97% 75%, 100% 100%, 0 100%, 3% 75%, 0 50%, 3% 25%); }
 .card { max-width: 600px; width: 100%; padding: 26px; border-radius: var(--rough); }
 .card p { margin: 0 0 12px; }
-.card .scene { margin-bottom: 16px; max-height: 46vh; aspect-ratio: 16 / 10; }
+.card .scene { margin-bottom: 16px; max-height: clamp(130px, 100dvh - 395px, 46vh); aspect-ratio: 16 / 10; } .card:has(.log) .scene { max-height: clamp(130px, 100dvh - 465px, 46vh); } /* chừa chỗ cho hàng nút ở dưới */
 .scene { display: block; width: 100%; height: auto; border: 4px solid var(--ink); border-radius: 6px; }
 
 .shelter { position: fixed; inset: 0; } .shelter > .scene { height: 100%; border: 0; border-radius: 0; }
@@ -69,7 +76,7 @@ html:has(.shelter) { overflow: hidden; }
 .status { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; margin-top: 18px; } .status .person { display: block; }
 .story { font-size: 23px; margin: 0 0 14px; } .choices { display: grid; gap: 6px; }
 .note { font-size: 16.5px; line-height: 1.25; color: #58422a; margin: 6px 0; }
-.log { list-style: none; margin: 0; padding: 0; max-height: 104px; overflow: auto; } .log li { margin-bottom: 3px; } .notebook .log { max-height: min(400px, 48vh); scrollbar-width: none; font-size: 21px; }
+.log { list-style: none; margin: 0; padding: 0; max-height: 104px; overflow: auto; } .log li { margin-bottom: 3px; } .notebook .log { max-height: clamp(100px, 100dvh - 380px, 400px); font-size: 21px; }
 label { display: inline-block; margin-right: 14px; cursor: pointer; } label:has(:disabled) { opacity: .5; cursor: not-allowed; }
 /* Ô đánh dấu vẽ tay; việc đang chọn thì gạch chân nguệch ngoạc */
 input { appearance: none; width: 25px; height: 22px; margin: 0 4px 0 0; vertical-align: -4px; background: var(--box) center / contain no-repeat; cursor: inherit; }
