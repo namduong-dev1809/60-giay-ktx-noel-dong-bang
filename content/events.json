@@ -343,6 +343,12 @@
             "text": "Khoác tạm áo mưa ra ban công chỉ đường nên đỡ dính nước tạt, không bị mất nhiệt.",
             "conditions": [{ "hasItem": "ao-mua" }],
             "effects": []
+          },
+          {
+            "weight": 5,
+            "text": "Đội mũ ông già Noel ra ban công vẫy tay chỉ đường. Anh shipper cười phá lên rồi ném tặng gói mì.",
+            "conditions": [{ "hasItem": "mu-noel" }],
+            "effects": [{ "type": "resource", "resource": "food", "delta": 1 }]
           }
         ]
       }
@@ -707,6 +713,16 @@
             "text": "Lôi chăn bông trùm kín đầu giảm được nửa tiếng ồn, chỉ mất chút tiến độ.",
             "conditions": [{ "hasItem": "chan-bong" }],
             "effects": [{ "type": "progress", "delta": -5 }]
+          },
+          {
+            "weight": 5,
+            "text": "Bật loa kẹo kéo của phòng mình đấu nhạc lại, hai phòng tự dưng hòa giọng rồi tắt sớm đi ngủ.",
+            "conditions": [{ "hasItem": "loa-keo-keo" }],
+            "effects": [
+              { "type": "stat", "stat": "warmth", "target": "all", "delta": 15 },
+              { "type": "progress", "delta": 5 },
+              { "type": "setFlag", "flag": "dem-nhac-xom-tro", "value": true }
+            ]
           }
         ]
       }
@@ -855,6 +871,15 @@
               { "type": "resource", "resource": "water", "delta": 1 },
               { "type": "stat", "stat": "hydration", "target": "all", "delta": 15 },
               { "type": "stat", "stat": "warmth", "target": "all", "delta": -5 }
+            ]
+          },
+          {
+            "weight": 5,
+            "text": "Lấy băng keo dán bịt tạm vết dột trên mái tôn, nước hết nhỏ xuống bàn học.",
+            "conditions": [{ "hasItem": "cuon-bang-keo" }],
+            "effects": [
+              { "type": "stat", "stat": "warmth", "target": "all", "delta": 10 },
+              { "type": "progress", "delta": 5 }
             ]
           }
         ]
@@ -1005,6 +1030,21 @@
             "effects": [{ "type": "stat", "stat": "warmth", "target": "all", "delta": -10 }]
           }
         ]
+      },
+      {
+        "id": "cho-meo-om-gau",
+        "text": "Đặt con gấu bông ở góc cửa cho mèo mướp nằm sưởi chung",
+        "conditions": [{ "hasItem": "gau-bong" }],
+        "outcomes": [
+          {
+            "weight": 1,
+            "text": "Con mèo rúc gọn vào bụng con gấu ngủ khò, không đòi ăn mà cả phòng vẫn ấm lòng.",
+            "effects": [
+              { "type": "stat", "stat": "warmth", "target": "all", "delta": 15 },
+              { "type": "setFlag", "flag": "meo-o-lai", "value": true }
+            ]
+          }
+        ]
       }
     ]
   },
@@ -1072,6 +1112,30 @@
             "text": "Bài cũ đã làm khá kỹ từ trước nên thiếu mục mới cũng chỉ hụt nhẹ một chút.",
             "conditions": [{ "var": "progress", "op": ">=", "value": 70 }],
             "effects": [{ "type": "progress", "delta": -5 }]
+          },
+          {
+            "weight": 5,
+            "text": "Thầy bỗng nhắn lại là phần thực nghiệm chỉ cộng điểm khuyến khích. Lá bùa trên tường linh ghê.",
+            "conditions": [{ "hasItem": "bua-qua-mon" }],
+            "effects": [
+              { "type": "progress", "delta": 5 },
+              { "type": "setFlag", "flag": "qua-mon-nho-bua", "value": true }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "uong-ca-phe-thuc-dem",
+        "text": "Pha gói cà phê lấy tỉnh táo, gõ luôn phần mới khỏi tốn sạc",
+        "conditions": [{ "hasItem": "ca-phe-goi" }, { "var": "res.water", "op": ">=", "value": 1 }],
+        "outcomes": [
+          {
+            "weight": 1,
+            "text": "Cà phê ngấm nhanh, cả phòng làm liền một mạch xong gọn phần thực nghiệm.",
+            "effects": [
+              { "type": "resource", "resource": "water", "delta": -1 },
+              { "type": "progress", "delta": 15 }
+            ]
           }
         ]
       }
@@ -1120,6 +1184,12 @@
             "text": "Đang kể tới đoạn ma thì con mèo nhảy cái phóc làm cả phòng hét toáng rồi cười vỡ bụng.",
             "conditions": [{ "flag": "meo-o-lai" }],
             "effects": [{ "type": "stat", "stat": "warmth", "target": "all", "delta": 20 }]
+          },
+          {
+            "weight": 5,
+            "text": "Chán chuyện ma, cả phòng lôi bộ bài Uno ra phạt hít đất. Cười muốn xỉu mà ấm sực người.",
+            "conditions": [{ "hasItem": "bo-bai-uno" }],
+            "effects": [{ "type": "stat", "stat": "warmth", "target": "all", "delta": 20 }]
           }
         ]
       },
@@ -1143,6 +1213,23 @@
             "effects": [
               { "type": "progress", "delta": 10 },
               { "type": "stat", "stat": "warmth", "target": "all", "delta": -5 }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "nau-lau-dem-noel",
+        "text": "Lôi nồi lẩu mini ra nấu nồi mì nóng mừng Giáng sinh",
+        "conditions": [{ "hasItem": "noi-lau-mini" }, { "var": "res.food", "op": ">=", "value": 1 }],
+        "outcomes": [
+          {
+            "weight": 1,
+            "text": "Nồi mì sôi sùng sục dưới ánh nến. Cả phòng xì xụp ấm bụng quên luôn bão ngoài trời.",
+            "effects": [
+              { "type": "resource", "resource": "food", "delta": -1 },
+              { "type": "stat", "stat": "satiety", "target": "all", "delta": 20 },
+              { "type": "stat", "stat": "warmth", "target": "all", "delta": 20 },
+              { "type": "setFlag", "flag": "da-mo-tiec-lau", "value": true }
             ]
           }
         ]
@@ -2219,8 +2306,9 @@
               { "type": "resource", "resource": "food", "delta": -1 },
               { "type": "resource", "resource": "water", "delta": -1 },
               { "type": "stat", "stat": "satiety", "target": "all", "delta": 20 },
-              { "type": "stat", "stat": "hydration", "target": "all", "delta": 10 },
-              { "type": "stat", "stat": "warmth", "target": "all", "delta": 15 }
+              { "type": "stat", "stat": "hydration", "target": "all", "delta": 20 },
+              { "type": "stat", "stat": "warmth", "target": "all", "delta": 20 },
+              { "type": "setFlag", "flag": "da-mo-tiec-lau", "value": true }
             ]
           },
           {
@@ -2230,8 +2318,9 @@
             "effects": [
               { "type": "resource", "resource": "water", "delta": -1 },
               { "type": "stat", "stat": "satiety", "target": "all", "delta": 20 },
-              { "type": "stat", "stat": "hydration", "target": "all", "delta": 10 },
-              { "type": "stat", "stat": "warmth", "target": "all", "delta": 20 }
+              { "type": "stat", "stat": "hydration", "target": "all", "delta": 20 },
+              { "type": "stat", "stat": "warmth", "target": "all", "delta": 20 },
+              { "type": "setFlag", "flag": "da-mo-tiec-lau", "value": true }
             ]
           }
         ]
@@ -2243,10 +2332,415 @@
         "outcomes": [
           {
             "weight": 1,
-            "text": "Nồi đi một vòng cả dãy rồi không thấy về. Bù lại có hai gói mì treo ở tay nắm cửa.",
+            "text": "Nồi đi một vòng cả dãy rồi không thấy về. Bù lại có hai gói mì và một bình nước treo ở tay nắm cửa.",
             "effects": [
               { "type": "removeItem", "item": "noi-lau-mini" },
-              { "type": "resource", "resource": "food", "delta": 2 }
+              { "type": "resource", "resource": "food", "delta": 2 },
+              { "type": "resource", "resource": "water", "delta": 1 }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "dem-nhac-xom-tro",
+    "title": "Đêm nhạc hành lang",
+    "text": "Ắc-quy loa kẹo kéo còn đúng một vạch cuối. Mở lên hát góp vui cho cả dãy hay tháo bình ra cứu điện?",
+    "trigger": { "type": "random", "weight": 10 },
+    "conditions": [{ "hasItem": "loa-keo-keo" }],
+    "choices": [
+      {
+        "id": "mo-nhac-gop-vui",
+        "text": "Kéo loa ra cửa mở nhạc Noel cho cả xóm cùng nghe",
+        "conditions": [],
+        "outcomes": [
+          {
+            "weight": 1,
+            "text": "Cả dãy vỗ tay rần rần, mấy phòng bên ném sang gói mì và bình nước cổ vũ.",
+            "effects": [
+              { "type": "resource", "resource": "food", "delta": 1 },
+              { "type": "resource", "resource": "water", "delta": 1 },
+              { "type": "stat", "stat": "warmth", "target": "all", "delta": 15 },
+              { "type": "setFlag", "flag": "dem-nhac-xom-tro", "value": true }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "rut-ac-quy-sac-pin",
+        "text": "Tháo ắc-quy loa câu dây nạp cho cục sạc dự phòng",
+        "conditions": [],
+        "outcomes": [
+          {
+            "weight": 1,
+            "text": "Loa tắt ngóm luôn nhưng cứu được hẳn hai cục sạc đầy đèn xanh.",
+            "effects": [
+              { "type": "removeItem", "item": "loa-keo-keo" },
+              { "type": "resource", "resource": "power", "delta": 2 }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "tra-loa-phong-12",
+        "text": "Trả loa lại cho anh phòng 12 trước khi hết pin",
+        "conditions": [],
+        "outcomes": [
+          {
+            "weight": 1,
+            "text": "Anh mừng rỡ nhận loa, tặng lại một cục sạc và một bình nước cảm ơn.",
+            "effects": [
+              { "type": "removeItem", "item": "loa-keo-keo" },
+              { "type": "resource", "resource": "power", "delta": 1 },
+              { "type": "resource", "resource": "water", "delta": 1 }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "van-uno-sinh-tu",
+    "title": "Ván Uno thiếu lá +4",
+    "text": "Cả phòng lôi bộ bài Uno ra đánh cho đỡ lạnh. Mấy bạn phòng bên nghe tiếng cười cũng ghé sang đòi đặt cược.",
+    "trigger": { "type": "random", "weight": 10 },
+    "conditions": [{ "hasItem": "bo-bai-uno" }],
+    "choices": [
+      {
+        "id": "ru-hang-xom-cuoc",
+        "text": "Rủ phòng bên đánh cược bằng lương thực",
+        "conditions": [],
+        "outcomes": [
+          {
+            "weight": 3,
+            "text": "Ván bài đảo chiều phút chót, thắng gọn một gói mì và một bình nước.",
+            "effects": [
+              { "type": "resource", "resource": "food", "delta": 1 },
+              { "type": "resource", "resource": "water", "delta": 1 },
+              { "type": "stat", "stat": "warmth", "target": "all", "delta": 10 }
+            ]
+          },
+          {
+            "weight": 1,
+            "text": "Thua sát nút nhưng cười rần trời, cả phòng ấm người hẳn lên.",
+            "effects": [{ "type": "stat", "stat": "warmth", "target": "all", "delta": 15 }]
+          }
+        ]
+      },
+      {
+        "id": "choi-noi-bo",
+        "text": "Đóng cửa chơi nội bộ xả stress rồi quay lại học",
+        "conditions": [],
+        "outcomes": [
+          {
+            "weight": 1,
+            "text": "Cười đã rồi đầu óc thông suốt lạ thường, ngồi vào bàn làm liền một mạch.",
+            "effects": [
+              { "type": "stat", "stat": "warmth", "target": "all", "delta": 15 },
+              { "type": "progress", "delta": 10 }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "nhuong-bo-bai",
+        "text": "Đem bộ bài đổi lấy đồ với phòng cuối dãy",
+        "conditions": [],
+        "outcomes": [
+          {
+            "weight": 1,
+            "text": "Phòng bên đang chán ngấy nên chốt ngay một cục sạc và một gói mì.",
+            "effects": [
+              { "type": "removeItem", "item": "bo-bai-uno" },
+              { "type": "resource", "resource": "power", "delta": 1 },
+              { "type": "resource", "resource": "food", "delta": 1 }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "linh-nghiem-bua-qua-mon",
+    "title": "Lá bùa không bảo hành",
+    "text": "Lá bùa qua môn của khóa trên dán trên tường rung nhẹ theo gió. Không biết có linh không nhưng nhìn cũng đỡ run.",
+    "trigger": { "type": "random", "weight": 10 },
+    "conditions": [{ "hasItem": "bua-qua-mon" }],
+    "choices": [
+      {
+        "id": "dan-len-laptop",
+        "text": "Dán thẳng lá bùa lên nắp laptop rồi cắm đầu làm bài",
+        "conditions": [{ "hasItem": "laptop" }],
+        "outcomes": [
+          {
+            "weight": 3,
+            "text": "Tự dưng nghĩ thông đoạn thuật toán tắc hai hôm nay. Tiến độ tăng vọt.",
+            "effects": [
+              { "type": "progress", "delta": 20 },
+              { "type": "setFlag", "flag": "qua-mon-nho-bua", "value": true }
+            ]
+          },
+          {
+            "weight": 1,
+            "text": "Code vẫn lỗi nhẹ nhưng tinh thần vững hẳn, sửa xong thêm một khúc.",
+            "effects": [
+              { "type": "progress", "delta": 10 },
+              { "type": "stat", "stat": "warmth", "target": "all", "delta": 5 },
+              { "type": "setFlag", "flag": "qua-mon-nho-bua", "value": true }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "cau-khan-kiem-do",
+        "text": "Khấn nhẹ một câu rồi ra hành lang dòm thử",
+        "conditions": [],
+        "outcomes": [
+          {
+            "weight": 1,
+            "text": "Đụng ngay cô hàng xóm vừa nấu thừa đồ, chia cho gói mì và bình nước. Linh thật.",
+            "effects": [
+              { "type": "resource", "resource": "food", "delta": 1 },
+              { "type": "resource", "resource": "water", "delta": 1 },
+              { "type": "setFlag", "flag": "qua-mon-nho-bua", "value": true }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "ban-lai-bua",
+        "text": "Nhượng lại lá bùa cho bạn phòng bên đang sắp rớt môn",
+        "conditions": [],
+        "outcomes": [
+          {
+            "weight": 1,
+            "text": "Bạn ấy mừng như bắt được vàng, gửi lại ngay cục sạc và gói mì cảm ơn.",
+            "effects": [
+              { "type": "removeItem", "item": "bua-qua-mon" },
+              { "type": "resource", "resource": "power", "delta": 1 },
+              { "type": "resource", "resource": "food", "delta": 1 }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ong-gia-noel-phong-tro",
+    "title": "Ông già Noel xóm trọ",
+    "text": "Đội chiếc mũ ông già Noel đỏ chót đi ngoài hành lang, mấy đứa nhóc nhà bác chủ trọ cứ chạy theo đòi quà.",
+    "trigger": { "type": "random", "weight": 10 },
+    "conditions": [{ "hasItem": "mu-noel" }],
+    "choices": [
+      {
+        "id": "tang-keo-doi-qua",
+        "text": "Chia một gói mì làm quà cho mấy nhóc",
+        "conditions": [{ "var": "res.food", "op": ">=", "value": 1 }],
+        "outcomes": [
+          {
+            "weight": 1,
+            "text": "Bác chủ trọ ngại quá mang lên tặng lại hai bình nước và một cục sạc đầy.",
+            "effects": [
+              { "type": "resource", "resource": "food", "delta": -1 },
+              { "type": "resource", "resource": "water", "delta": 2 },
+              { "type": "resource", "resource": "power", "delta": 1 },
+              { "type": "stat", "stat": "warmth", "target": "all", "delta": 15 }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "doi-mu-chup-anh",
+        "text": "Đội mũ chụp ảnh gửi nhóm lớp lấy tinh thần làm đồ án",
+        "conditions": [],
+        "outcomes": [
+          {
+            "weight": 1,
+            "text": "Thầy hướng dẫn thả tim và gửi thêm gợi ý chốt bài. Cả phòng vừa ấm vừa có tiến độ.",
+            "effects": [
+              { "type": "progress", "delta": 15 },
+              { "type": "stat", "stat": "warmth", "target": "all", "delta": 10 }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "tang-mu-cho-be",
+        "text": "Tặng luôn chiếc mũ cho nhóc con nhà bác chủ trọ",
+        "conditions": [],
+        "outcomes": [
+          {
+            "weight": 1,
+            "text": "Thằng bé đội mũ chạy khắp sân. Bác chủ trọ vui quá mang lên hai gói mì và bình nước.",
+            "effects": [
+              { "type": "removeItem", "item": "mu-noel" },
+              { "type": "resource", "resource": "food", "delta": 2 },
+              { "type": "resource", "resource": "water", "delta": 1 }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "chu-nhan-gau-bong",
+    "title": "Chủ nhân con gấu bông",
+    "text": "Con gấu bông mềm oặt đặt giữa phòng làm ai nhìn cũng muốn ôm. Tới tận bây giờ vẫn chưa ai chịu nhận là quà của mình.",
+    "trigger": { "type": "random", "weight": 10 },
+    "conditions": [{ "hasItem": "gau-bong" }],
+    "choices": [
+      {
+        "id": "om-gau-ngu-bu",
+        "text": "Dùng gấu bông làm gối ôm ngủ một giấc sâu cho ấm",
+        "conditions": [],
+        "outcomes": [
+          {
+            "weight": 1,
+            "text": "Giấc ngủ sâu hiếm hoi giữa bão lạnh. Dậy thấy người ấm hẳn và đỡ đói hơn.",
+            "effects": [
+              { "type": "stat", "stat": "warmth", "target": "all", "delta": 20 },
+              { "type": "stat", "stat": "satiety", "target": "all", "delta": 10 }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "dat-truoc-laptop",
+        "text": "Đặt con gấu cạnh laptop để giải thích code cho nó nghe",
+        "conditions": [{ "hasItem": "laptop" }],
+        "outcomes": [
+          {
+            "weight": 1,
+            "text": "Nói chuyện với gấu một hồi tự dưng tìm ra lỗi sai ngớ ngẩn trong đồ án.",
+            "effects": [
+              { "type": "progress", "delta": 15 },
+              { "type": "stat", "stat": "warmth", "target": "all", "delta": 10 }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "dem-doi-do",
+        "text": "Tặng con gấu cho phòng bên cạnh đang sợ tối",
+        "conditions": [],
+        "outcomes": [
+          {
+            "weight": 1,
+            "text": "Phòng bên cảm ơn rối rít, gửi lại ngay hai bình nước và một cục sạc.",
+            "effects": [
+              { "type": "removeItem", "item": "gau-bong" },
+              { "type": "resource", "resource": "water", "delta": 2 },
+              { "type": "resource", "resource": "power", "delta": 1 }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ky-su-bang-keo",
+    "title": "Kỹ sư băng keo",
+    "text": "Cuộn băng keo bản to còn đầy nguyên. Trong căn phòng trọ chắp vá này, thứ gì lỏng lẻo cũng có thể giải quyết bằng vài vòng dán.",
+    "trigger": { "type": "random", "weight": 10 },
+    "conditions": [{ "hasItem": "cuon-bang-keo" }],
+    "choices": [
+      {
+        "id": "gia-co-ca-phong",
+        "text": "Dán kín mọi khe cửa, bọc lại chân bàn và khe gió",
+        "conditions": [],
+        "outcomes": [
+          {
+            "weight": 1,
+            "text": "Phòng kín gió hẳn, ngồi đâu cũng thấy ấm áp và dễ chịu hơn mọi hôm.",
+            "effects": [
+              { "type": "stat", "stat": "warmth", "target": "all", "delta": 20 },
+              { "type": "stat", "stat": "hydration", "target": "all", "delta": 10 }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "sua-ho-phong-ben",
+        "text": "Sang dán hộ cửa sổ bị bung cho mấy phòng cùng dãy",
+        "conditions": [],
+        "outcomes": [
+          {
+            "weight": 1,
+            "text": "Hết sạch cuộn băng keo nhưng hàng xóm góp tặng lại một gói mì và một cục sạc đầy.",
+            "effects": [
+              { "type": "removeItem", "item": "cuon-bang-keo" },
+              { "type": "resource", "resource": "food", "delta": 1 },
+              { "type": "resource", "resource": "power", "delta": 1 }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "dan-ghi-chu-tuong",
+        "text": "Dán sơ đồ đồ án kín mảng tường để dễ phân việc",
+        "conditions": [],
+        "outcomes": [
+          {
+            "weight": 1,
+            "text": "Nhìn sơ đồ trực quan hẳn, cả phòng chạy tiến độ nhanh hơn trông thấy.",
+            "effects": [{ "type": "progress", "delta": 15 }]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "dem-trang-ca-phe",
+    "title": "Đêm trắng cà phê gói",
+    "text": "Hộp cà phê gói thơm lừng góc phòng. Uống một gói thì tỉnh tới sáng, uống hai gói chắc nhìn thấy luôn ngày bảo vệ.",
+    "trigger": { "type": "random", "weight": 10 },
+    "conditions": [{ "hasItem": "ca-phe-goi" }],
+    "choices": [
+      {
+        "id": "pha-ca-phe-cay-bai",
+        "text": "Pha cà phê đặc với một bình nước, cày đồ án xuyên đêm",
+        "conditions": [{ "hasItem": "laptop" }, { "var": "res.water", "op": ">=", "value": 1 }],
+        "outcomes": [
+          {
+            "weight": 1,
+            "text": "Mắt mở trừng trừng gõ như máy khâu, tiến độ tăng vọt mà không tốn thêm pin.",
+            "effects": [
+              { "type": "resource", "resource": "water", "delta": -1 },
+              { "type": "progress", "delta": 20 },
+              { "type": "stat", "stat": "warmth", "target": "all", "delta": 10 }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "an-bot-ca-phe",
+        "text": "Chấm bột cà phê khô cho tỉnh táo làm nốt ghi chú",
+        "conditions": [],
+        "outcomes": [
+          {
+            "weight": 1,
+            "text": "Đắng nghét nhưng đầu óc sắc bén hẳn lên, xong thêm được một khúc bài.",
+            "effects": [
+              { "type": "progress", "delta": 10 },
+              { "type": "stat", "stat": "hydration", "target": "all", "delta": -5 },
+              { "type": "stat", "stat": "warmth", "target": "all", "delta": 5 }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "chia-ca-phe-doi-do",
+        "text": "Đổi cả hộp cà phê lấy đồ sống còn với phòng kế bên",
+        "conditions": [],
+        "outcomes": [
+          {
+            "weight": 1,
+            "text": "Phòng bên cũng đang chạy deadline nên chốt ngay hai gói mì và một cục sạc.",
+            "effects": [
+              { "type": "removeItem", "item": "ca-phe-goi" },
+              { "type": "resource", "resource": "food", "delta": 2 },
+              { "type": "resource", "resource": "power", "delta": 1 }
             ]
           }
         ]

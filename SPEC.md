@@ -105,8 +105,16 @@ Game kết thúc khi mọi người đều gục, hoặc sau bước Qua đêm c
 | Ending | Kết quả | Điều kiện |
 |---|---|---|
 | Phòng tối | Thua | Không còn ai |
+| Cả dãy trọ ăn lẩu | Thắng | Cả 3 còn trụ, progress = 100, flag `da-mo-tiec-lau`, còn giữ nồi lẩu |
+| Đêm nhạc xóm trọ | Thắng | Cả 3 còn trụ, progress = 100, flag `dem-nhac-xom-tro`, còn giữ loa |
+| Qua môn nhờ bùa | Thắng | Cả 3 còn trụ, progress = 100, flag `qua-mon-nho-bua`, còn giữ bùa |
+| Đồ án bốn tác giả | Thắng | Cả 3 còn trụ, progress = 100, flag `meo-o-lai` |
+| Chiến thần deadline | Thắng | Cả 3 còn trụ, progress = 100, flag `chay-kpi-qua-da` |
+| Khách VIP xóm trọ | Thắng | Cả 3 còn trụ, progress = 100, flag `chu-tro-quy-men` |
+| Huyền thoại xóm trọ | Thắng | Cả 3 còn trụ, progress = 100, flag `du-tiec-xom-tro` |
 | Noel trọn vẹn | Thắng | Cả 3 còn trụ, progress = 100 |
 | Nộp bài thiếu người | Một phần | Progress = 100, còn 1-2 người |
+| Hiệp ước gói mì | Một phần | Còn người trụ, progress < 100, flag `hoi-nhin-doi-noi-day` |
 | Hẹn kỳ sau | Một phần | Còn người trụ, progress < 100 |
 
 Ending đã đạt được ghi vào Bộ sưu tập (nút ở màn đầu và màn kết), nhớ theo `id` trong localStorage của từng trình duyệt. Đổi `id` của ending là người chơi mất ô đã mở. Ending mới tự hiện thành ô "???".
