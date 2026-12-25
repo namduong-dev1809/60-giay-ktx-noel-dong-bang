@@ -1,6 +1,6 @@
 // Kiểm tra content JSON. Dùng chung cho `npm run validate:content` và lúc game load.
 import { blocked, reachable, sees } from "./scavengeSim.ts";
-import { FLOORS, RESOURCES, STATS, STREAKS } from "./types.ts";
+import { FLOORS, LOCKED_OUT, RESOURCES, STATS, STREAKS } from "./types.ts";
 import type { Balance, Content, Room } from "./types.ts";
 
 export const CONTENT_FILES = ["items", "events", "endings", "balance", "room", "quiet", "opening"] as const;
@@ -8,7 +8,7 @@ export type RawContent = Record<(typeof CONTENT_FILES)[number], unknown>;
 type Obj = Record<string, unknown>;
 
 const OPS = ["<", "<=", "==", ">=", ">"];
-const VARS = ["day", "progress", "aliveCount", ...RESOURCES.map((r) => `res.${r}`), ...STATS.map((s) => `min.${s}`)];
+const VARS = ["day", "progress", "aliveCount", "sickDown", ...RESOURCES.map((r) => `res.${r}`), ...STATS.map((s) => `min.${s}`)];
 const MODIFIERS = ["warmthDecay"];
 const ID = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 
@@ -58,7 +58,7 @@ export function validateContent(raw: RawContent): { errors: string[]; warnings: 
   };
 
   // ----- Balance trước, vì các file khác cần giới hạn của nó -----
-  const b = obj(raw.balance, "balance", ["statMax", "progressMax", "scavenge", "characters", "decay", "rationGain", "heat", "work", "expedition", "cold", "quietChance", "eventCooldown", "submitFrom", "grudgeChance", "effectLimits"]);
+  const b = obj(raw.balance, "balance", ["statMax", "progressMax", "scavenge", "characters", "decay", "rationGain", "heat", "work", "expedition", "sick", "signal", "cold", "quietChance", "eventCooldown", "submitFrom", "grudgeChance", "effectLimits"]);
   num(b.grudgeChance, "balance.grudgeChance", 0, 1);
   num(b.quietChance, "balance.quietChance", 0, 1);
   int(b.eventCooldown, "balance.eventCooldown", 1);
@@ -83,6 +83,16 @@ export function validateContent(raw: RawContent): { errors: string[]; warnings: 
   const cold = obj(b.cold, "balance.cold", ["everyDays", "max"]);
   int(cold.everyDays, "balance.cold.everyDays", 1);
   num(cold.max, "balance.cold.max", 0);
+  const sk = obj(b.sick, "balance.sick", ["cureItem", "careNights", "decay", "coldBelow", "coldChance", "tripChance", "spreadBelow", "spreadChance"]);
+  numbers(sk.decay, "balance.sick.decay", STATS);
+  for (const k of ["coldBelow", "spreadBelow"]) num(sk[k], `balance.sick.${k}`, 0, statMax);
+  for (const k of ["coldChance", "tripChance", "spreadChance"]) num(sk[k], `balance.sick.${k}`, 0, 1);
+  const sig = obj(b.signal, "balance.signal", ["event", "days", "text"]);
+  str(sig.text, "balance.signal.text");
+  for (const [v, at] of [[sk.careNights, "balance.sick.careNights"], [sig.days, "balance.signal.days"]] as const) {
+    const o = obj(v, at, ["min", "max"]);
+    int(o.max, `${at}.max`, int(o.min, `${at}.min`, 1));
+  }
   numbers(b.effectLimits, "balance.effectLimits", ["resource", "stat", "progress"]);
   const limits = (b.effectLimits ?? {}) as Balance["effectLimits"];
 
@@ -90,6 +100,9 @@ export function validateContent(raw: RawContent): { errors: string[]; warnings: 
   const eventIds = ids(raw.events, "events");
   const charIds = ids(b.characters, "balance.characters");
   ids(raw.endings, "endings");
+
+  ref(sk.cureItem, itemIds, "item", "balance.sick.cureItem");
+  ref(sig.event, eventIds, "event", "balance.signal.event");
 
   for (const [i, v] of list(b.characters, "balance.characters", 1).entries()) {
     const at = `balance.characters[${i}]`;
@@ -105,15 +118,15 @@ export function validateContent(raw: RawContent): { errors: string[]; warnings: 
 
   // ----- Condition và Effect -----
   const flagsRead = new Map<string, string>();
-  const flagsSet = new Map<string, string>();
+  const flagsSet = new Map<string, string>([[LOCKED_OUT, "engine"]]);
   const chains = new Map<string, string[]>(); // event -> các event nó hẹn
 
   const itemUses = new Map<string, number>(); // item -> số điều kiện hasItem đòi có nó
 
   const condition = (v: unknown, at: string, negated = false): void => {
-    const o = obj(v, at, ["var", "op", "value", "hasItem", "flag", "alive", "streak", "who", "days", "not", "any"]);
-    const kinds = ["var", "hasItem", "flag", "alive", "streak", "not", "any"].filter((k) => k in o);
-    if (kinds.length !== 1) return fail(at, "phải có đúng một trong: var, hasItem, flag, alive, streak, not, any");
+    const o = obj(v, at, ["var", "op", "value", "hasItem", "flag", "alive", "sick", "streak", "who", "days", "not", "any"]);
+    const kinds = ["var", "hasItem", "flag", "alive", "sick", "streak", "not", "any"].filter((k) => k in o);
+    if (kinds.length !== 1) return fail(at, "phải có đúng một trong: var, hasItem, flag, alive, sick, streak, not, any");
     if (kinds[0] !== "var" && ("op" in o || "value" in o)) fail(at, "op và value chỉ đi với var");
     if (kinds[0] !== "streak" && ("who" in o || "days" in o)) fail(at, "who và days chỉ đi với streak");
     if ("hasItem" in o) {
@@ -122,6 +135,7 @@ export function validateContent(raw: RawContent): { errors: string[]; warnings: 
     }
     else if ("flag" in o) flagsRead.set(str(o.flag, `${at}.flag`), at);
     else if ("alive" in o) ref(o.alive, charIds, "nhân vật", `${at}.alive`);
+    else if ("sick" in o) ref(o.sick, charIds, "nhân vật", `${at}.sick`);
     else if ("streak" in o) {
       oneOf(o.streak, STREAKS, `${at}.streak`);
       ref(o.who, charIds, "nhân vật", `${at}.who`);
@@ -131,7 +145,7 @@ export function validateContent(raw: RawContent): { errors: string[]; warnings: 
     else {
       oneOf(o.var, VARS, `${at}.var`);
       oneOf(o.op, OPS, `${at}.op`);
-      const max = o.var === "aliveCount" ? charIds.size : o.var === "progress" ? progressMax : String(o.var).startsWith("min.") ? statMax : Infinity;
+      const max = o.var === "aliveCount" || o.var === "sickDown" ? charIds.size : o.var === "progress" ? progressMax : String(o.var).startsWith("min.") ? statMax : Infinity;
       num(o.value, `${at}.value`, 0, max);
     }
   };
@@ -146,19 +160,20 @@ export function validateContent(raw: RawContent): { errors: string[]; warnings: 
     const guards = scopes.flatMap((x) => (Array.isArray(x) ? (x as (Obj | null)[]) : []));
     if (guards.some((g) => g?.var === "aliveCount" && (g.op === ">=" || g.op === "==") && g.value === charIds.size)) return;
     const missing = (Array.isArray(b.characters) ? (b.characters as (Obj | null)[]) : []).filter(
-      (ch) => typeof ch?.name === "string" && new RegExp(`(?<!\\p{L})${ch.name}(?!\\p{L})`, "u").test(String(text)) && !guards.some((g) => g?.alive === ch.id || g?.who === ch.id),
+      (ch) => typeof ch?.name === "string" && new RegExp(`(?<!\\p{L})${ch.name}(?!\\p{L})`, "u").test(String(text)) && !guards.some((g) => g?.alive === ch.id || g?.who === ch.id || g?.sick === ch.id),
     );
     if (missing.length) warnings.push(`${at}: nhắc ${missing.map((ch) => ch!.name).join(", ")} mà thiếu alive: "${String(text)}"`);
   };
 
   const EFFECT_KEYS: Record<string, string[]> = {
-    resource: ["resource", "delta"], stat: ["stat", "target", "delta"], progress: ["delta"],
+    resource: ["resource", "delta"], stat: ["stat", "target", "delta"], progress: ["delta"], submit: [], sick: ["target"],
     addItem: ["item"], removeItem: ["item", "broken"], setFlag: ["flag", "value"], scheduleEvent: ["event", "inDays"], sendOut: ["who", "days", "gear"],
   };
   /** Món mang theo phải có trip trong items. */
   const gear = (v: unknown, at: string): void => {
     if (!(Array.isArray(raw.items) ? (raw.items as (Obj | null)[]) : []).some((x) => x?.id === v && x?.trip)) fail(at, `"${String(v)}" không phải món mang theo được (items thiếu trip)`);
   };
+  let submits = false;
   const effect = (v: unknown, at: string, from: string | null): void => {
     const type = String((v as Obj | null)?.type);
     if (!Object.hasOwn(EFFECT_KEYS, type)) return oneOf(type, Object.keys(EFFECT_KEYS), `${at}.type`);
@@ -168,12 +183,17 @@ export function validateContent(raw: RawContent): { errors: string[]; warnings: 
       int(o.delta, `${at}.delta`, -limits.resource, limits.resource);
     } else if (type === "stat") {
       oneOf(o.stat, STATS, `${at}.stat`);
-      num(o.delta, `${at}.delta`, -limits.stat, limits.stat);
+      num(o.delta, `${at}.delta`, -limits.stat, from === null ? 0 : limits.stat); // đi ra ngoài không bao giờ khoẻ lên
       if (o.target === "actor") {
         if (from !== null) fail(`${at}.target`, `"actor" chỉ dùng trong expedition`);
       } else if (o.target !== "all") ref(o.target, charIds, "nhân vật", `${at}.target`);
     } else if (type === "progress") num(o.delta, `${at}.delta`, -limits.progress, limits.progress);
-    else if (type === "addItem" || type === "removeItem") {
+    else if (type === "submit") {
+      if (from === sig.event) submits = true;
+      else fail(at, "submit chỉ dùng trong event của balance.signal");
+    } else if (type === "sick") {
+      if (from !== null || o.target !== "actor") fail(at, 'sick chỉ dùng trong expedition với target "actor"');
+    } else if (type === "addItem" || type === "removeItem") {
       ref(o.item, itemIds, "item", `${at}.item`);
       if ((raw.items as Obj[]).find?.((x) => x?.id === o.item)?.kind === "supply") fail(`${at}.item`, `"${String(o.item)}" là supply, dùng effect resource`);
       if ("broken" in o && o.broken !== true) fail(`${at}.broken`, "chỉ nhận true");
@@ -201,6 +221,7 @@ export function validateContent(raw: RawContent): { errors: string[]; warnings: 
     if (sent.length > 1) fail(at, "mỗi kết quả chỉ được có một sendOut");
     if (!guards.some((g) => g?.var === "aliveCount" && (g.op === ">=" || g.op === "==") && Number(g.value) >= 2)) fail(at, "sendOut cần điều kiện aliveCount >= 2 ở event, lựa chọn hoặc kết quả");
     for (const e of sent) if (!guards.some((g) => g?.alive === e!.who || g?.who === e!.who)) fail(at, `sendOut "${String(e!.who)}" cần điều kiện alive của người này`);
+    for (const e of sent) if (!guards.some((g) => (g?.not as Obj | undefined)?.sick === e!.who)) fail(at, `sendOut "${String(e!.who)}" cần điều kiện not sick của người này`);
   };
   const outcome = (o: Obj, at: string, from: string | null): void => {
     num(o.weight, `${at}.weight`, 0.001);
@@ -285,10 +306,11 @@ export function validateContent(raw: RawContent): { errors: string[]; warnings: 
   }
 
   // ----- Expedition -----
-  const ex = obj(b.expedition, "balance.expedition", ["maxAway", "warmthCost", "days", "roadDecay", "roadFloor", "loot", "outcomes"]);
+  const ex = obj(b.expedition, "balance.expedition", ["maxAway", "warmthCost", "days", "bareRisk", "roadDecay", "roadFloor", "loot", "outcomes"]);
   int(ex.maxAway, "balance.expedition.maxAway", 0);
   const trip = obj(ex.days, "balance.expedition.days", ["min", "max"]);
   int(trip.max, "balance.expedition.days.max", int(trip.min, "balance.expedition.days.min", 1));
+  num(ex.bareRisk, "balance.expedition.bareRisk", 0);
   num(ex.roadDecay, "balance.expedition.roadDecay", 0);
   num(ex.roadFloor, "balance.expedition.roadFloor", 1, statMax); // 0 thì có người gục giữa đường
   const loot = obj(ex.loot, "balance.expedition.loot", ["perDay", "weights", "fadeFrom", "fadePerDay", "min"]);
@@ -336,9 +358,10 @@ export function validateContent(raw: RawContent): { errors: string[]; warnings: 
   // ----- Endings -----
   const endings = list(raw.endings, "endings", 1).map((v, i) => {
     const at = `endings[${i}] ${String((v as Obj | null)?.id)}`;
-    const o = obj(v, at, ["id", "title", "text", "result", "priority", "conditions"]);
+    const o = obj(v, at, ["id", "title", "text", "hint", "result", "priority", "conditions"]);
     str(o.title, `${at}.title`);
     str(o.text, `${at}.text`);
+    str(o.hint, `${at}.hint`);
     oneOf(o.result, ["win", "partial", "lose"], `${at}.result`);
     return { at, priority: num(o.priority, `${at}.priority`), free: conditions(o.conditions, `${at}.conditions`) === 0 };
   });
@@ -356,7 +379,8 @@ export function validateContent(raw: RawContent): { errors: string[]; warnings: 
     const n = itemUses.get(id) ?? 0;
     if (n < 2) warnings.push(`items ${id}: đồ lạ mới có ${n} chỗ dùng (hasItem), cần ít nhất 2`);
   }
-  const live = new Set([...roots, ...(chains.get("") ?? [])]);
+  if (!submits) fail("balance.signal.event", "event này phải có lựa chọn mang effect submit, nếu không thì không thắng được");
+  const live = new Set([...roots, String(sig.event), ...(chains.get("") ?? [])]);
   for (const id of live) for (const next of chains.get(id) ?? []) live.add(next); // Set duyệt cả phần tử vừa thêm
   for (const id of scheduledOnly) if (!live.has(id)) fail(`events ${id}`, "chain đứt: không event nào chạy được dẫn tới event này");
 

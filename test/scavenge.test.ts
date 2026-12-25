@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { blocked, grab, lightAt, moveSlide, nearest, newScavenge, reachable, sees, speedOf, step } from "../src/scavengeSim.ts";
+import { atDoor, blocked, grab, lightAt, moveSlide, nearest, newScavenge, reachable, sees, speedOf, step } from "../src/scavengeSim.ts";
 import { realContent } from "./content.ts";
 import type { Content } from "../src/types.ts";
 
@@ -128,4 +128,11 @@ test("đồ lạ không đổi số lượng hay vị trí của đồ thường
     const odd = new Set(oddIds(c));
     assert.deepEqual(newScavenge(c, seed).loot.filter((l) => !odd.has(l.item)), newScavenge(none, seed).loot);
   }
+});
+
+test("đứng sát cửa lúc hết giờ là kịp, đứng xa là kẹt ngoài", () => {
+  const g = newScavenge(c, 7), { door } = c.room;
+  const at = (dx: number) => atDoor({ ...g, pos: { x: door.x + door.w + dx, y: door.y + door.h / 2 } }, c);
+  assert.ok(at(-10) && at(c.balance.scavenge.pickupRadius));
+  assert.ok(!at(c.balance.scavenge.pickupRadius + hit.w));
 });

@@ -10,7 +10,7 @@ Game web 2D chơi một mình, tiếng Việt, lấy cảm hứng từ "60 Secon
 
 ## Cách chơi
 
-**Phase 1, vơ đồ trong 60 giây.** Cầm đèn pin mò trong bóng tối, tay ôm tối đa 4 slot, ôm càng nhiều chạy càng chậm. Đồ mang về tới thảm PHÒNG KTX mới tính, đồ còn trên tay lúc hết giờ thì mất.
+**Phase 1, vơ đồ trong 60 giây.** Cầm đèn pin mò trong bóng tối, tay ôm tối đa 4 slot, ôm càng nhiều chạy càng chậm. Đồ mang về tới thảm PHÒNG KTX mới tính. Hết giờ mà chưa đứng ở cửa phòng là kẹt ngoài, thua luôn.
 
 ![Phase 1: đèn pin rọi trong khu sinh hoạt chung tối om](docs/vo-do.jpg)
 
@@ -19,7 +19,9 @@ Game web 2D chơi một mình, tiếng Việt, lấy cảm hứng từ "60 Secon
 - Pin vừa để sưởi vừa để làm đồ án, nên đêm nào cũng phải chọn.
 - Không có laptop thì không làm đồ án được.
 - Cử một người ra ngoài kiếm đồ, mang theo được một món. Món đó giúp chuyến đi nhưng có thể hỏng hoặc mất.
-- Đồ án từ 50% là nộp dở được. Càng để lâu trời càng lạnh và đồ càng khó kiếm.
+- Để lạnh quá hoặc dầm tuyết là ốm. Người ốm chỉ nằm nghỉ, phải có túi sưởi hoặc thuốc mới khỏi.
+- Xong đồ án vẫn phải trụ thêm vài ngày chờ có sóng, và chừa một cục pin để nộp.
+- Đồ án từ 50% là được chốt bản dở. Càng để lâu trời càng lạnh và đồ càng khó kiếm.
 
 ![Phase 2: trang Sự kiện trong sổ tay, mỗi lựa chọn có nhãn giá](docs/so-tay.jpg)
 
@@ -27,7 +29,7 @@ Căn phòng thay đổi theo ván chơi: vỏ mì, chai rỗng và đồ hỏng 
 
 ![Phòng KTX ngày 9: laptop bốc khói, áo mưa rách, vỏ mì và chai rỗng](docs/phong.jpg)
 
-Hiện có 53 sự kiện và 12 ending, ending đã mở nằm trong Bộ sưu tập. Ván đang chơi tự lưu trong trình duyệt từ Phase 2.
+Phiên bản hiện tại: V1.0.0, xem [CHANGELOG.md](CHANGELOG.md). Hiện có 55 sự kiện và 19 ending, ending chưa mở có gợi ý trong Bộ sưu tập. Ván đang chơi tự lưu trong trình duyệt từ Phase 2.
 
 ![Màn kết: ending "Phòng tối" sau 18 ngày](docs/man-ket.jpg)
 

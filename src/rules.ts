@@ -1,6 +1,6 @@
 // Luật chơi Phase 2. Không đụng DOM, không có hằng số cân bằng: mọi con số lấy từ balance.json.
 // Hàm export nhận state và trả state mới, không sửa state truyền vào.
-import { RESOURCES, STATS } from "./types.ts";
+import { LOCKED_OUT, RESOURCES, STATS } from "./types.ts";
 import type { Change, Condition, Conditions, Content, DayAction, DayPlan, Effect, Ending, GameEvent, GameState, ItemId, JournalEntry, ModifierId, Survivor, Trip } from "./types.ts";
 
 export function newGame(c: Content, seed: number): GameState {
@@ -11,12 +11,13 @@ export function newGame(c: Content, seed: number): GameState {
     items: [],
     wrecks: [],
     used: { food: 0, water: 0, power: 0 },
-    survivors: c.balance.characters.map((ch) => ({ id: ch.id, stats: { ...ch.start }, collapsed: false, streaks: { hungry: 0, work: 0 }, away: null })),
+    survivors: c.balance.characters.map((ch) => ({ id: ch.id, stats: { ...ch.start }, collapsed: false, sick: null, streaks: { hungry: 0, work: 0 }, away: null })),
     progress: 0,
     flags: {},
     scheduled: [],
     lastSeen: {},
     currentEvent: null,
+    arriving: [],
     journal: [],
     ending: null,
     rngState: seed | 0,
@@ -47,6 +48,7 @@ export function check(cond: Condition, s: GameState): boolean {
   if ("hasItem" in cond) return s.items.includes(cond.hasItem);
   if ("flag" in cond) return s.flags[cond.flag] === true;
   if ("alive" in cond) return home(s).some((x) => x.id === cond.alive);
+  if ("sick" in cond) return home(s).some((x) => x.id === cond.sick && x.sick);
   if ("streak" in cond) return home(s).some((x) => x.id === cond.who && x.streaks[cond.streak] >= cond.days);
   const a = readVar(cond.var, s);
   switch (cond.op) {
@@ -63,6 +65,7 @@ export const checkAll = (conds: Conditions, s: GameState): boolean => conds.ever
 function readVar(name: Extract<Condition, { var: unknown }>["var"], s: GameState): number {
   if (name === "day" || name === "progress") return s[name];
   if (name === "aliveCount") return home(s).length;
+  if (name === "sickDown") return s.survivors.filter((x) => x.collapsed && x.sick).length;
   const res = RESOURCES.find((r) => name === `res.${r}`);
   if (res) return s.resources[res];
   const stat = STATS.find((x) => name === `min.${x}`)!;
@@ -81,11 +84,13 @@ function applyEffects(s: GameState, effects: Effect[], c: Content, actor?: Survi
       case "setFlag": s.flags[e.flag] = e.value; break;
       case "scheduleEvent": s.scheduled.push({ event: e.event, day: s.day + e.inDays }); break;
       case "sendOut": {
-        // Người cuối cùng ở phòng không bao giờ bị đẩy đi.
-        const x = home(s).length >= 2 ? home(s).find((y) => y.id === e.who) : undefined;
+        // Người cuối cùng ở phòng và người ốm không bao giờ bị đẩy đi.
+        const x = home(s).length >= 2 ? home(s).find((y) => y.id === e.who && !y.sick) : undefined;
         if (x) leave(s, x, e.days, c, e.gear), (x.away!.errand = true);
         break;
       }
+      case "sick": if (actor && !actor.sick) actor.sick = { left: between(s, c.balance.sick.careNights) }; break;
+      case "submit": break; // choose() lo, sau khi mọi effect khác đã xong
       case "stat":
         for (const x of home(s)) if (e.target === "all" || x.id === (e.target === "actor" ? actor?.id : e.target)) x.stats[e.stat] += e.delta;
         break;
@@ -151,6 +156,7 @@ function finish(s: GameState, c: Content): GameState {
 
 function drawEvent(s: GameState, c: Content): void {
   if (!home(s).length) return; // phòng trống
+  awaitSignal(s, c);
   const rested = (e: GameEvent) => e.trigger.type === "scheduled" || !(e.id in s.lastSeen) || s.day - s.lastSeen[e.id]! >= c.balance.eventCooldown;
   const usable = (e: GameEvent) => rested(e) && checkAll(e.conditions, s);
   const due = s.scheduled.filter((x) => x.day <= s.day).map((x) => c.events.find((e) => e.id === x.event)!).filter(usable);
@@ -165,6 +171,15 @@ function drawEvent(s: GameState, c: Content): void {
   else quietDay(s, c);
 }
 
+/** Xong bài thì hẹn ngày có sóng. Lỡ một đợt sóng thì hẹn đợt sau. */
+function awaitSignal(s: GameState, c: Content): void {
+  const { event, days, text } = c.balance.signal;
+  if (s.progress < c.balance.progressMax || s.scheduled.some((x) => x.event === event)) return;
+  s.scheduled.unshift({ event, day: s.day + between(s, days) }); // đứng đầu để không bị event hẹn khác đẩy lùi
+  if (!(event in s.lastSeen)) log(s, text, s.day);
+}
+const between = (s: GameState, { min, max }: { min: number; max: number }): number => min + Math.floor(random(s) * (max - min + 1));
+
 /** Ghi một câu cho ngày yên bình, tránh lặp câu vừa dùng gần đây. */
 function quietDay(s: GameState, c: Content): void {
   const recent = new Set(s.journal.slice(-60).map((j) => j.text));
@@ -172,6 +187,14 @@ function quietDay(s: GameState, c: Content): void {
   const fresh = lines.filter((q) => !recent.has(q.text));
   const line = pickWeighted(s, fresh.length ? fresh : lines, () => 1);
   if (line) log(s, line.text, s.day);
+}
+
+/** Hết Phase 1 mà người đi vơ đồ chưa về tới cửa: ván kết thúc ngay. */
+export function lockedOut(prev: GameState, c: Content): GameState {
+  const s = structuredClone(prev);
+  s.flags[LOCKED_OUT] = true;
+  s.survivors[0]!.away = { days: 1, left: 1 }; // người chơi điều khiển nhân vật đầu tiên
+  return finish(s, c);
 }
 
 /** Hết Phase 1: đưa đồ đã cất vào kho và mở ngày 1. */
@@ -188,6 +211,13 @@ export function startJournal(prev: GameState, stored: ItemId[], c: Content): Gam
   return s;
 }
 
+/** Phòng như thể đã trừ những gì event hôm nay sẽ lấy: đồ đã hứa đưa đi thì đêm nay không dùng được nữa. */
+function owed(s: GameState, c: Content): GameState {
+  const t = structuredClone(s);
+  applyEffects(t, s.arriving.filter((e) => e.type === "stat" || e.type === "removeItem" || (e.type === "resource" && e.delta < 0)), c);
+  return t;
+}
+
 export function choose(prev: GameState, choiceId: string, c: Content): GameState {
   const s = structuredClone(prev);
   const ev = c.events.find((e) => e.id === s.currentEvent);
@@ -196,10 +226,18 @@ export function choose(prev: GameState, choiceId: string, c: Content): GameState
   const out = pickWeighted(s, choice.outcomes.filter((o) => checkAll(o.conditions ?? [], s)), (o) => o.weight)!;
   s.currentEvent = null;
   const entry = log(s, `${ev.title}: ${out.text}`);
-  applyEffects(s, out.effects, c);
+  // Được mất gì thì sáng mai mới tính. Nộp bài thì xong luôn; người bị đẩy ra ngoài thì chịu chỉ số trước khi đi.
+  const has = (type: Effect["type"]) => out.effects.some((e) => e.type === type);
+  const waits = (e: Effect) => !has("submit") && (["resource", "progress", "addItem", "removeItem"].includes(e.type) || (e.type === "stat" && !has("sendOut")));
+  s.arriving = out.effects.filter(waits);
+  applyEffects(s, out.effects.filter((e) => !waits(e)), c);
   settle(s, c);
-  entry.changes = diff(prev, s);
-  return alive(s).length ? s : finish(s, c);
+  const later = structuredClone(s);
+  applyEffects(later, s.arriving, c);
+  settle(later, c);
+  entry.changes = diff(prev, later);
+  if (!alive(s).length) return finish(s, c);
+  return out.effects.some((e) => e.type === "submit") ? handIn(s, c) : s;
 }
 
 export function planCost(s: GameState, plan: DayPlan, c: Content): GameState["resources"] {
@@ -215,11 +253,18 @@ export function planCost(s: GameState, plan: DayPlan, c: Content): GameState["re
 export function planError(s: GameState, plan: DayPlan, c: Content): string | null {
   const cost = planCost(s, plan, c);
   const label = { food: "mì", water: "nước", power: "pin" };
-  for (const r of RESOURCES) if (cost[r] > s.resources[r]) return `Không đủ ${label[r]}: cần ${cost[r]}, còn ${s.resources[r]}.`;
+  const left = owed(s, c);
+  for (const r of RESOURCES) if (cost[r] > left.resources[r]) return `Không đủ ${label[r]}: cần ${cost[r]}, còn ${left.resources[r]}${left.resources[r] < s.resources[r] ? " (đã trừ phần của chuyện hôm nay)" : ""}.`;
   const actions = home(s).map((x) => plan.survivors[x.id]!.action);
   if (actions.includes("work") && !s.items.includes(c.balance.work.requiresItem)) return "Không có laptop nên không làm đồ án được.";
   for (const p of home(s).map((x) => plan.survivors[x.id]!))
-    if (p.action === "expedition" && p.gear && (!s.items.includes(p.gear) || !tripOf(c, p.gear))) return "Món định mang theo không còn trong phòng.";
+    if (p.action === "expedition" && p.gear && (!left.items.includes(p.gear) || !tripOf(c, p.gear))) return "Món định mang theo không còn trong phòng.";
+  for (const x of home(s)) {
+    const p = plan.survivors[x.id]!;
+    if (x.sick && p.action !== "rest") return `${nameOf(c, x.id)} đang ốm, chỉ nằm nghỉ được.`;
+    if (p.medicine && (!x.sick || !s.items.includes(c.balance.sick.cureItem))) return "Không có thuốc, hoặc người này không ốm.";
+  }
+  if (home(s).filter((x) => plan.survivors[x.id]!.medicine).length > 1) return "Chỉ còn đủ thuốc cho một người.";
   const { maxAway } = c.balance.expedition;
   if (actions.includes("expedition") && actions.filter((a) => a === "expedition").length + alive(s).length - home(s).length > maxAway) return `Cùng lúc chỉ ${maxAway} người được ra ngoài.`;
   return null;
@@ -240,19 +285,27 @@ export function nightCold(s: GameState, c: Content): number {
 }
 
 /**
- * Kế hoạch điền sẵn: ai sắp kiệt sức thì được ăn, uống, sưởi; ai hôm qua làm đồ án thì làm tiếp.
+ * Kế hoạch điền sẵn: ai sắp kiệt sức hoặc đang ốm thì được ăn, uống, sưởi; ai hôm qua làm đồ án thì làm tiếp.
  * Đủ để bấm thẳng qua một ngày yên bình, người chơi vẫn sửa được.
  */
-export function suggestPlan(s: GameState, c: Content, yesterday?: DayPlan): DayPlan {
+export function suggestPlan(now: GameState, c: Content, yesterday?: DayPlan): DayPlan {
+  const s = owed(now, c);
   const b = c.balance;
   const plan: DayPlan = { heat: false, survivors: Object.fromEntries(s.survivors.map((x) => [x.id, { eat: false, drink: false, action: "rest" as DayAction }])) };
   const need = (k: "satiety" | "hydration") => home(s).filter((x) => x.stats[k] - b.decay[k] < b.work.tiredBelow).sort((x, y) => x.stats[k] - y.stats[k]);
   need("satiety").slice(0, s.resources.food).forEach((x) => (plan.survivors[x.id]!.eat = true));
   need("hydration").slice(0, s.resources.water).forEach((x) => (plan.survivors[x.id]!.drink = true));
-  plan.heat = s.resources.power >= b.heat.powerCost && home(s).some((x) => x.stats.warmth - nightCold(s, c) < b.work.tiredBelow);
+  for (const x of home(s).filter((y) => y.sick)) { // người ốm phải được ăn hoặc uống mới đỡ
+    const p = plan.survivors[x.id]!, left = planCost(s, plan, c);
+    const food = s.resources.food - left.food, water = s.resources.water - left.water;
+    if (p.eat || p.drink || food + water <= 0) continue;
+    if (food > 0 && (water <= 0 || x.stats.satiety < x.stats.hydration)) p.eat = true;
+    else p.drink = true;
+  }
+  plan.heat = s.resources.power >= b.heat.powerCost && home(s).some((x) => x.sick || x.stats.warmth - nightCold(s, c) < b.work.tiredBelow);
   const spare = s.resources.power - (plan.heat ? b.heat.powerCost : 0);
   if (s.progress < b.progressMax && spare >= b.work.powerCost && s.items.includes(b.work.requiresItem))
-    for (const x of home(s)) if (yesterday ? yesterday.survivors[x.id]?.action === "work" : x.streaks.work > 0) plan.survivors[x.id]!.action = "work";
+    for (const x of home(s)) if (x.sick) continue; else if (yesterday ? yesterday.survivors[x.id]?.action === "work" : x.streaks.work > 0) plan.survivors[x.id]!.action = "work";
   return plan;
 }
 
@@ -274,6 +327,9 @@ export function endDay(prev: GameState, plan: DayPlan, c: Content): GameState {
 /** Thứ tự các bước theo SPEC mục 2. */
 function night(s: GameState, plan: DayPlan, c: Content): void {
   const b = c.balance;
+  const stats = (e: Effect) => e.type === "stat";
+  applyEffects(s, s.arriving.filter(stats), c); // trước khi có ai rời phòng
+  for (const x of home(s)) for (const k of STATS) x.stats[k] = Math.min(b.statMax, x.stats[k]);
   const team = home(s).map((x) => ({ x, p: plan.survivors[x.id]! }));
 
   if (team.length) {
@@ -284,7 +340,9 @@ function night(s: GameState, plan: DayPlan, c: Content): void {
     const who = team.filter((t) => pick(t.p)).map((t) => nameOf(c, t.x.id));
     return who.length ? [`${label}: ${who.join(", ")}.`] : [];
   };
-  const did = [...names("Ăn mì", (p) => p.eat), ...names("Uống nước", (p) => p.drink), ...names("Làm đồ án", (p) => p.action === "work"), ...(plan.heat && team.length ? ["Cả phòng bật túi sưởi."] : [])];
+  const did = [...names("Ăn mì", (p) => p.eat), ...names("Uống nước", (p) => p.drink), ...names("Làm đồ án", (p) => p.action === "work"), ...names("Uống thuốc cảm", (p) => p.medicine === true), ...(plan.heat && team.length ? ["Cả phòng bật túi sưởi."] : [])];
+  const cured = team.find((t) => t.p.medicine)?.x;
+  if (cured) drop(s, b.sick.cureItem);
 
   for (const { x, p } of team) {
     if (p.eat) x.stats.satiety = Math.min(b.statMax, x.stats.satiety + b.rationGain.food);
@@ -306,14 +364,13 @@ function night(s: GameState, plan: DayPlan, c: Content): void {
   }
   if (did.length) {
     const cost = planCost(s, plan, c);
-    log(s, did.join(" ")).changes = [...RESOURCES.map((r) => ({ what: r, delta: -cost[r] })), { what: "progress", delta: s.progress - start }].filter((x) => x.delta);
+    log(s, did.join(" ")).changes = [...RESOURCES.map((r) => ({ what: r, delta: -cost[r] })), { what: "progress", delta: s.progress - start }, { what: b.sick.cureItem, delta: cured ? -1 : 0 }].filter((x) => x.delta);
   }
 
   const cold = nightCold(s, c);
   for (const { x, p } of team) {
     if (p.action === "expedition") {
-      const { min, max } = b.expedition.days;
-      const days = min + Math.floor(random(s) * (max - min + 1));
+      const days = between(s, b.expedition.days);
       const gear = c.items.find((it) => it.id === p.gear);
       leave(s, x, days, c, p.gear);
       log(s, `${nameOf(c, x.id)} ra ngoài kiếm đồ${gear ? `, mang theo ${low(gear.name)}` : ""}, hẹn vài hôm nữa về.`);
@@ -322,6 +379,7 @@ function night(s: GameState, plan: DayPlan, c: Content): void {
     x.stats.satiety -= b.decay.satiety;
     x.stats.hydration -= b.decay.hydration;
     x.stats.warmth -= cold;
+    if (x.sick && x !== cured) for (const k of STATS) x.stats[k] -= b.sick.decay[k];
   }
 
   for (const x of alive(s)) {
@@ -330,6 +388,28 @@ function night(s: GameState, plan: DayPlan, c: Content): void {
     if (--x.away.left <= 0) comeBack(s, x, c);
   }
   settle(s, c);
+  applyEffects(s, s.arriving.filter((e) => !stats(e)), c);
+  s.arriving = [];
+  health(s, plan, team.map((t) => t.x).filter((x) => !x.away && !x.collapsed), c);
+}
+
+/** Cuối đêm: người ốm được chăm đủ thì đỡ dần, người khoẻ mà lạnh quá thì đổ bệnh. */
+function health(s: GameState, plan: DayPlan, team: Survivor[], c: Content): void {
+  const b = c.balance.sick;
+  const carrier = team.some((x) => x.sick);
+  for (const x of team) {
+    const p = plan.survivors[x.id]!, name = nameOf(c, x.id), { warmth } = x.stats;
+    if (x.sick) {
+      if (p.medicine || ((p.eat || p.drink) && plan.heat && --x.sick.left <= 0)) (x.sick = null), log(s, `${name} hạ sốt, khỏi ốm rồi.`);
+    } else if (warmth < b.coldBelow && random(s) < b.coldChance) fallSick(s, x, c, `${name} lạnh quá, sáng dậy sốt và ho sù sụ.`);
+    else if (carrier && !plan.heat && warmth < b.spreadBelow && random(s) < b.spreadChance) fallSick(s, x, c, `Phòng lạnh ngắt, ${name} bị lây cảm.`);
+  }
+}
+
+function fallSick(s: GameState, x: Survivor, c: Content, text: string): void {
+  x.sick = { left: between(s, c.balance.sick.careNights) };
+  x.streaks.work = 0;
+  log(s, text);
 }
 
 /** Rời phòng, đêm đầu tiên tính ngay đêm nay. */
@@ -355,7 +435,7 @@ function comeBack(s: GameState, x: Survivor, c: Content): void {
   giveBack(s, x);
   const had = structuredClone(s);
   // Đi vì event thì lời dẫn của event đã kể lý do, không bốc thêm chuyện của chuyến expedition.
-  const out = errand ? undefined : pickWeighted(s, outcomes.filter((o) => (!o.gear || o.gear === gear) && checkAll(o.conditions, s)), (o) => o.weight * (o.noLoot ? (trip?.risk ?? 1) : 1))!;
+  const out = errand ? undefined : pickWeighted(s, outcomes.filter((o) => (!o.gear || o.gear === gear) && checkAll(o.conditions, s)), (o) => o.weight * (o.noLoot ? (gear ? (trip?.risk ?? 1) : c.balance.expedition.bareRisk) : 1))!;
   if (out) wear(x, c, () => applyEffects(s, out.effects, c, x));
   const amount = out?.noLoot ? 0 : days * loot.perDay * Math.max(loot.min, 1 - Math.max(0, s.day - loot.fadeFrom) * loot.fadePerDay) + (trip?.loot ?? 0);
   for (let n = Math.floor(amount) + (random(s) < amount % 1 ? 1 : 0); n > 0; n--) s.resources[pickWeighted(s, [...RESOURCES], (r) => loot.weights[r])!]++;
@@ -366,6 +446,7 @@ function comeBack(s: GameState, x: Survivor, c: Content): void {
     else if (roll < trip.breaks + trip.lost) drop(s, gear), (fate = ` ${name} rơi đâu mất dọc đường.`);
   }
   log(s, `${nameOf(c, x.id)} về sau ${days} ngày.${out ? ` ${out.text}` : ""}${fate}`).changes = diff(had, s);
+  if (!x.sick && !((trip?.warmth ?? 0) < 0) && random(s) < c.balance.sick.tripChance) fallSick(s, x, c, `${nameOf(c, x.id)} dầm gió tuyết về, người nóng hầm hập.`);
 }
 
 /** Người đi vắng về phòng, cất lại món mang theo. */
@@ -377,12 +458,15 @@ function giveBack(s: GameState, x: Survivor): void {
 
 const low = (name: string) => name.charAt(0).toLowerCase() + name.slice(1);
 
-export const canSubmit = (s: GameState, c: Content): boolean => s.phase === "journal" && !s.currentEvent && s.progress >= c.balance.submitFrom;
+export const canSubmit = (s: GameState, c: Content): boolean => s.phase === "journal" && !s.currentEvent && s.progress >= c.balance.submitFrom && s.progress < c.balance.progressMax;
 
-/** Người chơi tự bấm nộp bài. Chưa đủ progressMax thì chỉ ra ending một phần. */
+/** Người chơi tự chốt bản dở, chỉ ra ending một phần. Đủ progressMax thì phải chờ event có sóng. */
 export function submit(prev: GameState, c: Content): GameState {
   if (!canSubmit(prev, c)) throw new Error("Chưa nộp bài được");
-  const s = structuredClone(prev);
+  return handIn(structuredClone(prev), c);
+}
+
+function handIn(s: GameState, c: Content): GameState {
   for (const x of alive(s)) {
     if (!x.away) continue;
     giveBack(s, x);

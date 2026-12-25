@@ -45,7 +45,7 @@ const cases: [string, (c: any) => void, RegExp][] = [
   ["sai id trong điều kiện của kết quả", (c) => c.events[0].choices[0].outcomes.push({ weight: 1, text: "x", conditions: [{ hasItem: "meo" }], effects: [] }), /item "meo" không tồn tại/],
   ["grudge không có streak", (c) => (c.events[0].trigger = { type: "grudge", weight: 1 }), /ít nhất một điều kiện streak/],
   ["grudgeChance quá 1", (c) => (c.balance.grudgeChance = 60), /ngoài khoảng 0..1/],
-  ["đồ lạ rải hai cái", (c) => (c.items.at(-1).spawnCount = 2), /đồ lạ phải có/],
+  ["đồ lạ rải hai cái", (c) => (c.items.find((x: any) => x.oddity).spawnCount = 2), /đồ lạ phải có/],
   ["đồ lạ là supply", (c) => (c.items[0].oddity = true), /đồ lạ phải có/],
   ["thiếu đồ lạ để rải", (c) => (c.balance.scavenge.oddities = 9), /cần 9 món đồ lạ/],
   ["thiếu điểm đặt đồ lạ", (c) => (c.balance.scavenge.oddities = 4), /điểm nhưng items cần/],
@@ -101,7 +101,7 @@ test("nhắc tên mà thiếu alive: cảnh báo đúng chỗ, tính cả điề
 test("đồ lạ dưới 2 chỗ dùng: chỉ cảnh báo, điều kiện not không tính là dùng", () => {
   const warned = (conds: unknown[]) => {
     const r = run((c) => {
-      c.items.push({ ...c.items.at(-1), id: "do-thu" });
+      c.items.push({ ...c.items.find((x: any) => x.oddity), id: "do-thu" });
       c.events[0].choices[0].outcomes.push(...conds.map((x) => ({ weight: 1, text: "x", conditions: [x], effects: [] })));
     });
     assert.deepEqual(r.errors, []);

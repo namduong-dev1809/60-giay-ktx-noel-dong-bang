@@ -5419,6 +5419,11 @@
       },
       {
         "alive": "chan"
+      },
+      {
+        "not": {
+          "sick": "chan"
+        }
       }
     ],
     "choices": [
@@ -5517,6 +5522,11 @@
       },
       {
         "alive": "minh"
+      },
+      {
+        "not": {
+          "sick": "minh"
+        }
       }
     ],
     "choices": [
@@ -5632,6 +5642,11 @@
         "conditions": [
           {
             "alive": "nam"
+          },
+          {
+            "not": {
+              "sick": "nam"
+            }
           }
         ],
         "outcomes": [
@@ -5654,6 +5669,11 @@
         "conditions": [
           {
             "alive": "chan"
+          },
+          {
+            "not": {
+              "sick": "chan"
+            }
           }
         ],
         "outcomes": [
@@ -6008,6 +6028,11 @@
           },
           {
             "alive": "minh"
+          },
+          {
+            "not": {
+              "sick": "minh"
+            }
           }
         ],
         "outcomes": [
@@ -6072,6 +6097,164 @@
                 "delta": -5
               }
             ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "xin-thuoc-cam",
+    "title": "Tủ thuốc phòng cuối",
+    "text": "Tiếng ho trong phòng vọng ra tận hành lang. Bạn ở phòng cuối dãy gõ cửa, giơ lên hộp thuốc cảm còn nguyên vỉ: \"Nhà mình gửi lên từ đầu kỳ, có điều phòng mình cũng đang thiếu đồ.\"",
+    "trigger": {
+      "type": "random",
+      "weight": 5
+    },
+    "conditions": [
+      {
+        "any": [
+          {
+            "sick": "nam"
+          },
+          {
+            "sick": "minh"
+          },
+          {
+            "sick": "chan"
+          }
+        ]
+      },
+      {
+        "not": {
+          "hasItem": "thuoc-cam"
+        }
+      }
+    ],
+    "choices": [
+      {
+        "id": "doi-hai-binh-nuoc",
+        "text": "Đổi hai bình nước lấy hộp thuốc",
+        "conditions": [
+          {
+            "var": "res.water",
+            "op": ">=",
+            "value": 2
+          }
+        ],
+        "outcomes": [
+          {
+            "weight": 1,
+            "text": "Hai bình nước đi, hộp thuốc cảm về. Trên vỏ hộp ai đó ghi sẵn bằng bút bi: uống xong nhớ ngủ.",
+            "effects": [
+              {
+                "type": "resource",
+                "resource": "water",
+                "delta": -2
+              },
+              {
+                "type": "addItem",
+                "item": "thuoc-cam"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "doi-hai-goi-mi",
+        "text": "Đổi hai gói mì lấy hộp thuốc",
+        "conditions": [
+          {
+            "var": "res.food",
+            "op": ">=",
+            "value": 2
+          }
+        ],
+        "outcomes": [
+          {
+            "weight": 1,
+            "text": "Hai gói mì đổi được một hộp thuốc cảm. Bạn ấy còn dặn với theo là đừng uống lúc bụng đói.",
+            "effects": [
+              {
+                "type": "resource",
+                "resource": "food",
+                "delta": -2
+              },
+              {
+                "type": "addItem",
+                "item": "thuoc-cam"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "de-tu-khoi",
+        "text": "Thôi, ráng nằm nghỉ cho khỏi",
+        "conditions": [],
+        "outcomes": [
+          {
+            "weight": 1,
+            "text": "Cửa đóng lại, tiếng ho vẫn còn. Cả phòng nhìn nhau rồi nhìn sang cái túi sưởi.",
+            "effects": []
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "co-song-tro-lai",
+    "title": "Một vạch sóng",
+    "text": "Điện thoại đầu giường rung lên một cái rồi thôi. Góc màn hình hiện đúng một vạch sóng, xe cứu hộ đang kéo trạm phát lưu động qua cổng KTX. File đồ án nằm sẵn trong máy, chỉ có điều máy cần một cục pin mới trụ được tới lúc thanh upload chạy hết.",
+    "trigger": {
+      "type": "scheduled"
+    },
+    "conditions": [
+      {
+        "var": "progress",
+        "op": ">=",
+        "value": 100
+      }
+    ],
+    "choices": [
+      {
+        "id": "cam-pin-nop-bai",
+        "text": "Cắm pin, bấm nộp bài",
+        "conditions": [
+          {
+            "hasItem": "laptop"
+          },
+          {
+            "var": "res.power",
+            "op": ">=",
+            "value": 1
+          }
+        ],
+        "outcomes": [
+          {
+            "weight": 1,
+            "text": "Cả phòng nín thở nhìn thanh upload bò từng phần trăm. Vạch sóng chập chờn mấy lần rồi dòng chữ \"Đã nộp thành công\" hiện lên.",
+            "effects": [
+              {
+                "type": "resource",
+                "resource": "power",
+                "delta": -1
+              },
+              {
+                "type": "submit"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "cho-dot-song-sau",
+        "text": "Đành chờ đợt sóng sau",
+        "conditions": [],
+        "outcomes": [
+          {
+            "weight": 1,
+            "text": "Vạch sóng nhấp nháy thêm mấy phút rồi tắt hẳn. File đồ án vẫn nằm yên trong máy, chờ đợt sau.",
+            "effects": []
           }
         ]
       }

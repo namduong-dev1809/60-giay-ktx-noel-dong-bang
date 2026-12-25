@@ -55,7 +55,7 @@ test("không mang được món không có hoặc không dành để mang; nộp
   assert.ok(submit(away, c).items.includes("ao-mua"));
 });
 
-test("mang đồ hỗ trợ kiếm được nhiều hơn tay không; tay không 2 ngày về tầm 2-3 món", () => {
+test("mang đồ hỗ trợ kiếm được nhiều hơn tay không; tay không 2 ngày về chưa tới 2,5 món", () => {
   const c = realContent();
   c.balance.quietChance = 1;
   c.balance.expedition.days = { min: 2, max: 2 };
@@ -69,14 +69,21 @@ test("mang đồ hỗ trợ kiếm được nhiều hơn tay không; tay không 
     return sum / 800;
   };
   const empty = haul(), taped = haul("cuon-bang-keo");
-  assert.ok(empty >= 2 && empty <= 3.2, `tay không ${empty}`);
+  assert.ok(empty >= 1.3 && empty <= 2.5, `tay không ${empty}`);
   assert.ok(taped > empty + 0.7, `băng keo ${taped}`);
 });
 
 test("cho đi thì không để lại xác, làm hỏng thì có", () => {
   const c = realContent();
-  assert.deepEqual(choose(start(c, ["mu-noel"], "ong-gia-noel-phong-tro"), "tang-mu-cho-be", c).wrecks, []);
-  assert.deepEqual(choose(start(c, ["laptop"], "laptop-do-chung"), "bo-may-hong", c).wrecks, ["laptop"]);
+  const after = (item: string, event: string, choice: string) => {
+    const s = choose(start(c, [item], event), choice, c);
+    assert.deepEqual([s.items, s.wrecks], [[item], []], "hôm nay chưa mất");
+    const n = endDay(s, suggestPlan(s, c), c);
+    assert.ok(!n.items.includes(item));
+    return n.wrecks;
+  };
+  assert.deepEqual(after("mu-noel", "ong-gia-noel-phong-tro", "tang-mu-cho-be"), []);
+  assert.deepEqual(after("laptop", "laptop-do-chung", "bo-may-hong"), ["laptop"]);
 });
 
 test("vỏ rỗng đếm theo số đã dùng qua đêm", () => {
@@ -106,7 +113,7 @@ test("nhãn biến động là số thật, ai đổi khác nhau thì ghi tên",
   assert.deepEqual(labels(choose(s, "doi-hai-goi-mi", c)), ["-2 Mì", "+1 Laptop"]);
   assert.deepEqual(labels(choose(s, "tra-cong", c)), ["+1 Laptop", "-12 Đủ nước", "-12 Ấm"]);
   s.currentEvent = "moi-phong-mot-nguoi";
-  assert.deepEqual(labels(choose(s, "cu-nam", c)), ["Nam: -15 Ấm"]);
+  assert.deepEqual(labels(choose(s, "cu-nam", c)), [`Nam: -${c.balance.expedition.warmthCost} Ấm`]);
 });
 
 test("trang nhật ký ngày N chỉ chứa chuyện dẫn vào sáng ngày N", () => {

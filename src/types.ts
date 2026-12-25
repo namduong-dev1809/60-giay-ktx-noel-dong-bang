@@ -13,6 +13,8 @@ export type ItemId = string;
 export type EventId = string;
 export type EndingId = string;
 export type FlagId = string;
+/** Engine tự bật khi hết giờ Phase 1 mà chưa đứng ở cửa phòng. */
+export const LOCKED_OUT: FlagId = "ket-ngoai-cua";
 
 // ---------- Condition ----------
 
@@ -21,6 +23,7 @@ export type NumericVar =
   | "day"
   | "progress"
   | "aliveCount" // số người đang ở phòng: chưa gục và không đi vắng
+  | "sickDown" // số người gục trong lúc đang ốm
   | `res.${ResourceId}`
   | `min.${StatId}`; // giá trị thấp nhất trong những người đang ở phòng
 
@@ -29,6 +32,7 @@ export type Condition =
   | { hasItem: ItemId }
   | { flag: FlagId } // đúng khi flag đang bật
   | { alive: CharacterId } // đúng khi người này đang ở phòng: chưa gục và không đi vắng
+  | { sick: CharacterId } // đang ở phòng và đang ốm
   | { streak: StreakId; who: CharacterId; days: number } // đang ở phòng, và tính tới hôm qua đã chịu ít nhất từng này ngày
   | { not: Condition }
   | { any: Condition[] };
@@ -45,11 +49,13 @@ export type Effect =
   | { type: "resource"; resource: ResourceId; delta: number }
   | { type: "stat"; stat: StatId; target: EffectTarget; delta: number }
   | { type: "progress"; delta: number }
+  | { type: "sick"; target: "actor" } // đổ bệnh luôn, chỉ dùng trong ExpeditionOutcome. Lời dẫn phải kể lý do
+  | { type: "submit" } // nộp bài, ván kết thúc
   | { type: "addItem"; item: ItemId }
   | { type: "removeItem"; item: ItemId; broken?: true } // broken: hỏng hoặc dùng hết, xác còn nằm lại trong phòng. Bỏ trống = cho đi, mất hẳn
   | { type: "setFlag"; flag: FlagId; value: boolean }
   | { type: "scheduleEvent"; event: EventId; inDays: number } // inDays >= 1, tạo event chain
-  | { type: "sendOut"; who: CharacterId; days: number; gear?: ItemId }; // 1..2, người này rời phòng ngay như đi expedition, cầm theo gear nếu có. Phòng phải còn từ 2 người ở nhà
+  | { type: "sendOut"; who: CharacterId; days: number; gear?: ItemId }; // 1..2, người này rời phòng ngay như đi expedition, cầm theo gear nếu có. Phòng phải còn từ 2 người ở nhà và người này không ốm
 
 // ---------- Item ----------
 
@@ -118,6 +124,7 @@ export interface Ending {
   id: EndingId;
   title: string;
   text: string;
+  hint: string; // hiện trong Bộ sưu tập khi chưa mở
   result: "win" | "partial" | "lose";
   priority: number; // xét từ cao xuống thấp, lấy cái đầu tiên đạt
   conditions: Conditions;
@@ -177,11 +184,23 @@ export interface Balance {
     maxAway: number; // số người vắng phòng cùng lúc
     warmthCost: number; // trừ một lần lúc lên đường
     days: { min: number; max: number }; // mỗi chuyến kéo dài ngẫu nhiên trong khoảng này
+    bareRisk: number; // nhân vào weight của các kết quả noLoot khi đi tay không
     roadDecay: number; // hao hụt mỗi ngày trên đường, tính theo phần của decay
     roadFloor: number; // đi đường không làm chỉ số tụt dưới mức này
     loot: { perDay: number; weights: Record<ResourceId, number>; fadeFrom: number; fadePerDay: number; min: number }; // sau ngày fadeFrom, mỗi ngày giảm fadePerDay, thấp nhất còn min
     outcomes: ExpeditionOutcome[];
   };
+  sick: {
+    cureItem: ItemId; // uống là khỏi ngay trong đêm, mất món này
+    careNights: { min: number; max: number }; // số đêm được chăm đủ (ăn hoặc uống, có túi sưởi) thì khỏi
+    decay: Record<StatId, number>; // hao thêm mỗi đêm khi đang ốm
+    coldBelow: number; // ngủ dậy mà ấm dưới mức này thì có coldChance bị ốm
+    coldChance: number;
+    tripChance: number; // ra ngoài về mà không mang món giữ ấm (trip.warmth âm)
+    spreadBelow: number; // đêm không bật túi sưởi, có người ốm trong phòng, ấm dưới mức này thì có spreadChance bị lây
+    spreadChance: number;
+  };
+  signal: { event: EventId; days: { min: number; max: number }; text: string }; // đồ án đủ progressMax thì chờ từng này ngày mới có sóng để nộp
   cold: { everyDays: number; max: number }; // mỗi everyDays ngày, warmth mất thêm 1 mỗi đêm, tối đa max
   quietChance: number; // 0..1, ngày không có event dù còn event để bốc
   eventCooldown: number; // số ngày trước khi một event được gặp lại
@@ -230,6 +249,7 @@ export interface Survivor {
   id: CharacterId;
   stats: Record<StatId, number>;
   collapsed: boolean;
+  sick: { left: number } | null; // đang ốm, còn mấy đêm được chăm đủ thì khỏi
   streaks: Record<StreakId, number>; // số ngày liền tính tới hôm qua
   away: { days: number; left: number; errand?: true; gear?: ItemId } | null; // đang đi expedition hoặc bị event đẩy ra ngoài (errand): chuyến dài mấy ngày, còn mấy ngày
 }
@@ -265,6 +285,7 @@ export interface GameState {
   scheduled: { event: EventId; day: number }[];
   lastSeen: Record<EventId, number>; // ngày gần nhất gặp event này
   currentEvent: EventId | null;
+  arriving: Effect[]; // được mất của event hôm nay, sáng mai mới tính
   journal: JournalEntry[];
   ending: EndingId | null;
   rngState: number; // RNG có seed, để tái hiện lỗi và test
@@ -273,5 +294,5 @@ export interface GameState {
 /** Quyết định người chơi gửi khi bấm "Qua ngày". */
 export interface DayPlan {
   heat: boolean;
-  survivors: Record<CharacterId, { eat: boolean; drink: boolean; action: DayAction; gear?: ItemId }>;
+  survivors: Record<CharacterId, { eat: boolean; drink: boolean; action: DayAction; gear?: ItemId; medicine?: true }>;
 }

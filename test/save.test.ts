@@ -20,7 +20,7 @@ test("lưu rồi tải lại: chơi tiếp ra đúng kết quả như không t�
     const step = (s: typeof a) => {
       if (s.currentEvent) return choose(s, c.events.find((e) => e.id === s.currentEvent)!.choices.find((x) => !x.conditions.length)!.id, c);
       const p = suggestPlan(s, c);
-      if (!s.survivors.some((x) => x.away) && !s.survivors[0]!.collapsed) p.survivors.nam!.action = "expedition";
+      if (!s.survivors.some((x) => x.away) && !s.survivors[0]!.collapsed && !s.survivors[0]!.sick) p.survivors.nam!.action = "expedition";
       return endDay(s, p, c);
     };
     assert.deepEqual(step(b), (a = step(a)));
@@ -54,8 +54,12 @@ test("bản lưu cũ chưa có đồ hỏng và vỏ rỗng vẫn chơi tiếp �
   const s: any = structuredClone(start());
   delete s.wrecks;
   delete s.used;
+  delete s.arriving;
+  for (const x of s.survivors) delete x.sick;
   save(s);
   assert.deepEqual([loadSave(c)!.wrecks, loadSave(c)!.used], [[], { food: 0, water: 0, power: 0 }]);
+  assert.deepEqual(loadSave(c)!.arriving, []);
+  assert.ok(loadSave(c)!.survivors.every((x) => x.sick === null));
 });
 
 test("localStorage bị chặn: không ném lỗi", () => {

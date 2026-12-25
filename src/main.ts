@@ -3,16 +3,16 @@ import "./style.css";
 import { sfx } from "./audio.ts";
 import { collectionList, RESULT, tally, unlock } from "./collection.ts";
 import { content as c, contentErrors } from "./content.ts";
-import { el } from "./dom.ts";
+import { curtain, el } from "./dom.ts";
 import { iconEl } from "./icons.ts";
 import { journalLog, runJournal } from "./journal.ts";
-import { newGame, startJournal } from "./rules.ts";
+import { lockedOut, newGame, startJournal } from "./rules.ts";
 import type { GameState } from "./types.ts";
 import { clearSave, loadSave } from "./save.ts";
 import { runScavenge } from "./scavenge.ts";
 import { sceneView } from "./scene.ts";
 import { mountSettings } from "./settings.ts";
-import { slotsOf } from "./scavengeSim.ts";
+import { atDoor, slotsOf } from "./scavengeSim.ts";
 import { FONT } from "./sketch.ts";
 
 const root = document.getElementById("app")!;
@@ -28,7 +28,7 @@ function title(): void {
     sceneView(c, () => cover),
     el("h1", {}, "60 Giây KTX: Noel Đóng Băng"),
     el("p", {}, `Đêm 24/12, siêu bão băng ập xuống, cả thành phố đóng băng không biết tới bao giờ. Loa KTX hú còi: ${c.balance.scavenge.seconds} giây nữa cắt cầu dao tổng, cửa chống băng ở khu sinh hoạt chung đóng sập.`),
-    el("p", {}, `Vơ đồ chạy về phòng KTX cho ${names}. Mỗi lượt cầm tối đa ${c.balance.scavenge.carrySlots} slot, món có nhãn số chiếm nhiều slot hơn. Đồ còn trên tay lúc hết giờ sẽ mất.`),
+    el("p", {}, `Vơ đồ chạy về phòng KTX cho ${names}. Mỗi lượt cầm tối đa ${c.balance.scavenge.carrySlots} slot, món có nhãn số chiếm nhiều slot hơn. Hết giờ mà chưa đứng ở cửa phòng là kẹt ngoài, thua luôn.`),
     el("p", { class: "note" }, "WASD hoặc phím mũi tên để chạy, Space hoặc E để nhặt."),
     el("div", { class: "actions" }, ...(saved ? [button(`Chơi tiếp (Ngày ${saved.day})`, () => (sfx.load(), shelter(saved))), restartButton(saved.day)] : [button("Bắt đầu", play)]), collectionButton(title)),
   );
@@ -49,28 +49,32 @@ function restartButton(day: number): HTMLElement {
 }
 
 function shelter(state: GameState): void {
-  runJournal(root, c, state, (s) => {
-    const e = c.endings.find((x) => x.id === s.ending)!;
-    const fresh = unlock(e.id);
-    const ending = () => show(
-      sceneView(c, () => s),
-      el("p", { class: `result ${e.result}` }, RESULT[e.result], ...(fresh ? [el("strong", { class: "fresh" }, "Mới mở khóa!")] : [])),
-      el("h1", {}, e.title), el("p", {}, e.text), el("p", { class: "note" }, `Trụ được ${s.day} ngày. Đồ án: ${s.progress}%.`), journalLog(s, c),
-      el("div", { class: "actions" }, button("Chơi lại", title), collectionButton(ending)),
-    );
-    ending();
-  });
+  runJournal(root, c, state, finale);
+}
+
+function finale(s: GameState): void {
+  const e = c.endings.find((x) => x.id === s.ending)!;
+  const fresh = unlock(e.id);
+  const ending = () => show(
+    sceneView(c, () => s),
+    el("p", { class: `result ${e.result}` }, RESULT[e.result], ...(fresh ? [el("strong", { class: "fresh" }, "Mới mở khóa!")] : [])),
+    el("h1", {}, e.title), el("p", {}, e.text), el("p", { class: "note" }, `Trụ được ${s.day} ngày. Đồ án: ${s.progress}%.`), journalLog(s, c),
+    el("div", { class: "actions" }, button("Chơi lại", title), collectionButton(ending)),
+  );
+  ending();
+  document.body.append(curtain(e.title, `finale ${e.result}`));
 }
 
 function play(): void {
   const seed = Number(new URLSearchParams(location.search).get("seed")) || Date.now(); // ?seed=1 để chơi lại đúng một ván
   sfx.load();
   runScavenge(root, c, seed, (g) => {
+    if (!atDoor(g, c)) return finale(lockedOut(newGame(c, seed), c));
     const state = startJournal(newGame(c, seed), g.stored, c);
     const count = c.items.map((it) => ({ it, n: g.stored.filter((id) => id === it.id).length })).filter((x) => x.n);
     show(
       el("h1", {}, "Hết giờ!"),
-      el("p", {}, `Cửa chống băng đã đóng sập. Bạn chạy được ${g.trips} lượt, cất ${slotsOf(g.stored, c)} slot đồ.${g.carry.length ? ` Rơi mất ${g.carry.length} món còn trên tay.` : ""}`),
+      el("p", {}, `Cửa chống băng đã đóng sập. Bạn chạy được ${g.trips} lượt, cất ${slotsOf(g.stored, c)} slot đồ.`),
       el("ul", { class: "haul" }, ...count.map(({ it, n }) => el("li", {}, iconEl(it, 44), `${it.name} × ${n}`))),
       button("Vào phòng KTX", () => shelter(state),
         false, // đang bấm Space lúc hết giờ thì không được nhảy qua màn tổng kết

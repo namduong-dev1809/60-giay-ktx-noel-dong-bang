@@ -158,7 +158,7 @@ function paint(ctx: CanvasRenderingContext2D, c: Content, s: GameState, t: numbe
   const who = people.findLast(({ seat, shift, x }) => Math.abs(seat.x + shift - mx) < 78 && my < seat.y + 14 && my > seat.y + (x.collapsed || x.away ? -84 : seat.head[1] - 56));
   if (pile) tag(p, `${supplyOf(c, pile)?.name ?? ""} ×${s.resources[pile]}`, mx, my - 30);
   else if (tool && !who) tag(p, tool.wreck ? `${tool.it.name} (hỏng)` : tool.it.name, mx, my - 30);
-  else if (who) tag(p, c.balance.characters.find((ch) => ch.id === who.x.id)!.name, who.seat.x + who.shift, who.seat.y + 22); // dưới chân để không che mặt
+  else if (who) tag(p, c.balance.characters.find((ch) => ch.id === who.x.id)!.name + (who.x.sick && !who.x.collapsed ? " (ốm)" : ""), who.seat.x + who.shift, who.seat.y + 22); // dưới chân để không che mặt
 }
 
 function tag(p: Pen, text: string, x: number, y: number): void {
@@ -400,6 +400,7 @@ const PLACES: Record<string, Place> = {
   "noi-lau-mini": [124, 530, 0, 1.3],
   "bo-bai-uno": [528, 462, 0.2, 1.2],
   "cuon-bang-keo": [574, 450, -0.1, 1.05],
+  "thuoc-cam": [500, 474, -0.08, 1.15],
   "ca-phe-goi": [474, 446, 0.06, 1.25],
 };
 const DEAD_LAPTOP: Place = [34, 434, -0.05, 1.7]; // có máy mới thì máy hỏng vẫn nằm đó
@@ -482,10 +483,10 @@ function drawPerson(ctx: CanvasRenderingContext2D, c: Content, s: GameState, x: 
   }
   const low = c.balance.work.tiredBelow;
   const { satiety, hydration, warmth } = x.stats;
-  const need = { cold: warmth < low, hungry: satiety < low, thirsty: hydration < low };
+  const need = { cold: warmth < low, hungry: satiety < low, thirsty: hydration < low, sick: x.sick !== null };
   const worst = Math.min(satiety, hydration, warmth);
-  const mood: Mood = worst < low ? "bad" : worst < c.balance.statMax / 2 ? "meh" : "ok";
-  const skin = need.cold ? "#aab6c2" : need.hungry ? "#cfc09c" : "#e2bd95";
+  const mood: Mood = need.sick || worst < low ? "bad" : worst < c.balance.statMax / 2 ? "meh" : "ok";
+  const skin = need.sick ? "#e0a48c" : need.cold ? "#aab6c2" : need.hungry ? "#cfc09c" : "#e2bd95";
   if (need.cold) ctx.translate(Math.sin(t * 37 + i) * 2, 0);
   seat.draw({
     p, shirt, skin,
@@ -505,6 +506,7 @@ function drawPerson(ctx: CanvasRenderingContext2D, c: Content, s: GameState, x: 
       p.shape(curve([[-33, -26], [0, -40], [33, -26], [37, 4], [jaw, 30], [0, 43], [-jaw, 30], [-37, 4]]), { fill: skin, line: 3.8 });
       hair(p, i);
       face(p, i, mood, need, t, dim);
+      if (need.sick) towel(p, t);
       ctx.restore();
     },
   });
@@ -514,6 +516,15 @@ function drawPerson(ctx: CanvasRenderingContext2D, c: Content, s: GameState, x: 
     p.shape(oval(seat.head[0] + 30 + f * 28, seat.head[1] + 26 - f * 8, 7 + f * 10, 5 + f * 6), { fill: "#dfe4ea", line: 1.2 });
     ctx.globalAlpha = 1;
   }
+}
+
+/** Đang ốm: má đỏ bừng, khăn lạnh gấp trên trán, giọt nước chảy xuống. */
+function towel(p: Pen, t: number): void {
+  for (const k of [-1, 1]) p.shape(oval(k * 24, 15, 8, 5), { fill: "#c9503f", line: 0 });
+  p.shape(curve([[-37, -33], [0, -42], [37, -33], [39, -14], [0, -21], [-39, -13]]), { fill: "#a9cfe0", line: 3.2 });
+  p.line(curve([[-35, -24], [0, -32], [36, -24]], true), 1.8, "#5f8fa8");
+  const f = (t * 0.6) % 1;
+  p.shape(oval(34, -8 + f * 26, 3, 4.5), { fill: "#a9cfe0", line: 1.4 });
 }
 
 /** Kéo màu áo về tông xám bẩn của căn phòng. */
@@ -620,7 +631,7 @@ function hair(p: Pen, i: number): void {
   }
 }
 
-function face(p: Pen, i: number, mood: Mood, n: { cold: boolean; hungry: boolean; thirsty: boolean }, t: number, dim: string): void {
+function face(p: Pen, i: number, mood: Mood, n: { cold: boolean; hungry: boolean; thirsty: boolean; sick: boolean }, t: number, dim: string): void {
   const blink = (t + i * 1.3) % 3.7 > 3.55;
   const look = [0.5, 1.8, -2][i % 3]!; // mỗi đứa nhìn một hướng
   for (const k of [-1, 1]) {

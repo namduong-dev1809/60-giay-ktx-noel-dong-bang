@@ -12,7 +12,14 @@ const plan = (s: GameState, o: { eat?: boolean; drink?: boolean; action?: DayAct
 function quiet(res: Partial<GameState["resources"]> = {}, items: string[] = [], tweak: (c: Content) => void = () => {}) {
   const c = realContent();
   c.events = [];
-  c.balance.quietChance = 0;
+  const b = c.balance;
+  b.quietChance = 0;
+  // Số cố định cho test luật, để chỉnh cân bằng trong balance.json không làm gãy test.
+  b.decay = { satiety: 8, hydration: 12, warmth: 9 };
+  b.heat.warmthGain = 30;
+  Object.assign(b.work, { powerCost: 1, progress: 10, warmthCost: 2 });
+  Object.assign(b.expedition, { warmthCost: 15, roadDecay: 0.5, bareRisk: 1 });
+  Object.assign(b.sick, { coldChance: 0, tripChance: 0, spreadChance: 0 });
   tweak(c);
   const s = startJournal(newGame(c, 1), items, c);
   Object.assign(s.resources, res);
@@ -133,7 +140,7 @@ test("bỏ mặc cả ba: gục hết trong 6 ngày, game kết thúc", () => {
   for (let i = 0; i < 6; i++) s = endDay(s, plan(s), c);
   assert.equal(s.phase, "ended");
   assert.equal(s.day, 6);
-  assert.equal(s.ending, "guc-het");
+  assert.equal(s.ending, "quen-laptop");
 });
 
 test("không có giới hạn ngày: đủ đồ thì sống qua ngày 200", () => {
@@ -143,23 +150,23 @@ test("không có giới hạn ngày: đủ đồ thì sống qua ngày 200", () 
   assert.equal(s.day, 201);
 });
 
-test("nộp bài: dưới submitFrom thì chưa được, nộp dở ra ending một phần, đủ 100% mới thắng", () => {
+test("nộp bài: dưới submitFrom thì chưa được, nộp dở ra ending một phần, đủ 100% thì phải chờ sóng", () => {
   const { c, s } = quiet();
   const end = (progress: number, flags = {}) => submit({ ...s, progress, flags }, c).ending;
   assert.equal(canSubmit({ ...s, progress: 49 }, c), false);
   assert.throws(() => end(49), /Chưa nộp/);
   assert.equal(end(50), "song-ma-rot-mon");
   assert.equal(end(99, { "hoi-nhin-doi-noi-day": true }), "noi-day-vi-mi");
-  assert.equal(end(100), "noel-tron-ven");
-  assert.equal(canSubmit({ ...s, progress: 100, currentEvent: "x" }, c), false);
+  assert.throws(() => end(100), /Chưa nộp/);
+  assert.equal(canSubmit({ ...s, progress: 60, currentEvent: "x" }, c), false);
 });
 
 test("nộp bài lúc có người đang đi vắng: người ấy vẫn được tính", () => {
   let { c, s } = trip(4);
   s = endDay(s, send(s), c);
-  s.progress = 100;
+  s.progress = 60;
   s = submit(s, c);
-  assert.equal(s.ending, "noel-tron-ven");
+  assert.equal(s.ending, "song-ma-rot-mon");
   assert.ok(s.survivors.every((x) => !x.away));
 });
 
@@ -201,7 +208,14 @@ test("ending xét theo priority", () => {
   s.survivors[0]!.collapsed = true;
   assert.equal(pickEnding(s, c).id, "nop-bai-thieu-nguoi");
   s.survivors.forEach((x) => (x.collapsed = true));
-  assert.equal(pickEnding(s, c).id, "guc-het");
+  assert.equal(pickEnding(s, c).id, "xong-bai-ma-chua-nop");
+  const lost = (patch: Partial<GameState>) => pickEnding({ ...s, day: 30, progress: 20, items: ["laptop"], ...patch }, c).id;
+  assert.equal(lost({}), "guc-het");
+  assert.equal(lost({ items: [] }), "quen-laptop");
+  assert.equal(lost({ day: 9 }), "guc-ngay-tuan-dau");
+  assert.equal(lost({ progress: 70 }), "cuc-pin-cuoi-cung");
+  assert.equal(lost({ resources: { food: 3, water: 3, power: 0 } }), "de-danh-toi-cuoi");
+  assert.equal(lost({ survivors: s.survivors.map((x) => ({ ...x, sick: { left: 1 } })) }), "ca-phong-cung-sot");
 });
 
 test("condition: not, any, min bỏ qua người đã gục", () => {
@@ -220,14 +234,16 @@ test("event chain: cho nước ngày 1 thì hàng xóm trả ơn ngày 3, mỗi 
   assert.equal(s.currentEvent, "hang-xom-go-cua"); // event random duy nhất đủ điều kiện khi chưa có laptop
   assert.throws(() => endDay(s, plan(s), c), /Chưa thể/);
   s = choose(s, "cho-nuoc", c);
-  assert.equal(s.resources.water, 8);
+  assert.equal(s.resources.water, 9, "sáng mai mới mất");
   assert.equal(s.flags["da-giup-hang-xom"], true);
   s = endDay(s, plan(s, { drink: true }), c);
+  assert.equal(s.resources.water, 5);
   assert.equal(s.currentEvent, null);
   s = endDay(s, plan(s), c);
   assert.equal(s.currentEvent, "hang-xom-tra-on");
   s = choose(s, "lay-pin", c);
-  assert.equal(s.resources.power, 2);
+  assert.equal(s.resources.power, 0, "đồ nhận được sáng mai mới tới");
+  assert.equal(endDay(s, plan(s), c).resources.power, 2);
   assert.deepEqual(s.scheduled, []);
 });
 
