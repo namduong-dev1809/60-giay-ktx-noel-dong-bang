@@ -26,9 +26,9 @@ function title(): void {
   const cover = saved ?? newGame(c, 1);
   show(
     sceneView(c, () => cover),
-    el("h1", {}, "Noel Cúp Điện"),
-    el("p", {}, `${names} kẹt trong phòng ký túc xá vì bão lạnh. Điện vừa tắt, chẳng biết bao giờ có lại, mà đồ án thì vẫn phải nộp.`),
-    el("p", {}, `Bạn có ${c.balance.scavenge.seconds} giây gom đồ, mỗi lượt cầm tối đa ${c.balance.scavenge.carrySlots} slot. Món có nhãn số 2 chiếm hai slot. Đồ còn trên tay lúc hết giờ sẽ mất.`),
+    el("h1", {}, "60 Giây KTX: Noel Đóng Băng"),
+    el("p", {}, `Đêm 24/12, siêu bão băng ập xuống, cả thành phố đóng băng không biết tới bao giờ. Loa KTX hú còi: ${c.balance.scavenge.seconds} giây nữa cắt cầu dao tổng, cửa chống băng ở khu sinh hoạt chung đóng sập.`),
+    el("p", {}, `Vơ đồ chạy về phòng KTX cho ${names}. Mỗi lượt cầm tối đa ${c.balance.scavenge.carrySlots} slot, món có nhãn số chiếm nhiều slot hơn. Đồ còn trên tay lúc hết giờ sẽ mất.`),
     el("p", { class: "note" }, "WASD hoặc phím mũi tên để chạy, Space hoặc E để nhặt."),
     el("div", { class: "actions" }, ...(saved ? [button(`Chơi tiếp (Ngày ${saved.day})`, () => (sfx.load(), shelter(saved))), restartButton(saved.day)] : [button("Bắt đầu", play)]), collectionButton(title)),
   );
@@ -55,7 +55,7 @@ function shelter(state: GameState): void {
     const ending = () => show(
       sceneView(c, () => s),
       el("p", { class: `result ${e.result}` }, RESULT[e.result], ...(fresh ? [el("strong", { class: "fresh" }, "Mới mở khóa!")] : [])),
-      el("h1", {}, e.title), el("p", {}, e.text), el("p", { class: "note" }, `Trụ được ${s.day} ngày. Đồ án: ${s.progress}%.`), journalLog(s),
+      el("h1", {}, e.title), el("p", {}, e.text), el("p", { class: "note" }, `Trụ được ${s.day} ngày. Đồ án: ${s.progress}%.`), journalLog(s, c),
       el("div", { class: "actions" }, button("Chơi lại", title), collectionButton(ending)),
     );
     ending();
@@ -70,7 +70,7 @@ function play(): void {
     const count = c.items.map((it) => ({ it, n: g.stored.filter((id) => id === it.id).length })).filter((x) => x.n);
     show(
       el("h1", {}, "Hết giờ!"),
-      el("p", {}, `Bạn chạy được ${g.trips} lượt, cất ${slotsOf(g.stored, c)} slot đồ.${g.carry.length ? ` Rơi mất ${g.carry.length} món còn trên tay.` : ""}`),
+      el("p", {}, `Cửa chống băng đã đóng sập. Bạn chạy được ${g.trips} lượt, cất ${slotsOf(g.stored, c)} slot đồ.${g.carry.length ? ` Rơi mất ${g.carry.length} món còn trên tay.` : ""}`),
       el("ul", { class: "haul" }, ...count.map(({ it, n }) => el("li", {}, iconEl(it, 44), `${it.name} × ${n}`))),
       button("Vào phòng KTX", () => shelter(state),
         false, // đang bấm Space lúc hết giờ thì không được nhảy qua màn tổng kết

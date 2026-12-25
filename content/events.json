@@ -2,7 +2,7 @@
   {
     "id": "hang-xom-go-cua",
     "title": "Tiếng gõ cửa",
-    "text": "Tiếng gõ cửa rụt rè vang lên giữa hành lang tối đen như mực. Hé cửa nhìn ra, thấy bạn phòng bên đứng co ro trong chiếc áo khoác mỏng, hai môi tím tái, tay ôm khư khư cái ca nhựa rỗng. \"Phòng mình cạn sạch nước từ chiều, cho xin đỡ một bình được không?\" Ngoài kia gió mưa vẫn quất rát mặt, còn kho nước trong phòng mình cũng chẳng dư dả gì.",
+    "text": "Tiếng gõ cửa rụt rè vang lên giữa hành lang tối đen như mực. Hé cửa nhìn ra, thấy bạn phòng bên đứng co ro trong chiếc áo khoác mỏng, hai môi tím tái, tay ôm khư khư cái ca nhựa rỗng. \"Phòng mình cạn sạch nước từ chiều, cho xin đỡ một bình được không?\" Ngoài kia gió tuyết vẫn quất rát mặt, còn kho nước trong phòng mình cũng chẳng dư dả gì.",
     "trigger": {
       "type": "random",
       "weight": 3
@@ -50,7 +50,7 @@
         "outcomes": [
           {
             "weight": 1,
-            "text": "Đành lắc đầu giải thích rằng phòng mình cũng đang tính từng ngụm nước qua ngày. Tiếng dép lê chậm rãi xa dần rồi khuất hẳn sau cánh cửa sắt cuối hành lang. Căn phòng rơi vào khoảng lặng khó xử một lúc lâu, chỉ còn tiếng mưa gõ lộp bộp.",
+            "text": "Đành lắc đầu giải thích rằng phòng mình cũng đang tính từng ngụm nước qua ngày. Tiếng dép lê chậm rãi xa dần rồi khuất hẳn sau cánh cửa sắt cuối hành lang. Căn phòng rơi vào khoảng lặng khó xử một lúc lâu, chỉ còn tiếng gió tuyết gõ lạo xạo ngoài kính.",
             "effects": []
           }
         ]
@@ -60,7 +60,7 @@
   {
     "id": "hang-xom-tra-on",
     "title": "Quà Noel trước cửa",
-    "text": "Có tiếng gõ cửa dồn dập kèm tiếng cười nhẹ ngoài hành lang. Mở ra thì thấy bạn phòng bên hôm trước đang đứng thở phì phò, hai tay xách chiếc túi nilon căng phồng còn lấm tấm nước mưa. \"Mình mới mò ra được đầu hẻm kiếm ít đồ, nhưng còn phải chia cho mấy phòng khác nữa. Phòng mấy bồ chọn một món trước đi cho ấm bụng!\"",
+    "text": "Có tiếng gõ cửa dồn dập kèm tiếng cười nhẹ ngoài hành lang. Mở ra thì thấy bạn phòng bên hôm trước đang đứng thở phì phò, hai tay xách chiếc túi nilon căng phồng còn bám đầy vụn tuyết trắng. \"Mình mới mò ra được đầu hẻm kiếm ít đồ, nhưng còn phải chia cho mấy phòng khác nữa. Phòng mấy bồ chọn một món trước đi cho ấm bụng!\"",
     "trigger": {
       "type": "scheduled"
     },
@@ -555,7 +555,7 @@
   {
     "id": "shipper-lac-duong",
     "title": "Anh shipper lạc đường",
-    "text": "Dưới mái hiên tầng trệt có một anh shipper mặc áo khoác ướt sũng đang đứng lóng ngóng nhìn dãy phòng tối om. Anh ngước lên ban công gọi với vào, giọng run bần bật vì lạnh: \"Mấy em ơi, điện thoại anh sập nguồn mất tiêu rồi, không gọi được khách nhận đơn mà mưa to quá không biết đường quay ra!\" Ngoài ban công gió tạt lạnh buốt cả sống lưng.",
+    "text": "Dưới mái hiên tầng trệt có một anh shipper áo khoác phủ đầy tuyết trắng đang đứng lóng ngóng nhìn dãy phòng tối om. Anh ngước lên ban công gọi với vào, giọng run bần bật vì lạnh: \"Mấy em ơi, điện thoại anh sập nguồn mất tiêu rồi, không gọi được khách nhận đơn mà tuyết rơi mù mịt quá không biết đường quay ra!\" Ngoài ban công gió tạt lạnh buốt cả sống lưng.",
     "trigger": {
       "type": "random",
       "weight": 3
@@ -606,7 +606,7 @@
         "outcomes": [
           {
             "weight": 2,
-            "text": "Chạy xuống đưa cho anh mượn một cục sạc dự phòng để kích nguồn chiếc điện thoại đang sập tối đen. Vừa thấy màn hình sáng lên hiện địa chỉ khách, anh thở phào cảm ơn rồi nổ máy phóng vụt vào màn mưa, hẹn hôm nào rảnh sẽ ghé trả ơn.",
+            "text": "Chạy xuống đưa cho anh mượn một cục sạc dự phòng để kích nguồn chiếc điện thoại đang sập tối đen. Vừa thấy màn hình sáng lên hiện địa chỉ khách, anh thở phào cảm ơn rồi nổ máy chạy chậm rãi vào màn tuyết trắng, hẹn hôm nào rảnh sẽ ghé trả ơn.",
             "effects": [
               {
                 "type": "resource",
@@ -668,7 +668,7 @@
         "outcomes": [
           {
             "weight": 2,
-            "text": "Đứng ngoài ban công hét át tiếng mưa chỉ từng ngã rẽ cho anh shipper nghe rõ. Anh gật đầu hiểu ý rồi quay xe đi, còn người đứng chỉ đường vừa đóng sập cửa vào đã thấy gió lùa ướt lạnh, cả phòng run cầm cập một hồi lâu.",
+            "text": "Đứng ngoài ban công hét át tiếng gió tuyết chỉ từng ngã rẽ cho anh shipper nghe rõ. Anh gật đầu hiểu ý rồi quay xe đi, còn người đứng chỉ đường vừa đóng sập cửa vào đã thấy hơi băng lùa vào buốt giá, cả phòng run cầm cập một hồi lâu.",
             "effects": [
               {
                 "type": "stat",
@@ -680,7 +680,7 @@
           },
           {
             "weight": 4,
-            "text": "Nhanh trí khoác tấm áo mưa lên người rồi mới thò đầu ra ban công chỉ đường thật kỹ cho anh shipper. Nhờ có áo mưa chắn nước tạt nên chẳng ai bị ướt hay mất chút nhiệt nào, đóng cửa lại vẫn khô ráo ngon lành.",
+            "text": "Nhanh trí khoác tấm áo mưa lên người rồi mới thò đầu ra ban công chỉ đường thật kỹ cho anh shipper. Nhờ có áo mưa chắn gió tuyết tạt nên chẳng ai bị lạnh buốt hay mất chút nhiệt nào, đóng cửa lại vẫn ấm áp ngon lành.",
             "conditions": [
               {
                 "hasItem": "ao-mua"
@@ -711,7 +711,7 @@
   {
     "id": "shipper-quay-lai",
     "title": "Cuốc ship hậu tạ",
-    "text": "Tiếng gõ cửa vang lên rộn ràng giữa buổi chiều xám xịt. Mở cửa ra thì thấy anh shipper ướt sũng hôm trước đang đứng cười tươi hơn hớn, trên tay lỉnh kỉnh mấy túi đồ lớn nhỏ. \"Bữa đó nhờ mấy đứa mà anh giao kịp đơn, thoát cảnh bị bom hàng giữa bão! Anh có chút đồ mang qua hậu tạ, chọn đi đừng ngại!\"",
+    "text": "Tiếng gõ cửa vang lên rộn ràng giữa buổi chiều xám xịt. Mở cửa ra thì thấy anh shipper phủ đầy tuyết hôm trước đang đứng cười tươi hơn hớn, trên tay lỉnh kỉnh mấy túi đồ lớn nhỏ. \"Bữa đó nhờ mấy đứa mà anh giao kịp đơn, thoát cảnh bị bom hàng giữa bão! Anh có chút đồ mang qua hậu tạ, chọn đi đừng ngại!\"",
     "trigger": {
       "type": "scheduled"
     },
@@ -1432,7 +1432,7 @@
   {
     "id": "gio-lua-cua-so",
     "title": "Chốt cửa sổ bung giữa bão",
-    "text": "Một cơn gió giật mạnh ngoài trời bỗng làm chiếc chốt cửa sổ rỉ sét bung phăng ra, cánh cửa đập rầm vào tường. Luồng hơi lạnh buốt kèm bụi mưa lập tức tràn thẳng vào căn phòng chật hẹp, ngọn nến leo lét chực tắt ngúm. Sàn gạch lạnh như băng, nếu không tìm cách bịt kín khung cửa sổ ngay thì đêm nay cả phòng chắc chắn mất nhiệt rất nặng.",
+    "text": "Một cơn gió giật mạnh ngoài trời bỗng làm chiếc chốt cửa sổ rỉ sét bung phăng ra, cánh cửa đập rầm vào tường. Luồng hơi lạnh buốt kèm bụi tuyết trắng lập tức tràn thẳng vào căn phòng chật hẹp, ngọn nến leo lét chực tắt ngúm. Sàn gạch lạnh như băng, nếu không tìm cách bịt kín khung cửa sổ ngay thì đêm nay cả phòng chắc chắn mất nhiệt rất nặng.",
     "trigger": {
       "type": "random",
       "weight": 3
@@ -1587,8 +1587,8 @@
   },
   {
     "id": "mai-ton-dot",
-    "title": "Mái tôn dột ngay bàn học",
-    "text": "Mưa lớn xối xả trên mái tôn tạo thành tiếng rào rào không dứt, rồi bỗng có tiếng lộp bộp đều đặn vang lên ngay trong phòng. Rọi đèn nhìn lên thì thấy một vết nứt trên mái tôn đang nhỏ nước lạnh từng giọt thẳng xuống góc bàn học nơi để tài liệu và đồ đạc. Để mặc vậy thì vừa ướt hết bài vở vừa làm cả phòng ẩm lạnh thêm.",
+    "title": "Băng đóng kẽ trần nhỏ giọt",
+    "text": "Gió băng gào rít bên ngoài khiến lớp băng đóng dày trên kẽ trần nứt bắt đầu rỉ nước nhỏ từng giọt lộp bộp ngay trong phòng. Rọi đèn nhìn lên thì thấy dòng nước băng tan lạnh buốt đang rơi thẳng xuống góc bàn học để tài liệu và đồ đạc. Để mặc vậy thì vừa ướt hết bài vở vừa làm cả phòng lạnh cóng thêm.",
     "trigger": {
       "type": "random",
       "weight": 2
@@ -1612,7 +1612,7 @@
         "outcomes": [
           {
             "weight": 2,
-            "text": "Lấy ngay chiếc áo mưa phủ kín góc bàn học để nước mưa trượt hết xuống nền gạch. Toàn bộ giấy tờ và đồ đạc đều khô ráo hoàn toàn, cả phòng còn tiện tay sắp xếp lại đống tài liệu cho gọn gàng hơn trước.",
+            "text": "Lấy ngay chiếc áo mưa phủ kín góc bàn học để nước băng tan trượt hết xuống nền gạch. Toàn bộ giấy tờ và đồ đạc đều khô ráo hoàn toàn, cả phòng còn tiện tay sắp xếp lại đống tài liệu cho gọn gàng hơn trước.",
             "effects": [
               {
                 "type": "progress",
@@ -1667,12 +1667,12 @@
       },
       {
         "id": "hung-nuoc-mua",
-        "text": "Lấy thau hứng nước mưa để dùng tạm",
+        "text": "Lấy thau hứng nước băng tan để dùng tạm",
         "conditions": [],
         "outcomes": [
           {
             "weight": 2,
-            "text": "Lôi cái thau nhựa đặt ngay dưới vết dột để hứng nước mưa lọc dùng tạm. Hứng thêm được hẳn một bình nước quý giá, nhưng cứ phải canh đổ nước lạnh ngắt khiến tay ai cũng tê cóng đi một khúc.",
+            "text": "Lôi cái thau nhựa đặt ngay dưới kẽ trần để hứng nước băng tan lọc dùng tạm. Hứng thêm được hẳn một bình nước quý giá, nhưng cứ phải canh đổ nước lạnh ngắt khiến tay ai cũng tê cóng đi một khúc.",
             "effects": [
               {
                 "type": "resource",
@@ -1689,7 +1689,7 @@
           },
           {
             "weight": 2,
-            "text": "Đặt thau hứng nhưng giọt nước từ mái tôn rỉ sét chảy xuống vừa đục ngầu vừa bắn tung tóe khắp sàn gạch. Chẳng dùng được giọt nào mà căn phòng lại thêm ẩm ướt, hơi lạnh bốc lên buốt cả bàn chân.",
+            "text": "Đặt thau hứng nhưng nước băng tan chảy qua kẽ trần rỉ sét vừa đục ngầu vừa bắn tung tóe khắp sàn gạch. Chẳng dùng được giọt nào mà sàn phòng lại đóng thêm lớp hơi lạnh ẩm ướt, hơi lạnh bốc lên buốt cả bàn chân.",
             "effects": [
               {
                 "type": "stat",
@@ -1701,7 +1701,7 @@
           },
           {
             "weight": 4,
-            "text": "Giữa lúc cả phòng đang khát khô cổ, nước mưa hứng được liền đem lọc vội qua lớp vải sạch uống ngay cho dịu họng. Vừa thêm được nước dự trữ vừa giải khát tức thì, dù hơi lạnh tay một chút nhưng ai cũng tỉnh táo hẳn.",
+            "text": "Giữa lúc cả phòng đang khát khô cổ, nước băng tan hứng được liền đem lọc vội qua lớp vải sạch uống ngay cho dịu họng. Vừa thêm được nước dự trữ vừa giải khát tức thì, dù hơi lạnh tay một chút nhưng ai cũng tỉnh táo hẳn.",
             "conditions": [
               {
                 "var": "min.hydration",
@@ -1731,7 +1731,7 @@
           },
           {
             "weight": 5,
-            "text": "Trèo lên ghế lấy cuộn băng keo dán chặt mấy lớp chồng lên vết dột trên mái tôn. Chẳng ngờ cách chữa cháy kiểu sinh viên lại hiệu quả bất ngờ, nước ngừng nhỏ hẳn, cả phòng vừa ấm áp vừa yên tâm ngồi học tiếp.",
+            "text": "Trèo lên ghế lấy cuộn băng keo dán chặt mấy lớp chồng lên kẽ trần đang rỉ nước băng. Chẳng ngờ cách chữa cháy kiểu sinh viên lại hiệu quả bất ngờ, nước ngừng nhỏ hẳn, cả phòng vừa ấm áp vừa yên tâm ngồi học tiếp.",
             "conditions": [
               {
                 "hasItem": "cuon-bang-keo"
@@ -1927,7 +1927,7 @@
   {
     "id": "meo-hoang-xin-vao",
     "title": "Mèo mướp cào cửa",
-    "text": "Giữa tiếng mưa gió ầm ĩ bỗng có tiếng cào nhẹ lạch cạch ngoài cửa kèm vài tiếng kêu \"meo meo\" yếu ớt. Hé cửa ra nhìn, một con mèo mướp lông ướt nhẹp đang ngồi co ro trên tấm thảm, đôi mắt tròn xoe ngước lên nhìn đầy tội nghiệp. Rước nó vào thì đỡ cô đơn giữa mùa bão, nhưng kho đồ ăn trong phòng vốn đã chẳng dư dả gì.",
+    "text": "Giữa tiếng gió tuyết rít ầm ĩ bỗng có tiếng cào nhẹ lạch cạch ngoài cửa kèm vài tiếng kêu \"meo meo\" yếu ớt. Hé cửa ra nhìn, một con mèo mướp lông dính đầy tuyết lạnh đang ngồi co ro trên tấm thảm, đôi mắt tròn xoe ngước lên nhìn đầy tội nghiệp. Rước nó vào thì đỡ cô đơn giữa mùa bão, nhưng kho đồ ăn trong phòng vốn đã chẳng dư dả gì.",
     "trigger": {
       "type": "random",
       "weight": 3
@@ -1956,7 +1956,7 @@
         "outcomes": [
           {
             "weight": 1,
-            "text": "Chia cho nó ít vụn mì khô rồi lấy khăn lau qua bộ lông ướt cho chui hẳn vào trong chăn bông. Con mèo nằm rúc vào giữa kêu rừ rừ như một chiếc túi sưởi có lông, khiến cả phòng có một giấc ngủ ấm áp hiếm hoi.",
+            "text": "Chia cho nó ít vụn mì khô rồi lấy khăn phủi sạch lớp tuyết bám trên lông cho chui hẳn vào trong chăn bông. Con mèo nằm rúc vào giữa kêu rừ rừ như một chiếc túi sưởi có lông, khiến cả phòng có một giấc ngủ ấm áp hiếm hoi.",
             "effects": [
               {
                 "type": "resource",
@@ -1991,7 +1991,7 @@
         "outcomes": [
           {
             "weight": 2,
-            "text": "Rót một ít nước lọc ra nắp chai cho nó uống đỡ khát rồi lót tạm tấm vải góc phòng cho nó nằm trú mưa. Con mèo liếm nước xong cuộn tròn ngủ ngon lành, nhìn nó thôi cũng thấy cơn bão ngoài kia dịu lại đôi phần.",
+            "text": "Rót một ít nước lọc ra nắp chai cho nó uống đỡ khát rồi lót tạm tấm vải góc phòng cho nó nằm tránh bão băng. Con mèo liếm nước xong cuộn tròn ngủ ngon lành, nhìn nó thôi cũng thấy cơn bão ngoài kia dịu lại đôi phần.",
             "effects": [
               {
                 "type": "resource",
@@ -2783,7 +2783,7 @@
   {
     "id": "ong-nuoc-vo-hanh-lang",
     "title": "Vòi nước hành lang rỉ giọt cuối",
-    "text": "Tưởng bể nước sân thượng đã cạn, vậy mà chiếc vòi nước chung ở cuối hành lang bỗng rỉ ra một dòng nước trong veo. Nghe tiếng nước chảy róc rách, mấy phòng xung quanh lập tức lục đục ôm xô chậu lao ra tranh nhau hứng. Ngoài hành lang gió mưa tạt ướt sũng, ra chậm một nhịp là chắc chắn chẳng còn giọt nào.",
+    "text": "Tưởng đường ống nước tầng trên đã đóng băng cứng ngắc, vậy mà chiếc vòi nước chung ở cuối hành lang bỗng rỉ ra một dòng nước trong veo. Nghe tiếng nước chảy róc rách, mấy phòng xung quanh lập tức lục đục ôm xô chậu lao ra tranh nhau hứng. Ngoài hành lang gió tuyết tạt buốt xương, ra chậm một nhịp là chắc chắn chẳng còn giọt nào.",
     "trigger": {
       "type": "random",
       "weight": 3
@@ -2807,7 +2807,7 @@
         "outcomes": [
           {
             "weight": 1,
-            "text": "Nhanh chóng khoác chiếc áo mưa lao ra cuối hành lang chen chân hứng gọn hai bình nước đầy ắp. Nhờ áo mưa chắn gió mưa cực tốt nên lúc xách nước về phòng chỉ hơi lạnh đầu ngón tay chút xíu, quá lời.",
+            "text": "Nhanh chóng khoác chiếc áo mưa lao ra cuối hành lang chen chân hứng gọn hai bình nước đầy ắp. Nhờ áo mưa chắn gió tuyết cực tốt nên lúc xách nước về phòng chỉ hơi lạnh đầu ngón tay chút xíu, quá lời.",
             "effects": [
               {
                 "type": "resource",
@@ -2831,7 +2831,7 @@
         "outcomes": [
           {
             "weight": 2,
-            "text": "Sợ chậm chân mất phần nên ôm vội hai bình rỗng chạy thẳng ra ngoài mà chẳng kịp khoác thêm gì. Giành được hai bình nước quý giá mang về nhưng dính mưa tạt ướt lạnh khiến cả người run bần bật một hồi lâu.",
+            "text": "Sợ chậm chân mất phần nên ôm vội hai bình rỗng chạy thẳng ra ngoài mà chẳng kịp khoác thêm gì. Giành được hai bình nước quý giá mang về nhưng dính gió tuyết tạt lạnh buốt khiến cả người run bần bật một hồi lâu.",
             "effects": [
               {
                 "type": "resource",
@@ -3525,7 +3525,7 @@
   {
     "id": "chan-bong-bi-am",
     "title": "Chăn bông thấm hơi lạnh",
-    "text": "Mấy hôm trời nồm lạnh kéo dài khiến nền gạch bông trong phòng đổ mồ hôi ướt nhẹp. Hơi ẩm thấm ngược lên làm cả một mảng mép chiếc chăn bông nặng trịch và lạnh ngắt như vừa ngâm nước. Để nguyên tấm chăn ẩm vậy mà đắp qua đêm thì chẳng những không giữ được nhiệt mà còn khiến cả phòng dễ cảm lạnh.",
+    "text": "Khí lạnh đóng băng kéo dài khiến nền gạch bông trong phòng đọng một lớp sương giá lạnh buốt. Hơi ẩm thấm ngược lên làm cả một mảng mép chiếc chăn bông cứng đờ và lạnh ngắt như vừa áp vào tảng băng. Để nguyên tấm chăn ẩm vậy mà đắp qua đêm thì chẳng những không giữ được nhiệt mà còn khiến cả phòng dễ cảm lạnh.",
     "trigger": {
       "type": "random",
       "weight": 2
@@ -3601,7 +3601,7 @@
         "outcomes": [
           {
             "weight": 2,
-            "text": "Tiếc đồ nên chỉ lật mặt khô hơn lên trên rồi cố chịu ẩm qua một đêm. Tới nửa đêm hơi lạnh từ lớp bông ướt vẫn thấm xuyên qua áo, cả phòng co quắp run cầm cập mãi tới sáng mới chợp mắt được chút xíu.",
+            "text": "Tiếc đồ nên chỉ lật mặt khô hơn lên trên rồi cố chịu ẩm qua một đêm. Tới nửa đêm hơi lạnh từ lớp bông lạnh giá vẫn thấm xuyên qua áo, cả phòng co quắp run cầm cập mãi tới sáng mới chợp mắt được chút xíu.",
             "effects": [
               {
                 "type": "stat",
@@ -3637,7 +3637,7 @@
   {
     "id": "tieng-nhai-trong-dem",
     "title": "Tiếng nhai rộp rộp",
-    "text": "Nửa đêm tối om, giữa tiếng mưa rả rích bỗng vang lên tiếng nhai rộp rộp rất khẽ phát ra từ góc để thùng mì. Mấy hôm nay có người được ăn còn Minh thì phải nhịn đói, giờ liếc sang chỗ nằm của Minh chỉ thấy cái gối trống trơn. Trong ánh nến tàn leo lét, bóng lưng Minh đang ngồi thu lu cạnh đống lương thực.",
+    "text": "Nửa đêm tối om, giữa tiếng gió băng rít ngoài cửa kính bỗng vang lên tiếng nhai rộp rộp rất khẽ phát ra từ góc để thùng mì. Mấy hôm nay có người được ăn còn Minh thì phải nhịn đói, giờ liếc sang chỗ nằm của Minh chỉ thấy cái gối trống trơn. Trong ánh nến tàn leo lét, bóng lưng Minh đang ngồi thu lu cạnh đống lương thực.",
     "trigger": {
       "type": "grudge",
       "weight": 1
@@ -3927,7 +3927,7 @@
   {
     "id": "tra-chia-khoa-roi",
     "title": "Chủ nhân chùm chìa khóa",
-    "text": "Có tiếng bước chân vội vã ngoài hành lang rồi tiếng gõ cửa dồn dập. Chị sinh viên phòng tầng hai đứng trước cửa tay cầm mẩu giấy báo nhặt được đồ dán ở bảng tin, mừng suýt khóc khi nhận lại chùm chìa khóa đánh rơi dưới mưa hôm trước. \"Trời ơi cảm ơn tụi em nhiều lắm, không có chìa khóa chắc chị phải gọi thợ phá ổ giữa bão mất!\"",
+    "text": "Có tiếng bước chân vội vã ngoài hành lang rồi tiếng gõ cửa dồn dập. Chị sinh viên phòng tầng hai đứng trước cửa tay cầm mẩu giấy báo nhặt được đồ dán ở bảng tin, mừng suýt khóc khi nhận lại chùm chìa khóa đánh rơi ngoài sân tuyết hôm trước. \"Trời ơi cảm ơn tụi em nhiều lắm, không có chìa khóa chắc chị phải gọi thợ phá ổ giữa bão mất!\"",
     "trigger": {
       "type": "scheduled"
     },
@@ -4078,7 +4078,7 @@
   {
     "id": "nam-nhin-doi-code",
     "title": "Đặt tên biến toàn đồ ăn",
-    "text": "Nhịn ăn mấy hôm để nhường phần, hôm nay Nam ngồi trước màn hình mà mắt hoa lên, bụng réo ầm ĩ át cả tiếng mưa ngoài cửa sổ. Ghé mắt nhìn vào đoạn chương trình Nam vừa viết cho đồ án, cả phòng suýt té ngửa khi thấy tên biến toàn là phoBo, bunCha, comTam nối đuôi nhau chạy dài cả màn hình.",
+    "text": "Nhịn ăn mấy hôm để nhường phần, hôm nay Nam ngồi trước màn hình mà mắt hoa lên, bụng réo ầm ĩ át cả tiếng gió tuyết ngoài cửa kính. Ghé mắt nhìn vào đoạn chương trình Nam vừa viết cho đồ án, cả phòng suýt té ngửa khi thấy tên biến toàn là phoBo, bunCha, comTam nối đuôi nhau chạy dài cả màn hình.",
     "trigger": {
       "type": "grudge",
       "weight": 1
@@ -4685,7 +4685,7 @@
   {
     "id": "dem-nhac-xom-tro",
     "title": "Đêm nhạc hành lang",
-    "text": "Chiếc loa kẹo kéo của anh phòng 12 gửi nhờ vẫn nằm lù lù góc phòng, đèn báo ắc-quy chỉ còn đúng một vạch đỏ cuối cùng. Ngoài hành lang gió mưa rít ầm ĩ khiến cả dãy KTX u ám nặng nề. Mở nhạc lên khuấy động tinh thần khu KTX một bữa hay tháo luôn bình ắc-quy ra cứu điện cho phòng mình đây?",
+    "text": "Chiếc loa kẹo kéo của anh phòng 12 gửi nhờ vẫn nằm lù lù góc phòng, đèn báo ắc-quy chỉ còn đúng một vạch đỏ cuối cùng. Ngoài hành lang gió tuyết rít ầm ĩ khiến cả dãy KTX u ám nặng nề. Mở nhạc lên khuấy động tinh thần khu KTX một bữa hay tháo luôn bình ắc-quy ra cứu điện cho phòng mình đây?",
     "trigger": {
       "type": "random",
       "weight": 10
@@ -4741,7 +4741,8 @@
             "effects": [
               {
                 "type": "removeItem",
-                "item": "loa-keo-keo"
+                "item": "loa-keo-keo",
+                "broken": true
               },
               {
                 "type": "resource",
@@ -5257,7 +5258,8 @@
             "effects": [
               {
                 "type": "removeItem",
-                "item": "cuon-bang-keo"
+                "item": "cuon-bang-keo",
+                "broken": true
               },
               {
                 "type": "resource",
@@ -5599,7 +5601,8 @@
               {
                 "type": "sendOut",
                 "who": "minh",
-                "days": 1
+                "days": 1,
+                "gear": "ao-mua"
               }
             ]
           }
@@ -5890,7 +5893,8 @@
               },
               {
                 "type": "removeItem",
-                "item": "laptop"
+                "item": "laptop",
+                "broken": true
               }
             ]
           }
@@ -5907,7 +5911,8 @@
             "effects": [
               {
                 "type": "removeItem",
-                "item": "laptop"
+                "item": "laptop",
+                "broken": true
               }
             ]
           }
@@ -6030,7 +6035,7 @@
           },
           {
             "weight": 1,
-            "text": "Minh vừa chạy qua sân KTX thì gió bão quật tơi bời, đường ngập sâu khiến cậu phải trú lại dãy bên kia tới tận hai ngày mới mò về được. Gặp được người yêu đúng năm phút mà dính mưa lạnh run cả người.",
+            "text": "Minh vừa chạy qua sân KTX thì gió bão quật tơi bời, tuyết phủ kín lối khiến Minh phải trú lại dãy bên kia tới tận hai ngày mới mò về được. Gặp được người yêu đúng năm phút mà dính gió tuyết lạnh run cả người.",
             "effects": [
               {
                 "type": "stat",

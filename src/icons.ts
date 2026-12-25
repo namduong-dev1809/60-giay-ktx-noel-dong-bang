@@ -3,8 +3,32 @@ import { bake, curve, oval, rect, RATIO } from "./sketch.ts";
 import type { Pen, Pt } from "./sketch.ts";
 import type { Content, Item, ResourceId } from "./types.ts";
 
+/** Đủ để vẽ: item thật, hoặc { id: "warmth" } cho chỉ số và đồ án. */
+type Drawable = Pick<Item, "id" | "sprite">;
+
 // Mỗi hình nằm trong khung 40x40, tâm ở (0, 0).
 const ART: Record<string, (p: Pen) => void> = {
+  // Chỉ số và đồ án, dùng trong nhãn +/- và cạnh thanh chỉ số.
+  satiety(p) {
+    p.line([[3, -4], [15, -18]], 2.6, "#8a5a2e");
+    p.line([[8, -3], [19, -14]], 2.6, "#8a5a2e");
+    p.shape(oval(-1, -3, 12, 7), { fill: "#fff6df", line: 2 });
+    p.shape([[-17, -1], [15, -1], [11, 11], [5, 16], [-7, 16], [-13, 11]], { fill: "#d9824a" });
+    p.line([[-12, 5], [10, 5]], 2, "#f6d9a8");
+  },
+  hydration(p) {
+    p.shape([[0, -19], [7, -8], [12, 3], [10, 12], [0, 17], [-10, 12], [-12, 3], [-7, -8]], { fill: "#4a9fd8" });
+    p.line([[-6, 3], [-5, 9], [-1, 12]], 2.6, "#e4f5ff");
+  },
+  warmth(p) {
+    p.shape([[1, -19], [6, -9], [10, -12], [14, 2], [11, 13], [0, 18], [-11, 13], [-14, 2], [-8, -6], [-5, -2]], { fill: "#e8622a" });
+    p.shape([[1, -4], [7, 6], [5, 13], [0, 15], [-6, 12], [-6, 5]], { fill: "#ffd04a", line: 0 });
+  },
+  progress(p) {
+    p.shape([[-13, -17], [7, -17], [13, -10], [13, 17], [-13, 17]], { fill: "#fffaf0" });
+    p.shape([[7, -17], [7, -10], [13, -10]], { fill: "#c9d6e4", line: 1.8 });
+    for (const [y, w] of [[-5, 8], [2, 8], [9, 2]] as const) p.line([[-8, y], [w, y]], 2.2, "#4a72a8");
+  },
   "mi-goi"(p) {
     const zig = (y: number, d: number): Pt[] => Array.from({ length: 9 }, (_, i) => [-14 + i * 3.5, y + (i % 2 ? d : 0)]);
     p.shape([...zig(-15, -3), ...zig(15, 3).reverse()], { fill: "#e2502f" });
@@ -122,15 +146,119 @@ function parcel(p: Pen, sprite: string): void {
 }
 
 /** Chỉ hình, không viền giấy, để xếp đống trong phòng KTX. */
-export function drawBare(p: Pen, it: Item): void {
+export function drawBare(p: Pen, it: Drawable): void {
   (ART[it.id] ?? ((q) => parcel(q, it.sprite)))(p);
+}
+
+/** Vỏ đã dùng hết, nằm lăn lóc trong phòng. Mỗi loại hai dáng. */
+export const EMPTY: Record<ResourceId, ((p: Pen) => void)[]> = {
+  food: [
+    (p) => {
+      // Vỏ mì vò nhàu, miệng xé toang
+      p.shape([[-15, -3], [-10, -10], [-4, -6], [2, -12], [8, -7], [14, -10], [16, 3], [9, 10], [1, 7], [-8, 11], [-15, 6]], { fill: "#b8462f" });
+      p.shape([[-4, -6], [2, -12], [8, -7], [5, 0], [-2, 1]], { fill: "#e8dcc0", line: 1.6 });
+      p.line([[-12, 2], [-5, 5], [2, 2], [10, 5]], 1.5);
+      p.line([[-11, -4], [-7, -1]], 1.4, "#f6c945");
+    },
+    (p) => {
+      // Vỏ mì bẹp dí, rơi vụn
+      p.shape([[-16, 0], [-12, -7], [13, -9], [17, -1], [12, 6], [-13, 8]], { fill: "#c9553a" });
+      p.shape(oval(0, -1, 7, 4), { fill: "#e9d9ae", line: 1.4 });
+      p.shape([[13, -9], [17, -1], [12, 6], [9, 1], [12, -3], [8, -6]], { fill: "#5b2a20", line: 1.8 });
+      for (const [x, y] of [[21, 5], [18, 10], [24, 0]] as const) p.shape(oval(x, y, 1.6), { fill: "#e6bf6a", line: 0.8 });
+    },
+  ],
+  water: [
+    (p) => {
+      // Chai lăn nằm ngang, còn vài giọt, nắp văng ra
+      p.shape([[-17, -7], [5, -8], [11, -4], [11, 4], [5, 8], [-17, 7]], { fill: "rgba(196,220,226,.6)" });
+      p.shape(rect(-10, -7, 10, 14), { fill: "#cfc6ad", line: 1.5 });
+      p.shape(rect(11, -3, 5, 6), { fill: "rgba(196,220,226,.6)", line: 2 });
+      p.line([[-14, 4], [-11, 4]], 1.8, "#5a9cc4");
+      p.shape(oval(22, 6, 3.4, 2.6), { fill: "#2f6ea5", line: 1.6 });
+    },
+    (p) => {
+      // Chai bóp méo
+      p.shape([[-16, -8], [-7, -4], [-2, -8], [6, -3], [12, -4], [12, 4], [5, 7], [-3, 3], [-8, 8], [-16, 6]], { fill: "rgba(196,220,226,.55)" });
+      p.line([[-7, -4], [-5, 2], [-8, 8]], 1.5);
+      p.line([[-2, -8], [0, -1], [-3, 3]], 1.5);
+      p.shape(rect(12, -3, 5, 6), { fill: "#2f6ea5", line: 1.8 });
+    },
+  ],
+  power: [
+    (p) => {
+      // Cục sạc cạn: xám, một vạch đỏ, dây rút rời
+      p.shape(rect(-15, -8, 28, 17), { fill: "#7c827a" });
+      p.shape(rect(-11, -4, 5, 9), { fill: "#c43a2c", line: 1.3 });
+      p.shape(rect(-4, -4, 13, 9), { fill: "#3c403c", line: 1.3 });
+      p.line(curve([[13, 1], [19, 4], [16, 10], [23, 12]], true), 2.2);
+    },
+    (p) => {
+      // Cục sạc phồng, nứt vỏ
+      p.shape(curve([[-15, 6], [-16, -4], [-6, -13], [7, -12], [15, -3], [13, 7], [0, 10]]), { fill: "#848a76" });
+      p.line([[-10, -5], [-4, -2], [-1, -7], [5, -3], [9, -6]], 1.8);
+      p.shape([[-2, 0], [-6, 5], [-2, 5], [-3, 8], [4, 2], [0, 2]], { fill: "#d8c26a", line: 1.2 });
+      p.shape(curve([[9, 4], [15, 5], [17, 9], [11, 10], [8, 8]]), { fill: "#5b5a3a", line: 1.4 });
+    },
+  ],
+};
+
+/** Đồ đã hỏng, tra theo id. Món chưa có tranh riêng thì vẽ hình cũ gạch rách. */
+const WRECK: Record<string, (p: Pen) => void> = {
+  laptop(p) {
+    p.shape([[-15, -13], [12, -16], [15, 3], [-13, 5]], { fill: "#3f4654" });
+    p.shape([[-12, -10], [10, -13], [12, 0], [-10, 2]], { fill: "#16222e", line: 1.5 });
+    p.line([[-3, -11], [-1, -6], [-7, -3], [-4, 1]], 1.3, "#d7ecef"); // vết nứt toả từ một điểm
+    p.line([[-1, -6], [5, -8], [10, -11]], 1.3, "#d7ecef");
+    p.line([[-1, -6], [5, -2], [6, 0]], 1.2, "#d7ecef");
+    p.shape([[4, -12], [10, -13], [11, -7], [7, -8]], { fill: "#2f9c6a", line: 0 }); // mảng xanh lè
+    p.shape([[-13, 5], [15, 3], [20, 11], [-18, 14]], { fill: "#727a88" });
+    p.line([[-10, 9], [8, 7]], 1.5);
+    p.shape(oval(12, 8, 4, 2.4), { fill: "#2a211d", line: 0 }); // chỗ cháy sém
+    p.shape(rect(20, 14, 4, 3), { fill: "#8a93a3", line: 1.2 });
+  },
+  "ao-mua"(p) {
+    p.shape([[-6, -10], [-17, 0], [-13, 6], [-9, 2], [-12, 9], [-7, 7], [-9, 15], [-3, 10], [-1, 17], [2, 8], [7, 16], [8, 9], [12, 11], [9, 1], [15, 5], [11, -2], [6, -10]], { fill: "#c9a040" });
+    p.shape([[-7, -9], [-6, -17], [0, -19], [6, -17], [7, -9], [0, -5]], { fill: "#a87d2a", line: 2.2 });
+    p.shape([[1, -3], [6, 0], [3, 4], [7, 6], [1, 6]], { fill: "#4b3f30", line: 1.5 });
+    p.line([[-8, -4], [-3, 0], [-7, 3]], 1.7);
+  },
+  "cuon-bang-keo"(p) {
+    // Chỉ còn lõi giấy và một mẩu băng dính bụi
+    p.shape(oval(-2, 4, 10), { fill: "#a98358" });
+    p.shape(oval(-2, 4, 6.5), { fill: "#4a3524", line: 2 });
+    p.line([[-10, 0], [-6, -5]], 1.3);
+    p.shape([[6, 10], [15, 8], [18, 13], [8, 14]], { fill: "#d9c394", line: 1.5 });
+  },
+  "loa-keo-keo"(p) {
+    p.shape([[-12, -13], [11, -11], [13, 14], [-11, 15]], { fill: "#353d4a" });
+    p.shape(oval(1, -5, 4.5), { fill: "#77756a", line: 1.6 });
+    p.shape([[-9, 0], [9, 1], [10, 12], [-8, 12]], { fill: "#120e0d", line: 2 }); // bụng loa bị moi ắc-quy
+    p.line(curve([[-4, 4], [-8, 14], [-15, 13], [-18, 18]], true), 2, "#c43a2c");
+    p.line(curve([[3, 5], [6, 15], [15, 16], [18, 20]], true), 2);
+    p.shape(oval(-18, 5, 5, 5.5), { fill: "#a34432", line: 1.8 });
+  },
+  "ca-phe-goi"(p) {
+    p.shape([[-14, -5], [14, -7], [13, 15], [-13, 16]], { fill: "#553521" });
+    p.shape([[-14, -5], [14, -7], [9, -1], [-9, 0]], { fill: "#1f1410", line: 1.6 });
+    p.shape([[-14, -5], [-22, -11], [-17, -13], [-9, -6]], { fill: "#6b3f25", line: 2 });
+    for (const [x, y] of [[-18, 15], [17, 12]] as const) p.shape([[x - 4, y - 3], [x + 4, y - 4], [x + 5, y + 2], [x - 3, y + 3]], { fill: "#cdbf9e", line: 1.4 });
+  },
+};
+
+export function drawWreck(p: Pen, it: Item): void {
+  const own = WRECK[it.id];
+  if (own) return own(p);
+  drawBare(p, it);
+  p.line([[-10, -14], [-3, -5], [-8, 1], [2, 6], [-2, 15]], 3.4);
+  p.line([[-10, -14], [-3, -5], [-8, 1], [2, 6], [-2, 15]], 1.4, "#c9bf9f");
 }
 
 const cache = new Map<string, HTMLCanvasElement>();
 const SIZE = 52;
 
 /** Item có viền giấy trắng; hot = viền sáng vàng khi nhân vật tới gần. */
-export function icon(it: Item, hot = false): HTMLCanvasElement {
+export function icon(it: Drawable, hot = false): HTMLCanvasElement {
   const key = `${it.id}/${hot}`;
   const old = cache.get(key);
   if (old) return old;
@@ -159,7 +287,7 @@ export function drawIcon(ctx: CanvasRenderingContext2D, it: Item, x: number, y: 
 }
 
 /** Bản sao đặt được vào HTML, chỉ để trang trí nên ẩn với trình đọc màn hình. */
-export function iconEl(it: Item, size = 34): HTMLCanvasElement {
+export function iconEl(it: Drawable, size = 34): HTMLCanvasElement {
   const src = icon(it);
   const cv = document.createElement("canvas");
   cv.width = src.width;
@@ -172,3 +300,9 @@ export function iconEl(it: Item, size = 34): HTMLCanvasElement {
 }
 
 export const supplyOf = (c: Content, r: ResourceId): Item | undefined => c.items.find((it) => it.kind === "supply" && it.gives.resource === r);
+
+/** Icon của bất cứ thứ gì có trong nhãn: kho, chỉ số, đồ án hoặc món đồ. */
+export function whatIcon(c: Content, what: string, size: number): HTMLCanvasElement {
+  const it = c.items.find((x) => x.id === what || (x.kind === "supply" && x.gives.resource === what));
+  return iconEl(it ?? { id: what, sprite: "" }, size);
+}

@@ -27,7 +27,7 @@ export function runScavenge(root: HTMLElement, c: Content, seed: number, onDone:
   canvas.height = (room.height + WALL) * RATIO;
   canvas.style.aspectRatio = `${room.width} / ${room.height + WALL}`;
   canvas.setAttribute("role", "img");
-  canvas.setAttribute("aria-label", "Phòng ký túc xá cúp điện nhìn từ trên xuống");
+  canvas.setAttribute("aria-label", "Khu sinh hoạt chung của KTX nhìn từ trên xuống, phòng KTX ở mép trái");
   root.replaceChildren(canvas, el("p", { class: "hint" }, "Chạy: WASD hoặc phím mũi tên. Rọi đèn: theo hướng chạy, hoặc rê chuột. Nhặt: Space hoặc E. Ôm càng nhiều chạy càng chậm. Esc: tạm dừng."));
   const ctx = canvas.getContext("2d")!;
   ctx.scale(RATIO, RATIO);
@@ -450,8 +450,8 @@ function drawFloor(p: Pen, c: Content): void {
   p.shape([[d.x - 6, d.y - 10], [d.x + d.w + 12, d.y - 6], [d.x + d.w + 16, d.y + d.h + 8], [d.x - 6, d.y + d.h + 12]], { fill: "#b5402f", line: 3.2 });
   p.shape([[d.x - 6, d.y + 2], [d.x + d.w + 2, d.y + 4], [d.x + d.w + 5, d.y + d.h - 3], [d.x - 6, d.y + d.h]], { fill: "#f2c55c", line: 2 });
   for (let y = d.y; y < d.y + d.h + 6; y += 12) p.line([[d.x + d.w + 14, y], [d.x + d.w + 22, y + 1]], 2.2);
-  p.text("CẤT", d.x + d.w / 2, d.y + d.h / 2 - 12, 24);
-  p.text("ĐỒ", d.x + d.w / 2, d.y + d.h / 2 + 12, 24);
+  p.text("PHÒNG", d.x + d.w / 2 + 1, d.y + d.h / 2 - 11, 15.5);
+  p.text("KTX", d.x + d.w / 2 - 1, d.y + d.h / 2 + 11, 24);
   // Bóng đổ cứng, một hướng cho cả phòng
   for (const o of obstacles) p.shape([[o.x + 6, o.y + o.h], [o.x + 6, o.y + 14], [o.x + o.w, o.y + 2], [o.x + o.w + 15, o.y + 14], [o.x + o.w + 15, o.y + o.h + 12], [o.x + 18, o.y + o.h + 12]], { fill: "rgba(38,18,28,.5)", line: 0 });
 }

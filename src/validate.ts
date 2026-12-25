@@ -9,7 +9,7 @@ type Obj = Record<string, unknown>;
 
 const OPS = ["<", "<=", "==", ">=", ">"];
 const VARS = ["day", "progress", "aliveCount", ...RESOURCES.map((r) => `res.${r}`), ...STATS.map((s) => `min.${s}`)];
-const MODIFIERS = ["warmthDecay", "expeditionWarmthCost"];
+const MODIFIERS = ["warmthDecay"];
 const ID = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 
 export function validateContent(raw: RawContent): { errors: string[]; warnings: string[] } {
@@ -153,7 +153,11 @@ export function validateContent(raw: RawContent): { errors: string[]; warnings: 
 
   const EFFECT_KEYS: Record<string, string[]> = {
     resource: ["resource", "delta"], stat: ["stat", "target", "delta"], progress: ["delta"],
-    addItem: ["item"], removeItem: ["item"], setFlag: ["flag", "value"], scheduleEvent: ["event", "inDays"], sendOut: ["who", "days"],
+    addItem: ["item"], removeItem: ["item", "broken"], setFlag: ["flag", "value"], scheduleEvent: ["event", "inDays"], sendOut: ["who", "days", "gear"],
+  };
+  /** Món mang theo phải có trip trong items. */
+  const gear = (v: unknown, at: string): void => {
+    if (!(Array.isArray(raw.items) ? (raw.items as (Obj | null)[]) : []).some((x) => x?.id === v && x?.trip)) fail(at, `"${String(v)}" không phải món mang theo được (items thiếu trip)`);
   };
   const effect = (v: unknown, at: string, from: string | null): void => {
     const type = String((v as Obj | null)?.type);
@@ -172,6 +176,7 @@ export function validateContent(raw: RawContent): { errors: string[]; warnings: 
     else if (type === "addItem" || type === "removeItem") {
       ref(o.item, itemIds, "item", `${at}.item`);
       if ((raw.items as Obj[]).find?.((x) => x?.id === o.item)?.kind === "supply") fail(`${at}.item`, `"${String(o.item)}" là supply, dùng effect resource`);
+      if ("broken" in o && o.broken !== true) fail(`${at}.broken`, "chỉ nhận true");
     } else if (type === "setFlag") {
       const flag = str(o.flag, `${at}.flag`);
       if (typeof o.value !== "boolean") fail(`${at}.value`, "phải là true hoặc false");
@@ -179,6 +184,7 @@ export function validateContent(raw: RawContent): { errors: string[]; warnings: 
     } else if (type === "sendOut") {
       ref(o.who, charIds, "nhân vật", `${at}.who`);
       int(o.days, `${at}.days`, 1, 2);
+      if ("gear" in o) gear(o.gear, `${at}.gear`);
       if (from === null) fail(at, "sendOut chỉ dùng trong event");
     } else {
       ref(o.event, eventIds, "event", `${at}.event`);
@@ -207,7 +213,7 @@ export function validateContent(raw: RawContent): { errors: string[]; warnings: 
   const odd: string[] = [];
   for (const [i, v] of list(raw.items, "items", 1).entries()) {
     const at = `items[${i}] ${String((v as Obj | null)?.id)}`;
-    const o = obj(v, at, ["id", "name", "description", "sprite", "slots", "spawnCount", "kind", "gives", "modifiers", "oddity"]);
+    const o = obj(v, at, ["id", "name", "description", "sprite", "slots", "spawnCount", "kind", "gives", "modifiers", "trip", "oddity"]);
     for (const k of ["name", "description", "sprite"]) str(o[k], `${at}.${k}`);
     int(o.slots, `${at}.slots`, 1, carrySlots);
     const count = int(o.spawnCount, `${at}.spawnCount`, 0);
@@ -221,9 +227,17 @@ export function validateContent(raw: RawContent): { errors: string[]; warnings: 
       oneOf(g.resource, RESOURCES, `${at}.gives.resource`);
       int(g.amount, `${at}.gives.amount`, 1);
       if ("modifiers" in o) fail(at, "supply không có modifiers");
+      if ("trip" in o) fail(at, "supply không có trip");
     } else {
       if ("gives" in o) fail(at, "tool không có gives");
       if ("modifiers" in o) for (const [k, n] of Object.entries(obj(o.modifiers, `${at}.modifiers`, MODIFIERS))) num(n, `${at}.modifiers.${k}`);
+      if ("trip" in o) {
+        const t = obj(o.trip, `${at}.trip`, ["warmth", "loot", "risk", "breaks", "lost"]);
+        if ("warmth" in t) num(t.warmth, `${at}.trip.warmth`);
+        if ("loot" in t) num(t.loot, `${at}.trip.loot`, 0);
+        if ("risk" in t) num(t.risk, `${at}.trip.risk`, 0, 1);
+        num(t.lost, `${at}.trip.lost`, 0, 1 - num(t.breaks, `${at}.trip.breaks`, 0, 1));
+      }
     }
   }
 
@@ -285,9 +299,10 @@ export function validateContent(raw: RawContent): { errors: string[]; warnings: 
   let freeOutcome = false;
   for (const [i, v] of list(ex.outcomes, "balance.expedition.outcomes", 1).entries()) {
     const at = `balance.expedition.outcomes[${i}]`;
-    const o = obj(v, at, ["weight", "conditions", "text", "effects", "noLoot"]);
+    const o = obj(v, at, ["weight", "conditions", "text", "effects", "noLoot", "gear"]);
+    if ("gear" in o) gear(o.gear, `${at}.gear`);
     if ("noLoot" in o && o.noLoot !== true) fail(`${at}.noLoot`, "chỉ nhận true");
-    if (conditions(o.conditions, `${at}.conditions`) === 0) freeOutcome = true;
+    if (conditions(o.conditions, `${at}.conditions`) === 0 && !("gear" in o)) freeOutcome = true;
     outcome(o, at, null);
     mentions(o.text, `${at}.text`, o.conditions);
   }

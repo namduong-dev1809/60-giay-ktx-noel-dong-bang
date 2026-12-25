@@ -1,6 +1,6 @@
-# Noel Cúp Điện: SPEC (Vertical Slice)
+# 60 Giây KTX: Noel Đóng Băng. SPEC (Vertical Slice)
 
-Ba sinh viên Nam, Minh, Chân kẹt trong phòng ký túc xá vì bão lạnh và cúp điện, không biết bao giờ có lại, mà đồ án vẫn phải nộp. Người chơi có 60 giây gom đồ, sau đó sống bằng những gì gom được. Điểm riêng so với "60 Seconds!": **pin vừa để sưởi vừa để làm đồ án**.
+Đêm 24/12, siêu bão băng kỳ dị đóng băng cả thành phố vô thời hạn. Loa KTX hú còi báo còn 60 giây trước khi cắt cầu dao tổng và đóng sập cửa chống băng ở khu sinh hoạt chung. Ba sinh viên Nam, Minh, Chân phải vơ đồ chạy về phòng KTX, còn đồ án thì có sóng lại là phải nộp ngay. Người chơi có 60 giây gom đồ, sau đó sống bằng những gì gom được. Điểm riêng so với "60 Seconds!": **pin vừa để sưởi vừa để làm đồ án**.
 
 **Stack:** TypeScript + Canvas 2D (Phase 1) + DOM (Phase 2), build bằng Vite. Không dùng Phaser: va chạm chỉ có hình chữ nhật, còn Phase 2 gần như toàn chữ và nút bấm.
 
@@ -40,7 +40,7 @@ Phase 1 (điện chớp tắt 3s -> 60s) --resources, items--> [Ngày: Event -> 
 | Sạc dự phòng | 1 | 6 | +1 power |
 | Chăn bông | 2 | 1 | Warmth mất mỗi đêm giảm 3 |
 | Laptop | 2 | 1 | Bắt buộc để làm đồ án |
-| Áo mưa | 1 | 1 | Warmth mất khi đi expedition giảm 10 |
+| Áo mưa | 1 | 1 | Mang theo khi ra ngoài: đỡ mất 10 warmth, 15% bị hỏng |
 
 **Đồ lạ** (`"oddity": true` trong `items.json`): mỗi ván bốc ngẫu nhiên `scavenge.oddities` (3) món khác nhau trong 8 món, tức 56 bộ. Chúng nằm lẫn với đồ thường, dùng đúng 3 điểm spawn còn dư. Cùng seed thì vị trí đồ thường không đổi. Mỗi ván mỗi món tối đa 1 cái.
 
@@ -50,7 +50,7 @@ Phase 1 (điện chớp tắt 3s -> 60s) --resources, items--> [Ngày: Event -> 
 | Bộ bài Uno | `bo-bai-uno` | 1 | Không |
 | Nồi lẩu mini | `noi-lau-mini` | 2 | Không |
 | Bùa qua môn | `bua-qua-mon` | 1 | Không |
-| Mũ ông già Noel | `mu-noel` | 1 | Warmth mất khi đi expedition giảm 3 |
+| Mũ ông già Noel | `mu-noel` | 1 | Mang theo được, xem bảng dưới |
 | Gấu bông | `gau-bong` | 2 | Warmth mất mỗi đêm giảm 1 |
 | Cuộn băng keo | `cuon-bang-keo` | 1 | Không |
 | Hộp cà phê gói | `ca-phe-goi` | 1 | Không |
@@ -88,9 +88,9 @@ Chỉ số mỗi người nằm trong 0..100. Bắt đầu: satiety 70, hydratio
    uống: hydration += 45
    sưởi: warmth    += 30 cho mỗi người
 3. Làm đồ án (cần laptop), mỗi người làm:
-   progress += floor(5 * (min(satiety, hydration, warmth) < 30 ? 0.5 : 1))
+   progress += floor(10 * (min(satiety, hydration, warmth) < 30 ? 0.5 : 1))
    warmth   -= 2
-4. Người lên đường: warmth -= 15 (có áo mưa: 5), chuyến dài ngẫu nhiên 2-4 ngày
+4. Người lên đường: warmth -= 15 (mang áo mưa: 5), chuyến dài ngẫu nhiên 2-4 ngày
 5. Hao hụt đêm, người ở phòng
    satiety   -= 8
    hydration -= 12
@@ -101,21 +101,20 @@ Chỉ số mỗi người nằm trong 0..100. Bắt đầu: satiety 70, hydratio
 
 Kho không bao giờ âm. Cả nhóm cùng làm vẫn chỉ tốn 1 power. Ở bước 3-5 chỉ số có thể tạm âm; chỉ xét gục ở bước 7. Effect của event được chặn về 0..100 và xét gục ngay sau khi áp dụng.
 
-**Expedition.** Người đi vắng không ăn uống, không làm đồ án, không dính event. Tính cả đêm lên đường, chuyến 2 ngày chỉ vắng mặt một ngày. Chuyện trên đường và lúc về không kéo chỉ số xuống dưới `roadFloor` (10), nên không ai gục giữa đường. Lúc về bốc một outcome theo `weight`, rồi cộng thêm `số ngày đi x loot.perDay` (1,6) món chia theo `loot.weights`, trừ outcome có `"noLoot": true`. Nhật ký ghi tổng số món mang về, gồm cả phần của outcome.
+**Expedition.** Người đi vắng không ăn uống, không làm đồ án, không dính event. Tính cả đêm lên đường, chuyến 2 ngày chỉ vắng mặt một ngày. Chuyện trên đường và lúc về không kéo chỉ số xuống dưới `roadFloor` (10), nên không ai gục giữa đường. Lúc về bốc một outcome theo `weight`, rồi cộng thêm `số ngày đi x loot.perDay` (1,05) món chia theo `loot.weights`, trừ outcome có `"noLoot": true`. Nhãn trong Nhật ký ghi tổng số món mang về, gồm cả phần của outcome.
 
 **Khó dần.** Từ ngày 15 (`loot.fadeFrom`), đồ kiếm thêm giảm 1% mỗi ngày, thấp nhất còn 40%. Mỗi 15 ngày, mỗi đêm mất thêm 1 warmth, tối đa 9. Bỏ phần này thì bot khéo gần như bất tử (95% ván qua ngày 100).
 
 **Phòng trống.** Mọi người ở phòng đều gục mà còn một người ngoài đường thì các ngày tự trôi tới khi người đó về.
 
-**Ngưỡng cân bằng** (bot chạy trên `rules.ts`, Phase 1 đủ 16 slot, không đồ lạ, 100-1500 ván mỗi dòng; bot không phải người thật):
+**Ngưỡng cân bằng** (bot chạy trên `rules.ts`, chọn event ngẫu nhiên, có sẵn laptop và 14 slot đồ, 200 ván mỗi dòng, vừa làm đồ án vừa cố trụ, không nộp; bot không phải người thật). "Mang đồ" là có thêm 3 slot: áo mưa, mũ, băng keo. `perDay` 1,05, `work.progress` 10; cột trong ngoặc là khi `work.progress` còn 5.
 
-| Cách chơi | Ngày kết thúc (p10 / trung vị / p90) | Tới ngày 20 | Tới ngày 50 | Tới ngày 100 | Nộp đủ 3 người |
-|---|---|---|---|---|---|
-| Ở nhà, không ra ngoài | 13 / 14 / 18 | 1% | 0% | 0% | 0% |
-| Mới chơi | 11 / 20 / 38 | 53% | 3% | 0% | 27% |
-| Chỉ dùng kế hoạch điền sẵn, tự chọn việc và chuyến đi | 12 / 23 / 55 | 63% | 13% | 1% | 45% |
-| Khá, nộp ngay khi 100% | 14 / 27 / 45 | 76% | 7% | 0% | 49% |
-| Khéo, cố trụ không nộp (dừng đo ở ngày 120) | 34 / 83 / 120 | 98% | 80% | 25% | không nộp |
+| Cách chơi | Ngày kết thúc (p25 / trung vị / p75) | Tới ngày 50 | Đồ án chạm 100% | Ngày xong đồ án (trung vị các ván xong) |
+|---|---|---|---|---|
+| Mới chơi, tay không | 21 / 28 / 35 | 4% | 14% (0%) | 19 (không có) |
+| Mới chơi, mang đồ | 27 / 35 / 45 | 19% | 47% (8%) | 18 (36) |
+| Khá, tay không | 43 / 58 / 78 | 64% | 53% (13%) | 22 (35) |
+| Khá, mang đồ | 54 / 67 / 86 | 80% | 79% (48%) | 18 (31) |
 
 ## 3. Thắng / thua
 
@@ -166,6 +165,21 @@ Mỗi câu là `{ "text": "...", "conditions": [...] }`, một tới hai câu ng
 ### Đường kiếm lại laptop
 
 Quên laptop ở Phase 1 thì có event `phong-ben-du-laptop` (chỉ ra khi thiếu laptop, `weight` 15 bot gặp trong 7 ngày đầu ở khoảng một nửa số ván): đổi 2 mì, đổi 1 pin, hoặc trả công bằng 12 ấm và 12 nước mỗi người. Chuyến expedition cũng có thể nhặt được laptop. Lựa chọn trả công không có điều kiện, nên phòng hết đồ vẫn mượn được.
+
+### Mang đồ khi ra ngoài: `trip`
+
+Tool có `trip` trong `items.json` thì chọn mang theo được, mỗi người tối đa một món. Món đó rời phòng tới khi người về, nên event cần nó sẽ không dùng được trong lúc ấy; để ở phòng thì không có tác dụng gì cho người đi.
+
+| Món | Đỡ lạnh | Thêm đồ | Về tay không còn | Hỏng | Rơi mất |
+|---|---|---|---|---|---|
+| Áo mưa | 10 | | | 15% | |
+| Mũ ông già Noel | 3 | +1 | | | 12% |
+| Bùa qua môn | | +0,5 | x0,2 | | 10% |
+| Cuộn băng keo | | +1 | x0,4 | 30% | |
+| Bộ bài Uno | | +1 | | | 20% |
+| Hộp cà phê gói | 6 | +0,5 | | 35% | |
+
+Outcome expedition có `"gear": "ao-mua"` thì chỉ bốc được khi người đi mang món đó. `sendOut` cũng nhận `gear`.
 
 ### Đẩy người ra ngoài: `sendOut`
 
@@ -220,7 +234,7 @@ Ai nhặt đồ lạ là đã bỏ lại một gói mì, bình nước hoặc c�
 
 - **Mỗi món có một event riêng**, đặt `hasItem` ở `conditions` của event và `weight` khoảng 10. Với mức này, bot mang món đó gặp được event của nó ở khoảng 73-92% số ván. Mẫu: `tiec-lau-chui`.
 - **Thêm lựa chọn hoặc kết quả vào event sẵn có.** Cách này khó gặp hơn hẳn, nên là phần thêm chứ không thay được event riêng. Mẫu: `gio-lua-cua-so` / `dan-bang-keo`. Mỗi event tối đa 4 choice.
-- Effect `removeItem` làm món đó biến khỏi phòng, hợp với chuyện cho mượn, làm hỏng, đem đổi.
+- Effect `removeItem` làm món đó biến khỏi phòng, hợp với chuyện cho mượn, đem đổi. Món hỏng hoặc dùng hết thì thêm `"broken": true`: xác nó còn nằm lại trong phòng (`wrecks`, tranh ở `WRECK` trong `icons.ts`; chưa có tranh riêng thì vẽ hình cũ gạch rách).
 - Loa kẹo kéo của phòng mình (`loa-keo-keo`) khác với event `loa-keo-hang-xom` (loa của phòng cuối dãy).
 
 ### Kiểm tra
@@ -242,6 +256,7 @@ noel-cup-dien/
     content.ts         load JSON
     scavenge.ts        Phase 1: bàn phím, ánh sáng, HUD (Canvas)
     scene.ts           Phase 2: phòng KTX toàn màn hình (Canvas)
+    labels.ts          Nhãn giá lựa chọn và biến động +/- (không DOM)
     journal.ts         Phase 2: sổ tay bung ra, ba trang (DOM, <dialog>)
     sketch.ts          bộ cọ mực dùng chung
     furniture.ts       tranh nội thất, tra theo phần đầu của label trong room.json
@@ -267,7 +282,9 @@ Lệnh: `npm run dev`, `npm test`, `npm run validate:content`, `npm run build`. 
 - Mì, nước, pin xếp đống dưới sàn đúng theo kho, vẽ tối đa 8-10 món mỗi loại. Phòng không có nhãn cố định: rê chuột vào người, đồ vật hoặc đống đồ mới hiện tên và số lượng, còn lại xem trong sổ.
 - Ảnh nền phòng KTX: đặt file `public/assets/shelter-bg.png`, tỉ lệ 16:9 (ví dụ 1920x1080), màn khác tỉ lệ sẽ bị cắt mép. Đống đồ, nhân vật, nến và lớp ánh sáng vẫn vẽ đè lên. Không có file thì dùng nền vẽ tay.
 - Hệ điều hành bật giảm chuyển động thì game bỏ rung, nháy và hiệu ứng chuyển trang.
-- Sổ tay không bao giờ có thanh cuộn: khung giấy cao cố định, nội dung dài hơn thì thu nhỏ cho vừa (`shrink` trong `journal.ts`). Riêng danh sách nhật ký vẫn lăn chuột được để xem ngày cũ.
+- Cỡ chữ trong sổ cố định. Tiêu đề, kho và hàng nút đứng yên; trang dài hơn khổ giấy thì chỉ phần thân (`.body`) cuộn.
+- Trang nhật ký ngày N chỉ chứa mục có `day` = N: kết quả event và chuyện đêm của ngày N-1, cộng câu yên bình của ngày N. Xem lại bằng nút "← Ngày trước". Màn kết vẫn liệt kê cả ván.
+- Nhãn +/- (`changes`) tính từ kho và chỉ số thật trước và sau, nên chỉ số chạm trần thì nhãn nhỏ hơn số trong content. Nhãn giá của lựa chọn suy ra từ content (`labels.ts`), không viết tay. Trong nhãn, tên được thay bằng icon (`whatIcon`), tên đầy đủ vẫn có khi rê chuột và cho trình đọc màn hình. Riêng "Cần <món>" ghi cả tên vì món đó có thể chưa từng có trong phòng. Bốn icon No, Đủ nước, Ấm, Đồ án cũng nằm cạnh thanh chỉ số.
 - Cài đặt (`settings.ts`): nút góc màn hình hoặc Esc. Mở ra là đồng hồ Phase 1 và nhạc dừng và phòng bị che kín để không ngắm đồ lúc tạm dừng. Có âm lượng hiệu ứng, âm lượng nhạc nền và tắt hết tiếng, nhớ trong localStorage. Khi sổ đang mở, Esc đóng sổ trước.
 - Âm thanh (`audio.ts`), file nằm trong `public/sfx/`:
   - Hiệu ứng: `page-flip,pickup,drop,power-out`. Thiếu file thì dùng tiếng tổng hợp. Tiếng "tay đầy" (`sfx.full`) chỉ có bản tổng hợp, chủ ý. Mức to nhỏ từng file nằm ở `LEVEL`.
