@@ -5,9 +5,12 @@
     "encumbrance": 0.12, "blackoutSeconds": 3, "mouseAimSeconds": 3, "rushSeconds": 20, "panicSeconds": 10,
     "light": { "beamLength": 330, "beamHalfAngle": 0.5, "haloRadius": 62, "doorRadius": 110 } },
   "characters": [
-    { "id": "nam", "name": "Nam", "color": "#d94f4f", "start": { "satiety": 70, "hydration": 70, "warmth": 80 } },
-    { "id": "minh", "name": "Minh", "color": "#4f8fd9", "start": { "satiety": 70, "hydration": 70, "warmth": 80 } },
-    { "id": "chan", "name": "Chân", "color": "#58b368", "start": { "satiety": 70, "hydration": 70, "warmth": 80 } }
+    { "id": "nam", "name": "Nam", "color": "#d94f4f", "start": { "satiety": 70, "hydration": 70, "warmth": 80 },
+      "trait": { "text": "Mọt đồ án: mỗi ngày làm thêm được 1%, nhưng cày liền tay thì dễ ngáo hơn.", "work": 1, "stress": 1.6 } },
+    { "id": "minh", "name": "Minh", "color": "#4f8fd9", "start": { "satiety": 70, "hydration": 70, "warmth": 80 },
+      "trait": { "text": "Quen đường: ra ngoài ít xui và khuân được nhiều đồ hơn, nhưng mau đói.", "risk": 0.7, "loot": 0.3, "decay": { "satiety": 1 } } },
+    { "id": "chan", "name": "Chân", "color": "#58b368", "start": { "satiety": 70, "hydration": 70, "warmth": 80 },
+      "trait": { "text": "Quen chịu lạnh: mất ít ấm hơn, nhưng mau khát.", "decay": { "warmth": -1, "hydration": 1 } } }
   ],
   "decay": { "satiety": 4, "hydration": 5, "warmth": 4 },
   "rationGain": { "food": 40, "water": 45 },
@@ -48,11 +51,15 @@
     "cureItem": "thuoc-cam", "careNights": { "min": 2, "max": 3 }, "decay": { "satiety": 4, "hydration": 4, "warmth": 4 },
     "coldBelow": 30, "coldChance": 0.3, "tripChance": 0.2, "spreadBelow": 45, "spreadChance": 0.25
   },
-  "signal": { "event": "co-song-tro-lai", "days": { "min": 2, "max": 4 }, "text": "Đồ án đã xong 100%. Giờ chỉ còn ráng trụ, chờ sóng mạng hoặc xe cứu hộ tới KTX để nộp, và chừa lại một cục pin." },
+  "stress": {
+    "restNights": { "min": 2, "max": 3 }, "workDays": 4, "workChance": 0.15, "indoorDays": 8, "indoorChance": 0.08, "gloomChance": 0.03,
+    "workMultiplier": 0.5, "slipChance": 0.2
+  },
+  "signal": { "event": "co-song-tro-lai", "days": { "min": 2, "max": 4 }, "text": "Đồ án đã xong 100%. Giờ ráng trụ chờ một vạch sóng để nộp bài và gửi tin kêu cứu, nhớ chừa lại một cục pin." },
   "cold": { "everyDays": 15, "max": 9 },
   "quietChance": 0.35,
   "eventCooldown": 25,
-  "submitFrom": 50,
+ 
   "grudgeChance": 0.6,
   "effectLimits": { "resource": 2, "stat": 20, "progress": 10 }
 }

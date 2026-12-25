@@ -1,5 +1,5 @@
 // Ưu tiên file trong public/sfx/. Hiệu ứng thiếu file thì dùng tiếng tổng hợp bằng Web Audio, nhạc nền thiếu file thì im.
-type Clip = "page-flip" | "pickup" | "drop" | "power-out";
+type Clip = "page-flip" | "pickup" | "drop" | "power-out" | "knock";
 type Track = "bgm-scavenge" | "bgm-shelter";
 // Vite liệt kê sẵn file đang có, nhờ vậy không gọi file thiếu và không sinh lỗi 404 trong console.
 const shipped = Object.keys(import.meta.glob("/public/sfx/*.mp3"));
@@ -193,5 +193,7 @@ export const sfx = {
   store: () => void (play("drop", vary()) || (tone("sine", 190, 60, 0.18, 0.8), noise(500, 180, 0.12, 0.5), tone("triangle", 660, 660, 0.12, 0.25, 0.08), tone("triangle", 990, 990, 0.2, 0.25, 0.16))),
   /** Cầu dao sập: tiếng BỤP rồi điện tụt dần. */
   blackout: () => void (play("power-out") || (tone("sine", 150, 34, 0.5, 1), noise(900, 120, 0.22, 0.8), tone("sawtooth", 210, 28, 0.9, 0.16, 0.04))),
+  /** Gõ cửa: cốc, cốc cốc. */
+  knock: () => void (play("knock") || [0, 0.32, 0.5].forEach((at) => (tone("sine", 210, 120, 0.09, 0.8, at), noise(900, 300, 0.05, 0.4, at)))),
   page: () => void (play("page-flip", vary()) || (noise(900, 4200, 0.2, 0.4), noise(3200, 700, 0.18, 0.3, 0.16))),
 };

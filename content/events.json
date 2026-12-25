@@ -3,6 +3,7 @@
     "id": "hang-xom-go-cua",
     "title": "Tiếng gõ cửa",
     "text": "Tiếng gõ cửa rụt rè vang lên giữa hành lang tối đen như mực. Hé cửa nhìn ra, thấy bạn phòng bên đứng co ro trong chiếc áo khoác mỏng, hai môi tím tái, tay ôm khư khư cái ca nhựa rỗng. \"Phòng mình cạn sạch nước từ chiều, cho xin đỡ một bình được không?\" Ngoài kia gió tuyết vẫn quất rát mặt, còn kho nước trong phòng mình cũng chẳng dư dả gì.",
+    "knock": true,
     "trigger": {
       "type": "random",
       "weight": 3
@@ -61,6 +62,7 @@
     "id": "hang-xom-tra-on",
     "title": "Quà Noel trước cửa",
     "text": "Có tiếng gõ cửa dồn dập kèm tiếng cười nhẹ ngoài hành lang. Mở ra thì thấy bạn phòng bên hôm trước đang đứng thở phì phò, hai tay xách chiếc túi nilon căng phồng còn bám đầy vụn tuyết trắng. \"Mình mới mò ra được đầu hẻm kiếm ít đồ, nhưng còn phải chia cho mấy phòng khác nữa. Phòng mấy bồ chọn một món trước đi cho ấm bụng!\"",
+    "knock": true,
     "trigger": {
       "type": "scheduled"
     },
@@ -206,6 +208,7 @@
     "id": "chu-tro-go-cua",
     "title": "Bác bảo vệ KTX gõ cửa",
     "text": "Tiếng dép tổ ong lẹp xẹp vang lên ngoài cầu thang, tiếp theo là ba tiếng gõ cửa dứt khoát đặc trưng của bác bảo vệ KTX. Bác đứng ngoài hành lang cầm cây đèn pin nhấp nháy sắp tắt, mặt nhăn nhó bảo cầu dao tổng lại chập chờn nên cần mượn tạm một cục sạc dự phòng để soi xuống tầng trệt. Cả phòng liếc nhau nín thở, chỉ sợ bác tiện miệng nhắc chuyện kiểm tra nội quy cuối tuần.",
+    "knock": true,
     "trigger": {
       "type": "random",
       "weight": 5
@@ -712,6 +715,7 @@
     "id": "shipper-quay-lai",
     "title": "Cuốc ship hậu tạ",
     "text": "Tiếng gõ cửa vang lên rộn ràng giữa buổi chiều xám xịt. Mở cửa ra thì thấy anh shipper phủ đầy tuyết hôm trước đang đứng cười tươi hơn hớn, trên tay lỉnh kỉnh mấy túi đồ lớn nhỏ. \"Bữa đó nhờ mấy đứa mà anh giao kịp đơn, thoát cảnh bị bom hàng giữa bão! Anh có chút đồ mang qua hậu tạ, chọn đi đừng ngại!\"",
+    "knock": true,
     "trigger": {
       "type": "scheduled"
     },
@@ -3870,6 +3874,7 @@
     "id": "cuu-tro-dau-hem",
     "title": "Đoàn cứu trợ khóa trên",
     "text": "Tiếng gõ cửa vang lên giữa lúc gió ngoài trời đang rít từng cơn. Mở cửa ra thì thấy anh sinh viên khóa trên hôm trước gặp ở đầu hẻm đang đứng cười tươi, hai tay xách theo túi đồ cứu trợ lớn chia cho từng phòng trong dãy KTX. \"Anh giữ đúng lời hứa rồi nhé, mỗi phòng chọn một suất cần nhất để cầm cự qua bão!\"",
+    "knock": true,
     "trigger": {
       "type": "scheduled"
     },
@@ -3928,6 +3933,7 @@
     "id": "tra-chia-khoa-roi",
     "title": "Chủ nhân chùm chìa khóa",
     "text": "Có tiếng bước chân vội vã ngoài hành lang rồi tiếng gõ cửa dồn dập. Chị sinh viên phòng tầng hai đứng trước cửa tay cầm mẩu giấy báo nhặt được đồ dán ở bảng tin, mừng suýt khóc khi nhận lại chùm chìa khóa đánh rơi ngoài sân tuyết hôm trước. \"Trời ơi cảm ơn tụi em nhiều lắm, không có chìa khóa chắc chị phải gọi thợ phá ổ giữa bão mất!\"",
+    "knock": true,
     "trigger": {
       "type": "scheduled"
     },
@@ -5624,6 +5630,7 @@
     "id": "moi-phong-mot-nguoi",
     "title": "Mỗi phòng cử một người",
     "text": "Trưởng tầng đi gõ cửa từng phòng với cây đèn pin và tờ danh sách nhàu nát: bể nước tòa nhà cạn, ban quản lý cần mỗi phòng một người qua trạm bơm khu bên khiêng nước về chia. Phòng nào không góp người thì khỏi nhận phần. Trưởng tầng đứng khoanh tay ngay cửa, rõ ràng là không định đi đâu cho tới khi có người bước ra.",
+    "knock": true,
     "trigger": {
       "type": "random",
       "weight": 2
@@ -6134,6 +6141,7 @@
     "id": "xin-thuoc-cam",
     "title": "Tủ thuốc phòng cuối",
     "text": "Tiếng ho trong phòng vọng ra tận hành lang. Bạn ở phòng cuối dãy gõ cửa, giơ lên hộp thuốc cảm còn nguyên vỉ: \"Nhà mình gửi lên từ đầu kỳ, có điều phòng mình cũng đang thiếu đồ.\"",
+    "knock": true,
     "trigger": {
       "type": "random",
       "weight": 5,
@@ -6233,7 +6241,7 @@
   {
     "id": "co-song-tro-lai",
     "title": "Một vạch sóng",
-    "text": "Điện thoại đầu giường rung lên một cái rồi thôi. Góc màn hình hiện đúng một vạch sóng, xe cứu hộ đang kéo trạm phát lưu động qua cổng KTX. File đồ án nằm sẵn trong máy, chỉ có điều máy cần một cục pin mới trụ được tới lúc thanh upload chạy hết.",
+    "text": "Điện thoại đầu giường rung lên một cái rồi thôi. Góc màn hình hiện đúng một vạch sóng, xe cứu hộ đang kéo trạm phát lưu động qua cổng KTX. File đồ án nằm sẵn trong máy, gửi kèm được cả một dòng kêu cứu. Chỉ có điều máy cần một cục pin mới trụ được tới lúc thanh upload chạy hết.",
     "trigger": {
       "type": "scheduled"
     },
@@ -6242,12 +6250,17 @@
         "var": "progress",
         "op": ">=",
         "value": 100
+      },
+      {
+        "not": {
+          "flag": "da-nop-bai"
+        }
       }
     ],
     "choices": [
       {
         "id": "cam-pin-nop-bai",
-        "text": "Cắm pin, bấm nộp bài",
+        "text": "Cắm pin, nộp bài kèm tin kêu cứu",
         "conditions": [
           {
             "hasItem": "laptop"
@@ -6261,7 +6274,7 @@
         "outcomes": [
           {
             "weight": 1,
-            "text": "Cả phòng nín thở nhìn thanh upload bò từng phần trăm. Vạch sóng chập chờn mấy lần rồi dòng chữ \"Đã nộp thành công\" hiện lên.",
+            "text": "Cả phòng nín thở nhìn thanh upload bò từng phần trăm, rồi dòng chữ \"Đã nộp thành công\" hiện lên. Giảng viên nhắn lại đúng một câu: \"Mấy em còn kẹt trong đó hả? Để thầy báo đội cứu hộ.\"",
             "effects": [
               {
                 "type": "resource",
@@ -6269,7 +6282,14 @@
                 "delta": -1
               },
               {
-                "type": "submit"
+                "type": "setFlag",
+                "flag": "da-nop-bai",
+                "value": true
+              },
+              {
+                "type": "scheduleEvent",
+                "event": "cuu-ho-toi-cong",
+                "inDays": 3
               }
             ]
           }
@@ -6293,6 +6313,7 @@
     "id": "cho-den-thuoc-cam",
     "title": "Chợ đen vỉ thuốc cảm",
     "text": "Nửa đêm hành lang KTX tối om, anh sinh viên tầng trên khẽ gõ cửa rồi mở hé áo khoác khoe đúng một vỉ thuốc cảm còn nguyên bạc. \"Hiệu thuốc ngoài phố đóng băng hết rồi, cả tòa chỉ còn mỗi vỉ này thôi. Đổi mì hoặc sạc dự phòng thì lấy ngay, chần chừ là phòng bên hốt mất!\" Giữa cơn bão băng kéo dài, thuốc cảm giờ quý hơn cả vàng.",
+    "knock": true,
     "trigger": {
       "type": "random",
       "weight": 2
@@ -6738,6 +6759,7 @@
     "id": "y-te-ktx-phat-thuoc",
     "title": "Cô y tế KTX đi phát thuốc",
     "text": "Tiếng gõ cửa gấp gáp vang lên dọc hành lang tối om. Cô y tế KTX mặc áo phao dày sụ, hai tay ôm thùng thuốc nhỏ đã vơi quá nửa đang đi phát từng phòng giữa siêu bão băng. \"Thuốc cảm trong trạm chỉ còn đúng mấy vỉ cuối thôi, phòng nào cần gấp thì báo ngay kẻo cô xuống tầng dưới là hết sạch!\"",
+    "knock": true,
     "trigger": {
       "type": "random",
       "weight": 2
@@ -6842,6 +6864,7 @@
     "id": "phong-ben-xin-thuoc",
     "title": "Phòng bên hỏi đổi thuốc cảm",
     "text": "Bạn sinh viên phòng kế bên gõ cửa với vẻ mặt hớt hải, giọng khản đặc vì lạnh. Phòng bên đó có người vừa lên cơn sốt cao giữa đêm tuyết, nghe phong thanh phòng mình còn giữ một vỉ thuốc cảm nên mang đồ sang năn nỉ đổi lại. Nhường thuốc thì phòng mình hết đồ phòng thân, nhưng họ sẵn sàng trả giá rất hậu hĩnh.",
+    "knock": true,
     "trigger": {
       "type": "random",
       "weight": 2
@@ -7816,6 +7839,7 @@
     "id": "phong-ben-ga-muon-do-la",
     "title": "Phòng bên gạ đổi đồ lạ",
     "text": "Mấy bạn phòng kế bên lại sang gõ cửa, mắt dán chặt vào mấy món đồ lạ phòng mình gom được hồi đầu bão. Họ bảo ở trong phòng tối om mãi chán sắp hóa đá rồi, muốn thương lượng đổi thuốc cảm hoặc sạc dự phòng lấy đồ nấu nướng hay giải trí của phòng mình. Giữ đồ lạ để dùng tiếp hay đổi lấy đồ sống còn ngay lúc này?",
+    "knock": true,
     "trigger": {
       "type": "random",
       "weight": 2
@@ -8419,6 +8443,7 @@
     "id": "phong-tren-muon-chan",
     "title": "Tầng trên gõ cửa mượn chăn",
     "text": "Một bạn sinh viên tầng trên môi tím ngắt, hai hàm răng va vào nhau cầm cập đứng gõ cửa cầu cứu. Phòng bạn ấy có người mới sốt rét nặng giữa đợt lạnh đỉnh điểm mà chăn mỏng quá không chịu nổi, muốn xin mượn tạm chiếc chăn bông dày của phòng mình đúng ba đêm. Cho mượn thì phòng mình sẽ lạnh hơn hẳn mấy hôm tới.",
+    "knock": true,
     "trigger": {
       "type": "random",
       "weight": 2
@@ -8516,6 +8541,7 @@
     "id": "phong-tren-tra-chan",
     "title": "Tầng trên trả chăn kèm quà",
     "text": "Đúng hẹn ba ngày sau, bạn sinh viên tầng trên tươi tỉnh ôm chiếc chăn bông đã được gấp vuông vức xuống gõ cửa trả lại. Người ốm trên đó đã cắt sốt và khỏe hẳn nhờ có chiếc chăn dày cứu nguy qua đêm đỉnh lạnh. Bạn ấy xách theo túi đồ cảm ơn, bảo phòng mình cứ chọn một phần đừng khách sáo.",
+    "knock": true,
     "trigger": {
       "type": "scheduled"
     },
@@ -8720,6 +8746,506 @@
                 "stat": "warmth",
                 "target": "all",
                 "delta": 5
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "go-cua-nua-dem",
+    "title": "Ba tiếng gõ lúc nửa đêm",
+    "knock": true,
+    "text": "Cốc, cốc cốc. Đồng hồ chỉ hai giờ sáng, nến còn một mẩu, cả phòng nín thở nhìn nhau. Ngoài cửa có tiếng ai đó run bần bật, xưng là sinh viên tòa B đi lạc trong bão, xin vào ngồi nhờ một lát.",
+    "trigger": {
+      "type": "random",
+      "weight": 8
+    },
+    "conditions": [
+      {
+        "var": "day",
+        "op": ">=",
+        "value": 5
+      }
+    ],
+    "choices": [
+      {
+        "id": "mo-cua",
+        "text": "Mở cửa, chia cho một bình nước ấm",
+        "conditions": [
+          {
+            "var": "res.water",
+            "op": ">=",
+            "value": 1
+          }
+        ],
+        "outcomes": [
+          {
+            "weight": 2,
+            "text": "Người ấy ôm cốc nước ngồi thở một hồi, trước khi đi dúi lại cục sạc còn quá nửa: \"Phòng mình cúp máy hết rồi, để bên này xài có ích hơn.\"",
+            "effects": [
+              {
+                "type": "resource",
+                "resource": "water",
+                "delta": -1
+              },
+              {
+                "type": "resource",
+                "resource": "power",
+                "delta": 1
+              },
+              {
+                "type": "setFlag",
+                "flag": "da-giup-hang-xom",
+                "value": true
+              }
+            ]
+          },
+          {
+            "weight": 1,
+            "text": "Mở cửa ra chỉ thấy hành lang trống, gió lùa thẳng vào phòng, cốc nước đổ lênh láng. Cả đêm không ai dám ngủ lại.",
+            "effects": [
+              {
+                "type": "resource",
+                "resource": "water",
+                "delta": -1
+              },
+              {
+                "type": "stat",
+                "stat": "warmth",
+                "target": "all",
+                "delta": -10
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "hoi-qua-cua",
+        "text": "Hỏi vọng qua cửa trước đã",
+        "conditions": [],
+        "outcomes": [
+          {
+            "weight": 1,
+            "text": "Hỏi tên, hỏi phòng, hỏi luôn cả giảng viên chủ nhiệm. Trả lời xong xuôi thì người ta cũng đi mất, để lại một gói mì trước cửa kèm mẩu giấy \"thôi khỏi, ngủ ngon\".",
+            "effects": [
+              {
+                "type": "resource",
+                "resource": "food",
+                "delta": 1
+              }
+            ]
+          },
+          {
+            "weight": 2,
+            "text": "Bên ngoài im bặt, rồi tiếng bước chân xa dần. Nằm nghe gió rít tới sáng, chăn ấm mấy cũng thấy lạnh lưng.",
+            "effects": [
+              {
+                "type": "stat",
+                "stat": "warmth",
+                "target": "all",
+                "delta": -5
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "tat-nen",
+        "text": "Thổi tắt nến, giả vờ không có ai",
+        "conditions": [],
+        "outcomes": [
+          {
+            "weight": 1,
+            "text": "Ba tiếng gõ nữa, rồi thôi. Phòng tối om, lạnh dần, ai cũng tưởng tượng ra một chuyện khác nhau.",
+            "effects": [
+              {
+                "type": "stat",
+                "stat": "warmth",
+                "target": "all",
+                "delta": -5
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "nam-noi-chuyen-voi-file",
+    "title": "Nam đặt tên cho con trỏ chuột",
+    "text": "Ba giờ sáng, Nam vẫn ngồi trước màn hình, gật gù kể cho con trỏ chuột nghe về chương hai. Mắt thâm quầng, trang giấy trước mặt ghi đúng một chữ \"kết luận\" lặp lại hai chục lần.",
+    "trigger": {
+      "type": "random",
+      "weight": 10
+    },
+    "conditions": [
+      {
+        "alive": "nam"
+      },
+      {
+        "stress": "nam"
+      }
+    ],
+    "choices": [
+      {
+        "id": "danh-uno",
+        "text": "Gập máy, kéo Nam vào ván Uno",
+        "conditions": [
+          {
+            "hasItem": "bo-bai-uno"
+          }
+        ],
+        "outcomes": [
+          {
+            "weight": 1,
+            "text": "Ván đầu Nam đánh nhầm màu, tới ván thứ ba đã cãi nhau om sòm về luật chồng lá +2. Tỉnh rồi.",
+            "effects": [
+              {
+                "type": "stress",
+                "target": "nam",
+                "value": false
+              },
+              {
+                "type": "stat",
+                "stat": "warmth",
+                "target": "all",
+                "delta": 5
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "om-gau",
+        "text": "Dúi con gấu bông vào tay Nam rồi trùm chăn lại",
+        "conditions": [
+          {
+            "hasItem": "gau-bong"
+          }
+        ],
+        "outcomes": [
+          {
+            "weight": 1,
+            "text": "Nam ôm gấu ngủ một mạch mười hai tiếng, dậy hỏi hôm nay thứ mấy. Không ai biết, nhưng ít ra câu hỏi nghe bình thường.",
+            "effects": [
+              {
+                "type": "stress",
+                "target": "nam",
+                "value": false
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "nau-mi",
+        "text": "Nấu một gói mì, bắt Nam ăn rồi đi ngủ",
+        "conditions": [
+          {
+            "var": "res.food",
+            "op": ">=",
+            "value": 1
+          }
+        ],
+        "outcomes": [
+          {
+            "weight": 2,
+            "text": "Húp hết bát mì, Nam nhìn con trỏ chuột lần cuối rồi gập máy: \"Thôi, mai tao nói chuyện với người.\"",
+            "effects": [
+              {
+                "type": "resource",
+                "resource": "food",
+                "delta": -1
+              },
+              {
+                "type": "stat",
+                "stat": "satiety",
+                "target": "nam",
+                "delta": 15
+              },
+              {
+                "type": "stress",
+                "target": "nam",
+                "value": false
+              }
+            ]
+          },
+          {
+            "weight": 1,
+            "text": "Mì nguội trên bàn, Nam ăn được hai đũa rồi quay lại với con trỏ chuột.",
+            "effects": [
+              {
+                "type": "resource",
+                "resource": "food",
+                "delta": -1
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "de-yen",
+        "text": "Để yên, biết đâu ra được chương ba",
+        "conditions": [],
+        "outcomes": [
+          {
+            "weight": 1,
+            "text": "Sáng ra có thêm bốn trang thật. Ba trang trong số đó là thơ.",
+            "effects": [
+              {
+                "type": "progress",
+                "delta": 2
+              },
+              {
+                "type": "stat",
+                "stat": "warmth",
+                "target": "nam",
+                "delta": -10
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "tan-so-cuu-ho",
+    "title": "Tiếng rè trên tần số cứu hộ",
+    "text": "Cái radio cũ trong tủ đồ của bác bảo vệ bỗng rè lên giữa đêm: đội cứu hộ đang lập danh sách các tòa nhà còn người mắc kẹt. Muốn được ghi tên thì phải giữ máy bật liên tục và đọc tọa độ nhiều lần, mà ắc-quy radio thì đã cạn từ tuần trước.",
+    "trigger": {
+      "type": "random",
+      "weight": 12,
+      "repeat": true
+    },
+    "conditions": [
+      {
+        "var": "day",
+        "op": ">=",
+        "value": 12
+      },
+      {
+        "not": {
+          "flag": "cuu-ho-da-ghi-ten"
+        }
+      },
+      {
+        "not": {
+          "flag": "da-nop-bai"
+        }
+      }
+    ],
+    "choices": [
+      {
+        "id": "cam-pin-goi",
+        "text": "Câu hai cục pin vào radio, đọc tọa độ tới khi có người nghe",
+        "conditions": [
+          {
+            "var": "res.power",
+            "op": ">=",
+            "value": 2
+          }
+        ],
+        "outcomes": [
+          {
+            "weight": 3,
+            "text": "Gần sáng mới có giọng đáp lại: \"KTX, đã ghi tên. Chuẩn bị tín hiệu trên sân thượng, trực thăng chỉ bay lúc ngớt gió.\" Rồi radio tắt ngấm.",
+            "effects": [
+              {
+                "type": "resource",
+                "resource": "power",
+                "delta": -2
+              },
+              {
+                "type": "setFlag",
+                "flag": "cuu-ho-da-ghi-ten",
+                "value": true
+              },
+              {
+                "type": "scheduleEvent",
+                "event": "den-hieu-san-thuong",
+                "inDays": 5
+              }
+            ]
+          },
+          {
+            "weight": 2,
+            "text": "Đọc tới khản giọng mà chỉ có tiếng rè đáp lại. Pin cạn, radio nguội ngắt.",
+            "effects": [
+              {
+                "type": "resource",
+                "resource": "power",
+                "delta": -2
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "ghi-lai-tan-so",
+        "text": "Ghi tần số lên tường, để dành pin",
+        "conditions": [],
+        "outcomes": [
+          {
+            "weight": 1,
+            "text": "Dãy số nằm trên tường cạnh lá thời khóa biểu. Tiếng rè nhỏ dần rồi mất hẳn, không biết bao giờ mới có lại.",
+            "effects": []
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "den-hieu-san-thuong",
+    "title": "Đèn hiệu trên sân thượng",
+    "text": "Trời ngớt gió được một buổi, xa xa có tiếng cánh quạt. Đội cứu hộ dặn phải có tín hiệu trên sân thượng thì họ mới biết đường mà vào. Cửa sân thượng đóng băng cứng, leo lên đó là cóng tới tận xương.",
+    "trigger": {
+      "type": "scheduled"
+    },
+    "conditions": [],
+    "choices": [
+      {
+        "id": "nhay-den",
+        "text": "Mang hai cục pin lên nháy đèn hiệu",
+        "conditions": [
+          {
+            "var": "res.power",
+            "op": ">=",
+            "value": 2
+          }
+        ],
+        "outcomes": [
+          {
+            "weight": 1,
+            "text": "Ba ngắn, ba dài, ba ngắn. Vệt đèn pha quét qua mái nhà, dừng lại đúng hai giây rồi nháy đáp. Họ thấy rồi, giờ chỉ còn chờ xe phá băng mở đường.",
+            "effects": [
+              {
+                "type": "resource",
+                "resource": "power",
+                "delta": -2
+              },
+              {
+                "type": "stat",
+                "stat": "warmth",
+                "target": "all",
+                "delta": -15
+              },
+              {
+                "type": "scheduleEvent",
+                "event": "cuu-ho-toi-cong",
+                "inDays": 6
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "treo-chan",
+        "text": "Căng cái chăn bông đỏ lên lan can làm cờ",
+        "conditions": [
+          {
+            "hasItem": "chan-bong"
+          }
+        ],
+        "outcomes": [
+          {
+            "weight": 1,
+            "text": "Tấm chăn đỏ phần phật giữa nền tuyết trắng, ai bay qua cũng phải thấy. Đổi lại từ đêm nay phòng không còn chăn bông.",
+            "effects": [
+              {
+                "type": "removeItem",
+                "item": "chan-bong"
+              },
+              {
+                "type": "stat",
+                "stat": "warmth",
+                "target": "all",
+                "delta": -15
+              },
+              {
+                "type": "scheduleEvent",
+                "event": "cuu-ho-toi-cong",
+                "inDays": 6
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "cho-ngot-gio",
+        "text": "Chưa có gì để ra hiệu, đợi đợt ngớt gió sau",
+        "conditions": [],
+        "outcomes": [
+          {
+            "weight": 1,
+            "text": "Tiếng cánh quạt lượn một vòng rồi xa dần. Bác bảo vệ nói mấy hôm nữa gió lại ngớt, ráng gom pin.",
+            "effects": [
+              {
+                "type": "scheduleEvent",
+                "event": "den-hieu-san-thuong",
+                "inDays": 5
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "cuu-ho-toi-cong",
+    "title": "Đoàn cứu hộ tới cổng KTX",
+    "knock": true,
+    "text": "Tiếng gõ cửa dứt khoát, không phải kiểu gõ của phòng bên. Ngoài hành lang là hai người mặc áo phản quang, tuyết bám đầy vai: xe phá băng đang nổ máy dưới cổng, còn đúng chỗ cho phòng này. Bão chưa tan, nhưng ra khỏi thành phố là có điện, có cơm nóng.",
+    "trigger": {
+      "type": "scheduled"
+    },
+    "conditions": [],
+    "choices": [
+      {
+        "id": "len-xe",
+        "text": "Vơ đồ, khóa cửa phòng, lên xe",
+        "conditions": [],
+        "outcomes": [
+          {
+            "weight": 1,
+            "text": "Cửa phòng khép lại, cây nến tắt. Xe phá băng lăn bánh qua cổng, KTX nhỏ dần sau lớp kính mờ hơi nước.",
+            "effects": [
+              {
+                "type": "rescue"
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "nhuong-chuyen",
+        "text": "Nhường chuyến này cho phòng có người ốm nặng hơn, đợi chuyến sau",
+        "conditions": [],
+        "outcomes": [
+          {
+            "weight": 1,
+            "text": "Người ta bế bạn phòng cuối dãy lên xe, quay lại gửi phòng này ít đồ khô và lời hẹn: ba ngày nữa, chắc chắn quay lại.",
+            "effects": [
+              {
+                "type": "resource",
+                "resource": "food",
+                "delta": 1
+              },
+              {
+                "type": "resource",
+                "resource": "water",
+                "delta": 1
+              },
+              {
+                "type": "setFlag",
+                "flag": "da-giup-hang-xom",
+                "value": true
+              },
+              {
+                "type": "scheduleEvent",
+                "event": "cuu-ho-toi-cong",
+                "inDays": 3
               }
             ]
           }

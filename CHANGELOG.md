@@ -1,5 +1,20 @@
 # Các phiên bản
 
+## V1.1.0 (đang làm)
+
+**Thắng là thoát được khỏi bão**
+- Nộp đồ án không còn kết thúc ván. Tin kêu cứu gửi kèm bài sẽ gọi đoàn cứu hộ tới sau vài ngày, đủ ba người lên xe mới là thắng.
+- Đường thắng thứ hai: bắt liên lạc với đội cứu hộ qua radio, không cần đồ án hay laptop.
+- Bỏ nút chốt bản dở.
+
+**Nhân vật**
+- Trạng thái mới: ngáo. Cày đồ án liên tục, bị nhốt lâu hoặc ở cạnh người ốm thì dễ dính; làm bài chậm hẳn và hay làm hỏng đồ. Nghỉ là tỉnh, có bộ bài Uno, loa kẹo kéo hoặc gấu bông thì nhanh hơn.
+- Nam, Minh, Chân mỗi người một điểm mạnh và một điểm yếu.
+
+**Khác**
+- Có người gõ cửa thì nghe tiếng gõ và thấy cửa phòng rung.
+- Thêm 5 sự kiện và 2 ending.
+
 ## V1.0.0
 
 Bản đầy đủ đầu tiên của 60 Giây KTX: Noel Đóng Băng.

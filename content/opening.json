@@ -1,5 +1,5 @@
 {
-  "story": "Đêm 24/12, siêu bão băng kỳ dị ập xuống, cả thành phố đóng băng, không ai biết tới bao giờ. Loa KTX hú còi báo còn đúng 60 giây rồi cắt cầu dao tổng, cửa chống băng ở khu sinh hoạt chung đóng sập ngay sau lưng. Nam, Minh và Chân về kịp phòng KTX với một cây nến, từ giờ muốn ra ngoài phải năn nỉ bác bảo vệ mở cửa phụ. Trước khi mất mạng, điện thoại còn kịp nhận đúng một tin của giảng viên: \"Bão thì bão, có sóng lại là phải nộp đồ án ngay!\"",
+  "story": "Đêm 24/12, siêu bão băng kỳ dị ập xuống, cả thành phố đóng băng, không ai biết tới bao giờ. Loa KTX hú còi báo còn đúng 60 giây rồi cắt cầu dao tổng, cửa chống băng ở khu sinh hoạt chung đóng sập ngay sau lưng. Nam, Minh và Chân về kịp phòng KTX với một cây nến, từ giờ muốn ra ngoài phải năn nỉ bác bảo vệ mở cửa phụ. Trước khi mất mạng, điện thoại còn kịp nhận đúng một tin của giảng viên: \"Bão thì bão, có sóng lại là phải nộp đồ án ngay!\" Còn muốn ra khỏi chỗ này thì trước hết phải có ai đó biết phòng này vẫn còn người.",
   "remarks": [
     [
       { "text": "May mà kịp vớ cái laptop, còn đường mà cày tiếp.", "conditions": [{ "hasItem": "laptop" }] },

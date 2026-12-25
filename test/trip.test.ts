@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { changeLabel, choiceTags, labelText } from "../src/labels.ts";
-import { choose, endDay, newGame, planError, startJournal, submit, suggestPlan } from "../src/rules.ts";
+import { choose, endDay, newGame, planError, startJournal, suggestPlan } from "../src/rules.ts";
 import type { Content, GameState } from "../src/types.ts";
 import { realContent } from "./content.ts";
 
@@ -45,14 +45,14 @@ test("món mang theo rời phòng rồi về lại; hỏng thì để xác, rơi
   assert.ok(!back(ok).changes?.some((x) => x.what === "ao-mua"), "về nguyên vẹn thì không phải biến động");
 });
 
-test("không mang được món không có hoặc không dành để mang; nộp bài thì đồ về theo người", () => {
+test("không mang được món không có hoặc không dành để mang; được cứu thì đồ về theo người", () => {
   const c = bare();
   const s = start(c, ["laptop", "ao-mua"]);
   assert.match(planError(s, send(s, c, "mu-noel"), c)!, /không còn trong phòng/);
   assert.match(planError(s, send(s, c, "laptop"), c)!, /không còn trong phòng/);
   const away = endDay(s, send(s, c, "ao-mua"), c);
-  away.progress = 60;
-  assert.ok(submit(away, c).items.includes("ao-mua"));
+  c.events = realContent().events;
+  assert.ok(choose({ ...away, currentEvent: "cuu-ho-toi-cong" }, "len-xe", c).items.includes("ao-mua"));
 });
 
 test("mang đồ hỗ trợ kiếm được nhiều hơn tay không; tay không 2 ngày về chưa tới 2,5 món", () => {

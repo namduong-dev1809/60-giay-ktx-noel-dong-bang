@@ -20,8 +20,9 @@ Game web 2D chơi một mình, tiếng Việt, lấy cảm hứng từ "60 Secon
 - Không có laptop thì không làm đồ án được.
 - Cử một người ra ngoài kiếm đồ, mang theo được một món. Món đó giúp chuyến đi nhưng có thể hỏng hoặc mất. Vừa về thì phải ở phòng một đêm mới đi tiếp được.
 - Để lạnh quá hoặc dầm tuyết là ốm. Người ốm chỉ nằm nghỉ, phải có túi sưởi hoặc thuốc mới khỏi.
-- Xong đồ án vẫn phải trụ thêm vài ngày chờ có sóng, và chừa một cục pin để nộp.
-- Đồ án từ 50% là được chốt bản dở. Càng để lâu trời càng lạnh và đồ càng khó kiếm.
+- Thắng là được đoàn cứu hộ đón đủ ba người. Nộp đồ án xong vẫn còn kẹt trong bão, nhưng tin kêu cứu gửi kèm sẽ gọi được xe tới. Còn một đường khác không cần đồ án.
+- Làm đồ án liên tục hoặc bị nhốt lâu thì dễ ngáo: cho nghỉ, có bộ bài Uno hay gấu bông thì mau tỉnh hơn.
+- Càng để lâu trời càng lạnh và đồ càng khó kiếm.
 
 ![Phase 2: trang Sự kiện trong sổ tay, mỗi lựa chọn có nhãn giá](docs/so-tay.jpg)
 
@@ -70,6 +71,6 @@ Viết bằng TypeScript, Canvas 2D và DOM, build bằng Vite, không dùng gam
 
 ## Nguồn âm thanh
 
-- Hiệu ứng trong `public/sfx/`: CC0 từ OpenGameArt, tác giả StarNinjas, Kenney và CleytonKauffman.
+- Hiệu ứng trong `public/sfx/`: CC0 từ OpenGameArt, tác giả StarNinjas, Kenney, CleytonKauffman và rubberduck.
 - Nhạc nền: CC0 từ OpenGameArt, "[Countdown to Myocardial Infarction](https://opengameart.org/content/countdown-to-myocardial-infarction)" của Peter Gresser và "[Wintery Loop](https://opengameart.org/content/wintery-loop)" của Emma_MA.
 - Font Patrick Hand, giấy phép SIL OFL.

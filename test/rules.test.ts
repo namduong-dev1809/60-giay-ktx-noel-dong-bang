@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
-import { canSubmit, check, choose, endDay, home, newGame, nightCold, pickEnding, planCost, planError, startJournal, submit, suggestPlan } from "../src/rules.ts";
+import { check, choose, endDay, home, newGame, nightCold, pickEnding, planCost, planError, startJournal, suggestPlan } from "../src/rules.ts";
 import type { Content, DayAction, DayPlan, GameState } from "../src/types.ts";
 import { realContent } from "./content.ts";
 
@@ -20,6 +20,8 @@ function quiet(res: Partial<GameState["resources"]> = {}, items: string[] = [], 
   Object.assign(b.work, { powerCost: 1, progress: 10, warmthCost: 2 });
   Object.assign(b.expedition, { warmthCost: 15, roadDecay: 0.5, bareRisk: 1 });
   Object.assign(b.sick, { coldChance: 0, tripChance: 0, spreadChance: 0 });
+  Object.assign(b.stress, { workChance: 0, indoorChance: 0, gloomChance: 0 });
+  for (const x of b.characters) x.trait = { text: "x" };
   tweak(c);
   const s = startJournal(newGame(c, 1), items, c);
   Object.assign(s.resources, res);
@@ -150,23 +152,26 @@ test("không có giới hạn ngày: đủ đồ thì sống qua ngày 200", () 
   assert.equal(s.day, 201);
 });
 
-test("nộp bài: dưới submitFrom thì chưa được, nộp dở ra ending một phần, đủ 100% thì phải chờ sóng", () => {
+/** Đứng trước cổng: chọn lên xe cứu hộ. */
+const rescue = (s: GameState, c: Content) => {
+  c.events = realContent().events;
+  return choose({ ...s, currentEvent: "cuu-ho-toi-cong" }, "len-xe", c);
+};
+
+test("được cứu thì ván kết thúc ngay, không cần đồ án hay laptop; đủ người là thắng, thiếu người là một phần", () => {
   const { c, s } = quiet();
-  const end = (progress: number, flags = {}) => submit({ ...s, progress, flags }, c).ending;
-  assert.equal(canSubmit({ ...s, progress: 49 }, c), false);
-  assert.throws(() => end(49), /Chưa nộp/);
-  assert.equal(end(50), "song-ma-rot-mon");
-  assert.equal(end(99, { "hoi-nhin-doi-noi-day": true }), "noi-day-vi-mi");
-  assert.throws(() => end(100), /Chưa nộp/);
-  assert.equal(canSubmit({ ...s, progress: 60, currentEvent: "x" }, c), false);
+  const end = (flags: Record<string, boolean>, down = 0) => rescue({ ...s, flags, survivors: s.survivors.map((x, i) => ({ ...x, collapsed: i < down })) }, c).ending;
+  assert.equal(end({ "cuu-ho-da-ghi-ten": true }), "song-truoc-hoc-sau");
+  assert.equal(end({ "da-nop-bai": true }), "noel-tron-ven");
+  assert.equal(end({ "da-nop-bai": true }, 1), "nop-bai-thieu-nguoi");
+  assert.equal(end({ "cuu-ho-da-ghi-ten": true }, 2), "song-ma-rot-mon");
+  assert.equal(end({ "cuu-ho-da-ghi-ten": true, "hoi-nhin-doi-noi-day": true }, 1), "noi-day-vi-mi");
 });
 
-test("nộp bài lúc có người đang đi vắng: người ấy vẫn được tính", () => {
+test("được cứu lúc có người đang đi vắng: người ấy vẫn được tính", () => {
   let { c, s } = trip(4);
-  s = endDay(s, send(s), c);
-  s.progress = 60;
-  s = submit(s, c);
-  assert.equal(s.ending, "song-ma-rot-mon");
+  s = rescue({ ...endDay(s, send(s), c), flags: { "cuu-ho-da-ghi-ten": true } }, c);
+  assert.equal(s.ending, "song-truoc-hoc-sau");
   assert.ok(s.survivors.every((x) => !x.away));
 });
 
@@ -221,10 +226,8 @@ test("kế hoạch điền sẵn: chỉ lo người sắp kiệt sức, giữ vi
 test("ending xét theo priority", () => {
   const { c, s } = quiet();
   s.progress = 100;
-  assert.equal(pickEnding(s, c).id, "noel-tron-ven");
-  s.survivors[0]!.collapsed = true;
-  assert.equal(pickEnding(s, c).id, "nop-bai-thieu-nguoi");
   s.survivors.forEach((x) => (x.collapsed = true));
+  assert.equal(pickEnding({ ...s, flags: { "da-nop-bai": true } }, c).id, "nop-roi-ma-khong-kip");
   assert.equal(pickEnding(s, c).id, "xong-bai-ma-chua-nop");
   const lost = (patch: Partial<GameState>) => pickEnding({ ...s, day: 30, progress: 20, items: ["laptop"], ...patch }, c).id;
   assert.equal(lost({}), "guc-het");
@@ -313,9 +316,9 @@ test("streak: chỉ tính nhịn khi có người khác ăn, được ăn mới 
   p.survivors.nam = { eat: true, drink: true, action: "work" };
   const d1 = endDay(s, p, c);
   const d2 = endDay(d1, p, c);
-  assert.deepEqual(d2.survivors.map((x) => x.streaks), [{ hungry: 0, work: 2 }, { hungry: 2, work: 0 }, { hungry: 2, work: 0 }]);
+  assert.deepEqual(d2.survivors.map((x) => x.streaks), [{ hungry: 0, work: 2, indoors: 2 }, { hungry: 2, work: 0, indoors: 2 }, { hungry: 2, work: 0, indoors: 2 }]);
   const d3 = endDay(d2, plan(d2, { drink: true }), c); // không ai ăn thì không ai bị ra rìa thêm
-  assert.deepEqual(d3.survivors.map((x) => x.streaks), [{ hungry: 0, work: 0 }, { hungry: 2, work: 0 }, { hungry: 2, work: 0 }]);
+  assert.deepEqual(d3.survivors.map((x) => x.streaks), [{ hungry: 0, work: 0, indoors: 3 }, { hungry: 2, work: 0, indoors: 3 }, { hungry: 2, work: 0, indoors: 3 }]);
   const d4 = endDay(d3, plan(d3, { eat: true }), c);
   assert.ok(d4.survivors.every((x) => x.streaks.hungry === 0));
   assert.equal(d1.survivors[1]!.streaks.hungry, 1, "không sửa state cũ");

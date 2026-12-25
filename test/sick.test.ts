@@ -10,6 +10,8 @@ function room(tweak: (c: Content) => void = () => {}, items: string[] = ["laptop
   const c = realContent();
   c.balance.quietChance = 1;
   Object.assign(c.balance.sick, { coldChance: 0, tripChance: 0, spreadChance: 0, careNights: { min: 2, max: 2 } });
+  Object.assign(c.balance.stress, { workChance: 0, indoorChance: 0, gloomChance: 0 });
+  for (const x of c.balance.characters) x.trait = { text: "x" };
   c.balance.expedition.days = { min: 1, max: 1 };
   c.balance.expedition.outcomes = [{ weight: 1, conditions: [], text: "x", effects: [], noLoot: true }];
   tweak(c);
@@ -99,7 +101,7 @@ test("đi ra ngoài thật thì về luôn yếu hơn lúc đi", () => {
   }
 });
 
-test("xong đồ án thì phải trụ tới lúc có sóng, tốn 1 pin mới nộp được; hết pin thì chờ đợt sau", () => {
+test("xong đồ án thì phải trụ tới lúc có sóng, tốn 1 pin mới nộp được; hết pin thì chờ đợt sau. Nộp xong ván vẫn chạy tới lúc cứu hộ tới", () => {
   const { c, s } = room();
   const { event, days } = c.balance.signal;
   s.progress = 100;
@@ -109,8 +111,11 @@ test("xong đồ án thì phải trụ tới lúc có sóng, tốn 1 pin mới n
   assert.equal(met.currentEvent, event);
   assert.ok(met.day >= s.day + 1 + days.min && met.day <= s.day + 1 + days.max);
   const done = choose(met, "cam-pin-nop-bai", c);
-  assert.equal(done.ending, "noel-tron-ven");
-  assert.equal(done.resources.power, met.resources.power - 1);
+  assert.deepEqual([done.phase, done.flags["da-nop-bai"]], ["journal", true]);
+  const saved = until(done); // không bị hẹn thêm đợt sóng nào nữa
+  assert.equal(saved.currentEvent, "cuu-ho-toi-cong");
+  assert.ok(!saved.scheduled.some((x) => x.event === event));
+  assert.equal(choose(saved, "len-xe", c).ending, "noel-tron-ven");
 
   const broke = { ...met, resources: { ...met.resources, power: 0 } };
   assert.throws(() => choose(broke, "cam-pin-nop-bai", c), /không hợp lệ/);
@@ -143,5 +148,6 @@ test("validator chặn chuyến đi làm khoẻ lên, sendOut người ốm và 
   assert.equal(errors(() => {}), "");
   assert.match(errors((c) => c.balance.expedition.outcomes[0]!.effects.push({ type: "stat", stat: "warmth", target: "actor", delta: 5 })), /ngoài khoảng/);
   assert.match(errors((c) => { const e = c.events.find((x) => x.id === "bao-ve-reo-ten-chan")!; e.conditions = e.conditions.filter((x) => !("not" in x)); }), /not sick/);
-  assert.match(errors((c) => { for (const ch of c.events.find((x) => x.id === c.balance.signal.event)!.choices) for (const o of ch.outcomes) o.effects = []; }), /submit/);
+  assert.match(errors((c) => { for (const ch of c.events.find((x) => x.id === c.balance.signal.event)!.choices) for (const o of ch.outcomes) o.effects = []; }), /da-nop-bai/);
+  assert.match(errors((c) => { for (const e of c.events) for (const ch of e.choices) for (const o of ch.outcomes) o.effects = o.effects.filter((x) => x.type !== "rescue"); }), /effect rescue/);
 });
