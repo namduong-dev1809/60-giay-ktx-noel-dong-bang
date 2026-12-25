@@ -205,7 +205,7 @@ export function suggestPlan(s: GameState, c: Content, yesterday?: DayPlan): DayP
   plan.heat = s.resources.power >= b.heat.powerCost && home(s).some((x) => x.stats.warmth - nightCold(s, c) < b.work.tiredBelow);
   const spare = s.resources.power - (plan.heat ? b.heat.powerCost : 0);
   if (s.progress < b.progressMax && spare >= b.work.powerCost && s.items.includes(b.work.requiresItem))
-    for (const x of home(s)) if (yesterday?.survivors[x.id]?.action === "work") plan.survivors[x.id]!.action = "work";
+    for (const x of home(s)) if (yesterday ? yesterday.survivors[x.id]?.action === "work" : x.streaks.work > 0) plan.survivors[x.id]!.action = "work";
   return plan;
 }
 

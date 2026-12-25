@@ -128,6 +128,8 @@ Không có giới hạn ngày. Game kết thúc khi mọi người đều gục,
 
 Ending đã đạt được ghi vào Bộ sưu tập (nút ở màn đầu và màn kết), nhớ theo `id` trong localStorage của từng trình duyệt. Đổi `id` của ending là người chơi mất ô đã mở. Ending mới tự hiện thành ô "???".
 
+**Tự lưu.** Một ô duy nhất trong localStorage (`save.ts`), ghi lúc vào Phase 2, mỗi khi sang ngày và ngay sau khi chọn event. Phase 1 không lưu. Có bản lưu thì màn đầu hiện "Chơi tiếp (Ngày N)"; bấm "Chơi mới" hai lần hoặc hết ván thì bản lưu bị xoá. Bản lưu nhắc tới event, item hay nhân vật không còn trong content thì bị bỏ qua, nên gỡ hoặc đổi `id` của chúng là mất ván đang dở của người chơi.
+
 ## 4. Quy tắc cho người viết content
 
 - Chỉ sửa `content/*.json`, không sửa `src/`. Chỉ dùng `Condition` và `Effect` có trong `types.ts`.
@@ -220,6 +222,7 @@ noel-cup-dien/
     icons.ts           tranh item, tra theo id
     audio.ts           hiệu ứng và nhạc nền (Web Audio)
     collection.ts      bộ sưu tập ending, nhớ trong localStorage
+    save.ts            bản lưu ván đang chơi, nhớ trong localStorage
     main.ts, dom.ts, style.css
   test/                chạy bằng node --test
   public/assets/       ảnh tuỳ chọn
@@ -247,4 +250,4 @@ Lệnh: `npm run dev`, `npm test`, `npm run validate:content`, `npm run build`. 
 
 ## 7. Chưa làm trong slice
 
-Trait riêng cho nhân vật, save/load, đa ngôn ngữ, mobile.
+Trait riêng cho nhân vật, nhiều ô lưu, đa ngôn ngữ, mobile.

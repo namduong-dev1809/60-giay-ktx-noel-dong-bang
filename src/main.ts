@@ -7,6 +7,8 @@ import { el } from "./dom.ts";
 import { iconEl } from "./icons.ts";
 import { journalLog, runJournal } from "./journal.ts";
 import { newGame, startJournal } from "./rules.ts";
+import type { GameState } from "./types.ts";
+import { clearSave, loadSave } from "./save.ts";
 import { runScavenge } from "./scavenge.ts";
 import { sceneView } from "./scene.ts";
 import { mountSettings } from "./settings.ts";
@@ -20,19 +22,45 @@ const show = (...children: (Node | string)[]) => (card(...children), root.queryS
 
 function title(): void {
   const names = c.balance.characters.map((x) => x.name).join(", ");
-  const cover = newGame(c, 1);
+  const saved = loadSave(c);
+  const cover = saved ?? newGame(c, 1);
   show(
     sceneView(c, () => cover),
     el("h1", {}, "Noel Cúp Điện"),
     el("p", {}, `${names} kẹt trong phòng trọ vì bão lạnh. Điện vừa tắt, chẳng biết bao giờ có lại, mà đồ án thì vẫn phải nộp.`),
     el("p", {}, `Bạn có ${c.balance.scavenge.seconds} giây gom đồ, mỗi lượt cầm tối đa ${c.balance.scavenge.carrySlots} slot. Món có nhãn số 2 chiếm hai slot. Đồ còn trên tay lúc hết giờ sẽ mất.`),
     el("p", { class: "note" }, "WASD hoặc phím mũi tên để chạy, Space hoặc E để nhặt."),
-    el("div", { class: "actions" }, button("Bắt đầu", play), collectionButton(title)),
+    el("div", { class: "actions" }, ...(saved ? [button(`Chơi tiếp (Ngày ${saved.day})`, () => (sfx.load(), shelter(saved))), restartButton(saved.day)] : [button("Bắt đầu", play)]), collectionButton(title)),
   );
 }
 
 const collectionButton = (back: () => void) =>
   button(`Bộ sưu tập (${tally(c.endings)})`, () => show(el("h1", {}, `Bộ sưu tập ending: ${tally(c.endings)}`), collectionList(c.endings), button("Quay lại", back)), false);
+
+/** Chơi mới là mất ván đang dở, nên phải bấm hai lần. */
+function restartButton(day: number): HTMLElement {
+  let sure = false;
+  const b = button("Chơi mới", () => {
+    if (sure) return clearSave(), play();
+    sure = true;
+    b.textContent = `Bỏ ván ngày ${day}? Bấm lần nữa`;
+  }, false);
+  return b;
+}
+
+function shelter(state: GameState): void {
+  runJournal(root, c, state, (s) => {
+    const e = c.endings.find((x) => x.id === s.ending)!;
+    const fresh = unlock(e.id);
+    const ending = () => show(
+      sceneView(c, () => s),
+      el("p", { class: `result ${e.result}` }, RESULT[e.result], ...(fresh ? [el("strong", { class: "fresh" }, "Mới mở khóa!")] : [])),
+      el("h1", {}, e.title), el("p", {}, e.text), el("p", { class: "note" }, `Trụ được ${s.day} ngày. Đồ án: ${s.progress}%.`), journalLog(s),
+      el("div", { class: "actions" }, button("Chơi lại", title), collectionButton(ending)),
+    );
+    ending();
+  });
+}
 
 function play(): void {
   const seed = Number(new URLSearchParams(location.search).get("seed")) || Date.now(); // ?seed=1 để chơi lại đúng một ván
@@ -44,18 +72,7 @@ function play(): void {
       el("h1", {}, "Hết giờ!"),
       el("p", {}, `Bạn chạy được ${g.trips} lượt, cất ${slotsOf(g.stored, c)} slot đồ.${g.carry.length ? ` Rơi mất ${g.carry.length} món còn trên tay.` : ""}`),
       el("ul", { class: "haul" }, ...count.map(({ it, n }) => el("li", {}, iconEl(it, 44), `${it.name} × ${n}`))),
-      button("Vào phòng trú ẩn", () =>
-        runJournal(root, c, state, (s) => {
-          const e = c.endings.find((x) => x.id === s.ending)!;
-          const fresh = unlock(e.id);
-          const ending = () => show(
-            sceneView(c, () => s),
-            el("p", { class: `result ${e.result}` }, RESULT[e.result], ...(fresh ? [el("strong", { class: "fresh" }, "Mới mở khóa!")] : [])),
-            el("h1", {}, e.title), el("p", {}, e.text), el("p", { class: "note" }, `Trụ được ${s.day} ngày. Đồ án: ${s.progress}%.`), journalLog(s),
-            el("div", { class: "actions" }, button("Chơi lại", title), collectionButton(ending)),
-          );
-          ending();
-        }),
+      button("Vào phòng trú ẩn", () => shelter(state),
         false, // đang bấm Space lúc hết giờ thì không được nhảy qua màn tổng kết
       ),
     );

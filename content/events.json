@@ -1875,7 +1875,7 @@
         "outcomes": [
           {
             "weight": 1,
-            "text": "Nhanh tay giật phăng xấp giấy nháp ngay trước khi Minh kịp bật lửa, nhìn kỹ lại thì suýt nữa cậu ta đốt luôn mấy tờ công thức quan trọng của đồ án. Minh bị phạt chui im vào chăn bông ngồi suy ngẫm, vừa ấm người vừa cứu được bài.",
+            "text": "Nhanh tay giật phăng xấp giấy nháp ngay trước khi Minh kịp bật lửa, nhìn kỹ lại thì suýt nữa đốt luôn mấy tờ công thức quan trọng của đồ án. Minh bị phạt chui im vào chăn bông ngồi suy ngẫm, vừa ấm người vừa cứu được bài.",
             "effects": [
               {
                 "type": "stat",
@@ -3637,7 +3637,7 @@
   {
     "id": "tieng-nhai-trong-dem",
     "title": "Tiếng nhai rộp rộp",
-    "text": "Nửa đêm tối om, giữa tiếng mưa rả rích bỗng vang lên tiếng nhai rộp rộp rất khẽ phát ra từ góc để thùng mì. Mấy hôm nay có người được ăn còn Minh thì phải nhịn đói, giờ liếc sang chỗ nằm của Minh chỉ thấy cái gối trống trơn. Trong ánh nến tàn leo lét, bóng lưng cậu ta đang ngồi thu lu cạnh đống lương thực.",
+    "text": "Nửa đêm tối om, giữa tiếng mưa rả rích bỗng vang lên tiếng nhai rộp rộp rất khẽ phát ra từ góc để thùng mì. Mấy hôm nay có người được ăn còn Minh thì phải nhịn đói, giờ liếc sang chỗ nằm của Minh chỉ thấy cái gối trống trơn. Trong ánh nến tàn leo lét, bóng lưng Minh đang ngồi thu lu cạnh đống lương thực.",
     "trigger": {
       "type": "grudge",
       "weight": 1
@@ -3668,7 +3668,7 @@
         "outcomes": [
           {
             "weight": 1,
-            "text": "Không nỡ nhìn bạn phải lén lút gặm mì sống, cả phòng gọi Minh ra rồi nấu hẳn một gói mì có nước cho cậu ăn đàng hoàng. Minh húp cạn sạch cả nước, vừa ấm người vừa thề từ nay đói sẽ nói thẳng chứ không ăn vụng nữa.",
+            "text": "Không nỡ nhìn bạn phải lén lút gặm mì sống, cả phòng gọi Minh ra rồi nấu hẳn một gói mì có nước cho Minh ăn đàng hoàng. Minh húp cạn sạch cả nước, vừa ấm người vừa thề từ nay đói sẽ nói thẳng chứ không ăn vụng nữa.",
             "effects": [
               {
                 "type": "resource",
@@ -3781,7 +3781,7 @@
   {
     "id": "bon-muoi-trang-chu-j",
     "title": "Bốn mươi trang chữ j",
-    "text": "Cày đồ án liên tục mấy ngày không nghỉ, Nam cuối cùng cũng gục thẳng mặt xuống bàn phím laptop ngủ thiếp đi lúc nào không hay. Ánh màn hình xanh lờ mờ hắt lên gò má hốc hác, còn con trỏ soạn thảo bị trán cậu đè chặt đã chạy một mạch tới trang bốn mươi toàn là chữ j nối dài bất tận.",
+    "text": "Cày đồ án liên tục mấy ngày không nghỉ, Nam cuối cùng cũng gục thẳng mặt xuống bàn phím laptop ngủ thiếp đi lúc nào không hay. Ánh màn hình xanh lờ mờ hắt lên gò má hốc hác, còn con trỏ soạn thảo bị trán đè chặt đã chạy một mạch tới trang bốn mươi toàn là chữ j nối dài bất tận.",
     "trigger": {
       "type": "grudge",
       "weight": 1
@@ -3980,7 +3980,7 @@
   {
     "id": "chan-khoa-tu-mi",
     "title": "Sổ nợ gói mì của Chân",
-    "text": "Sau mấy hôm phải nhịn ăn trong khi người khác vẫn có phần, sáng nay Chân ngồi khoanh chân giữa phòng với cây bút đỏ trên tay. Cậu ta lôi hết số mì còn lại ra ghi rõ tên chủ sở hữu lên từng gói rồi kẻ bảng nợ chi tiết từng bữa. \"Cứ chia kiểu cảm tính thế này thì tới ngày nộp bài tôi thành ma đói mất!\"",
+    "text": "Sau mấy hôm phải nhịn ăn trong khi người khác vẫn có phần, sáng nay Chân ngồi khoanh chân giữa phòng với cây bút đỏ trên tay. Chân lôi hết số mì còn lại ra ghi rõ tên chủ sở hữu lên từng gói rồi kẻ bảng nợ chi tiết từng bữa. \"Cứ chia kiểu cảm tính thế này thì tới ngày nộp bài tôi thành ma đói mất!\"",
     "trigger": {
       "type": "grudge",
       "weight": 1
@@ -4005,7 +4005,7 @@
         "outcomes": [
           {
             "weight": 1,
-            "text": "Thấy Chân làm căng mà cũng có lý, cả phòng lập tức đưa ngay một gói mì cho cậu ăn bù để xí xóa chuyện cũ. Chân gạch sổ nợ cái rẹt, ăn ngon lành rồi vui vẻ cất cây bút đỏ đi, không khí hòa bình lập lại ngay.",
+            "text": "Thấy Chân làm căng mà cũng có lý, cả phòng lập tức đưa ngay một gói mì cho ăn bù để xí xóa chuyện cũ. Chân gạch sổ nợ cái rẹt, ăn ngon lành rồi vui vẻ cất cây bút đỏ đi, không khí hòa bình lập lại ngay.",
             "effects": [
               {
                 "type": "resource",
@@ -4288,7 +4288,7 @@
         "outcomes": [
           {
             "weight": 1,
-            "text": "Thấy Chân đã quá tải thật sự nên cả phòng quyết định không ép nữa, để mặc cậu ngủ bù một giấc sâu tới tận trưa. Lúc thức dậy, sắc mặt Chân tươi tỉnh và ấm áp hẳn lên, sẵn sàng chiến tiếp cho những ngày sau.",
+            "text": "Thấy Chân đã quá tải thật sự nên cả phòng quyết định không ép nữa, để Chân ngủ bù một giấc sâu tới tận trưa. Lúc thức dậy, sắc mặt Chân tươi tỉnh và ấm áp hẳn lên, sẵn sàng chiến tiếp cho những ngày sau.",
             "effects": [
               {
                 "type": "stat",
@@ -4388,7 +4388,7 @@
   {
     "id": "nam-hoc-thuoc-code",
     "title": "Nam nói mớ bằng câu lệnh",
-    "text": "Cày bài liên tục mấy ngày ròng rã, Nam ngồi tựa lưng vào tường mắt nhìn vô định lên trần nhà như người mất hồn. Đang yên đang lành, cậu ta bỗng lẩm bẩm đọc vanh vách cả một đoạn phân tích dài kèm mấy câu lệnh phức tạp đều đều như máy đọc chữ. Xem ra não của Nam đã chính thức quá tải vì deadline.",
+    "text": "Cày bài liên tục mấy ngày ròng rã, Nam ngồi tựa lưng vào tường mắt nhìn vô định lên trần nhà như người mất hồn. Đang yên đang lành, Nam bỗng lẩm bẩm đọc vanh vách cả một đoạn phân tích dài kèm mấy câu lệnh phức tạp đều đều như máy đọc chữ. Xem ra não của Nam đã chính thức quá tải vì deadline.",
     "trigger": {
       "type": "grudge",
       "weight": 1
@@ -4408,7 +4408,7 @@
         "outcomes": [
           {
             "weight": 1,
-            "text": "Vội lấy giấy bút ghi chép lại lia lịa những gì Nam vừa lẩm bẩm trong cơn mộng du học thuật. Không ngờ lúc nửa tỉnh nửa mơ cậu ta lại nghĩ ra đúng đoạn phân tích cả nhóm đang bí hai ngày nay, tiến độ tăng vọt.",
+            "text": "Vội lấy giấy bút ghi chép lại lia lịa những gì Nam vừa lẩm bẩm trong cơn mộng du học thuật. Không ngờ lúc nửa tỉnh nửa mơ Nam lại nghĩ ra đúng đoạn phân tích cả nhóm đang bí hai ngày nay, tiến độ tăng vọt.",
             "effects": [
               {
                 "type": "progress",
@@ -4459,7 +4459,7 @@
   {
     "id": "chan-lanh-lung-tinh-cong",
     "title": "Phiên tòa chia phần của Chân",
-    "text": "Chịu cảnh nhịn ăn suốt mấy ngày, Chân không thèm cằn nhằn nữa mà lặng lẽ xếp một hàng dài mấy cái vỏ mì rỗng ngay chính giữa phòng. Cậu ta ngồi khoanh tay trước hàng vỏ mì, giọng lạnh tanh đề nghị mở phiên tòa kiểm điểm quy trình phân phối lương thực của tập thể. Không khí trong phòng bỗng nghiêm trọng như phòng họp quốc hội.",
+    "text": "Chịu cảnh nhịn ăn suốt mấy ngày, Chân không thèm cằn nhằn nữa mà lặng lẽ xếp một hàng dài mấy cái vỏ mì rỗng ngay chính giữa phòng. Chân ngồi khoanh tay trước hàng vỏ mì, giọng lạnh tanh đề nghị mở phiên tòa kiểm điểm quy trình phân phối lương thực của tập thể. Không khí trong phòng bỗng nghiêm trọng như phòng họp quốc hội.",
     "trigger": {
       "type": "grudge",
       "weight": 1

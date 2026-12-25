@@ -3,6 +3,7 @@ import { music, sfx } from "./audio.ts";
 import { el } from "./dom.ts";
 import { iconEl, supplyOf } from "./icons.ts";
 import { alive, canSubmit, checkAll, choose, endDay, home, modifier, nameOf, nightCold, planCost, planError, submit, suggestPlan } from "./rules.ts";
+import { clearSave, save } from "./save.ts";
 import { sceneView } from "./scene.ts";
 import { RESOURCES } from "./types.ts";
 import type { Content, DayAction, DayPlan, GameState, ResourceId, StatId } from "./types.ts";
@@ -18,7 +19,7 @@ export function runJournal(root: HTMLElement, c: Content, start: GameState, onEn
   let plan = suggestPlan(s, c);
   const b = c.balance;
   let tab: Tab = "log";
-  let news = s.journal; // chuyện đêm qua, hiện ngay trong phòng để khỏi phải mở sổ
+  let news = s.journal.slice(-2); // chuyện đêm qua, hiện ngay trong phòng để khỏi phải mở sổ; chơi tiếp thì nhắc lại hai mục cuối
   let sure = false; // đã bấm nộp bài dở một lần
   // <dialog> lo sẵn Esc để đóng, giữ focus trong sổ và lớp nền tối.
   const book = el("dialog", { class: "notebook", "aria-labelledby": "journal-title", close: () => (sfx.page(), remind()), click: (e) => e.target === book && book.close() }) as HTMLDialogElement;
@@ -27,6 +28,7 @@ export function runJournal(root: HTMLElement, c: Content, start: GameState, onEn
   const shelter = el("div", { class: "shelter" }, sceneView(c, () => s), morning, icon, book);
   root.replaceChildren(shelter);
   music("bgm-shelter");
+  save(s);
 
   document.addEventListener("keydown", function onTab(e) {
     if (!shelter.isConnected) return document.removeEventListener("keydown", onTab);
@@ -98,6 +100,9 @@ export function runJournal(root: HTMLElement, c: Content, start: GameState, onEn
     const newDay = next.day !== s.day;
     if (newDay) news = next.journal.slice(s.journal.length);
     s = next;
+    // Lưu cả sau khi chọn event, để tải lại trang không chọn lại được.
+    if (s.phase === "ended") clearSave();
+    else save(s);
     if (s.phase === "ended") return sfx.page(), music(null), onEnd(s);
     if (!newDay) return (plan = suggestPlan(s, c, plan)), sfx.page(), render("journal-title");
     // Qua đêm: sổ gập lại, trời sáng, chuyện đêm qua hiện trên mẩu giấy trong phòng.
