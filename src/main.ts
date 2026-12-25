@@ -36,7 +36,7 @@ const collectionButton = (back: () => void) =>
 
 function play(): void {
   const seed = Number(new URLSearchParams(location.search).get("seed")) || Date.now(); // ?seed=1 để chơi lại đúng một ván
-  sfx.storm();
+  sfx.load();
   runScavenge(root, c, seed, (g) => {
     const state = startJournal(newGame(c, seed), g.stored, c);
     const count = c.items.map((it) => ({ it, n: g.stored.filter((id) => id === it.id).length })).filter((x) => x.n);

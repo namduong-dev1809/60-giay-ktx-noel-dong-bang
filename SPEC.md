@@ -18,7 +18,7 @@ Phase 1 (điện chớp tắt 3s -> 60s) --resources, items--> [Ngày: Event -> 
 - Bóng tối: chỉ thấy đồ trong nón đèn pin, quầng nhỏ quanh người và quầng ở thảm cất đồ (`lightAt` trong `scavengeSim.ts`). Ngoài vùng sáng chỉ còn viền mờ của nội thất. Nhặt đồ vẫn chỉ tính theo khoảng cách; bán kính nhặt nằm gọn trong quầng quanh người.
 - Đèn pin rọi theo hướng chạy; di chuột thì theo con trỏ trong `mouseAimSeconds`.
 - Trọng lượng: mỗi slot trên tay giảm `encumbrance` (7%) tốc độ, đầy tay còn 72%.
-- Từ `rushSeconds` (20s) cuối tích tắc dồn dần. Từ `panicSeconds` (10s) cuối thêm nhịp tim, viền đỏ theo nhịp, đồng hồ rung mạnh. Hết giờ có còi.
+- Từ `rushSeconds` (20s) cuối đồng hồ đỏ và rung nhẹ. Từ `panicSeconds` (10s) cuối đồng hồ và viền đỏ đập theo nhịp, rung mạnh hơn. Cả hai chỉ là hình, không có tiếng đếm ngược.
 - Hết 60 giây: đồ đã cất được giữ, đồ còn trên tay mất. Nhân vật luôn vào được chỗ trú, không thua ở phase này.
 - Người chơi điều khiển nhân vật đầu tiên trong `balance.characters` (Nam).
 - Tổng đồ thường trong phòng là 27 slot, tức ít nhất 7 lượt. Mỗi ván có thêm 3 món đồ lạ, mỗi món 1 slot. Mốc cân bằng là 4 lượt. Bot chỉ biết món đã rọi đèn tới (16 seed, tốc độ 145, `encumbrance` 0,07) luôn kịp 4 lượt, gom đủ 16 slot cần cho ending tốt nhất ở giây 48-55. Bot nhặt chậm 0,7 giây mỗi món chỉ đủ 16 slot ở 69% số ván. Người thật chưa đo.
@@ -201,7 +201,7 @@ noel-cup-dien/
     sketch.ts          bộ cọ mực dùng chung
     furniture.ts       tranh nội thất, tra theo phần đầu của label trong room.json
     icons.ts           tranh item, tra theo id
-    audio.ts           SFX tổng hợp bằng Web Audio
+    audio.ts           hiệu ứng và nhạc nền (Web Audio)
     collection.ts      bộ sưu tập ending, nhớ trong localStorage
     main.ts, dom.ts, style.css
   test/                chạy bằng node --test
@@ -222,8 +222,11 @@ Lệnh: `npm run dev`, `npm test`, `npm run validate:content`, `npm run build`. 
 - Ảnh nền phòng trú ẩn: đặt file `public/assets/shelter-bg.png`, tỉ lệ 16:9 (ví dụ 1920x1080), màn khác tỉ lệ sẽ bị cắt mép. Đống đồ, nhân vật, nến và lớp ánh sáng vẫn vẽ đè lên. Không có file thì dùng nền vẽ tay.
 - Hệ điều hành bật giảm chuyển động thì game bỏ rung, nháy và hiệu ứng chuyển trang.
 - Sổ tay không bao giờ có thanh cuộn: khung giấy cao cố định, nội dung dài hơn thì thu nhỏ cho vừa (`shrink` trong `journal.ts`). Riêng danh sách nhật ký vẫn lăn chuột được để xem ngày cũ.
-- Cài đặt (`settings.ts`): nút góc màn hình hoặc Esc. Mở ra là đồng hồ Phase 1 dừng và phòng bị che kín để không ngắm đồ lúc tạm dừng. Có âm lượng hiệu ứng, âm lượng mưa gió và tắt hết tiếng, nhớ trong localStorage. Khi sổ đang mở, Esc đóng sổ trước.
-- Âm thanh: `audio.ts` ưu tiên `public/sfx/{page-flip,pickup,drop,power-out,tick,alarm,ambient-storm,heart,power-on,power-off}.mp3`. Thiếu file nào thì dùng tiếng tổng hợp, riêng bão nền thì im. Tiếng "tay đầy" (`sfx.full`) chỉ có bản tổng hợp, chủ ý. `tick.mp3` là một tiếng tích duy nhất vì game tự điều nhịp. Mức to nhỏ từng file nằm ở `LEVEL`. Nguồn (đều CC0, OpenGameArt): StarNinjas, Kenney, CleytonKauffman, AntumDeluge, Dub, Tsorthan Grove, bart, FunnyDude. Trang nghe lại ứng viên: `/sfx-review/index.html` (thêm `?cu` cho 7 âm chốt đợt đầu) khi chạy dev, không vào bản build.
+- Cài đặt (`settings.ts`): nút góc màn hình hoặc Esc. Mở ra là đồng hồ Phase 1 và nhạc dừng và phòng bị che kín để không ngắm đồ lúc tạm dừng. Có âm lượng hiệu ứng, âm lượng nhạc nền và tắt hết tiếng, nhớ trong localStorage. Khi sổ đang mở, Esc đóng sổ trước.
+- Âm thanh (`audio.ts`), file nằm trong `public/sfx/`:
+  - Hiệu ứng: `page-flip,pickup,drop,power-out`. Thiếu file thì dùng tiếng tổng hợp. Tiếng "tay đầy" (`sfx.full`) chỉ có bản tổng hợp, chủ ý. Mức to nhỏ từng file nằm ở `LEVEL`.
+  - Nhạc nền: `bgm-scavenge.mp3` từ lúc điện sập tới hết giờ, `bgm-shelter.mp3` lặp suốt Phase 2. Thiếu file thì im. Muốn thay nhạc chỉ cần chép đè file cùng tên. Sau đó chỉnh `LEVEL` cho vừa tai. Hai file này đang nằm trong `.gitignore` vì là nhạc tạm có bản quyền: không đăng công khai, kể cả bản build. Mở Cài đặt thì nhạc dừng, đóng lại thì phát tiếp đúng chỗ.
+  - Nguồn hiệu ứng (đều CC0, OpenGameArt): StarNinjas, Kenney, CleytonKauffman. Trang duyệt: `/sfx-review/index.html` khi chạy dev (thêm `?cu` cho các âm đợt trước), không vào bản build.
 
 ## 7. Chưa làm trong slice
 

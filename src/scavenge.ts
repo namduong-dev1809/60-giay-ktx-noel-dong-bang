@@ -1,5 +1,5 @@
 // Phase 1: bàn phím, âm thanh và vẽ Canvas. Luật và hitbox nằm ở scavengeSim.ts.
-import { sfx } from "./audio.ts";
+import { music, sfx } from "./audio.ts";
 import { el } from "./dom.ts";
 import { furniture, treeLights } from "./furniture.ts";
 import { drawIcon } from "./icons.ts";
@@ -58,8 +58,6 @@ export function runScavenge(root: HTMLElement, c: Content, seed: number, onDone:
   let lit = 0; // điện lưới lúc chớp tắt, 0..1
   let over = false;
   const mouse = { x: 0, y: 0, until: -1 };
-  let tickIn = 0;
-  let high = false;
   let beat = 1; // pha nhịp tim 0..1
   const say = (text: string) => (toast = { text, until: clock + 1.2 });
 
@@ -114,8 +112,8 @@ export function runScavenge(root: HTMLElement, c: Content, seed: number, onDone:
     removeEventListener("keydown", down);
     removeEventListener("keyup", up);
     removeEventListener("blur", blur);
-    sfx.timeUp();
-    setTimeout(() => onDone(g), 1700); // đủ lâu để còi hú xong và thấy con dấu
+    music(null);
+    setTimeout(() => onDone(g), 1700); // đủ lâu để thấy con dấu
   };
 
   /** Chuột vừa di thì đèn theo chuột, không thì theo hướng chạy. */
@@ -132,26 +130,19 @@ export function runScavenge(root: HTMLElement, c: Content, seed: number, onDone:
     intro -= dt;
     const f = 1 - Math.max(0, intro) / sc.blackoutSeconds;
     const on = still ? f < 0.84 : (f > 0.08 && f < 0.36) || (f > 0.5 && f < 0.84);
-    if (on && !lit) sfx.powerOn();
-    if (!on && lit) f > 0.8 ? sfx.blackout() : sfx.powerOff();
+    if (!on && lit && f > 0.8) sfx.blackout(), music("bgm-scavenge");
     lit = on ? 1 : 0;
     turnTorch(dt);
     draw();
     requestAnimationFrame(frame);
   }
 
-  /** Tích tắc dồn dần từ rushSeconds, thêm nhịp tim từ panicSeconds. */
+  /** Nhịp đập của đồng hồ và viền đỏ từ panicSeconds. */
   function pressure(dt: number): void {
     const left = g.timeLeft;
-    if (left > sc.rushSeconds || left <= 0) return;
-    tickIn -= dt;
-    if (tickIn <= 0) {
-      sfx.tick((high = !high));
-      tickIn = 0.2 + 0.8 * (left / sc.rushSeconds); // từ 1 giây một nhịp xuống 0,2 giây
-    }
-    if (left > sc.panicSeconds) return;
+    if (left > sc.panicSeconds || left <= 0) return;
     beat += dt * (1.1 + 0.9 * (1 - left / sc.panicSeconds)); // nhịp mỗi giây, tối đa 2
-    if (beat >= 1) (beat %= 1), sfx.heart();
+    beat %= 1;
   }
 
   const eye = () => ({ x: g.pos.x, y: g.pos.y - 14 });
@@ -274,7 +265,7 @@ export function runScavenge(root: HTMLElement, c: Content, seed: number, onDone:
   function drawHud(): void {
     const rush = g.timeLeft <= sc.rushSeconds;
     const panic = g.timeLeft <= sc.panicSeconds;
-    // Hai cú "thịch thịch" trong một nhịp tim, khớp với sfx.heart
+    // Hai cú "thịch thịch" trong một nhịp tim
     const pulse = !panic ? 0 : still ? 0.5 : Math.max(Math.exp(-beat * 9), beat > 0.26 ? 0.7 * Math.exp(-(beat - 0.26) * 9) : 0);
     const hot = pulse > 0.4;
     ctx.drawImage(notes, 0, 0, room.width, WALL);

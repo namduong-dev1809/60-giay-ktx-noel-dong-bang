@@ -1,5 +1,5 @@
 // Phase 2: phòng trú ẩn toàn màn hình, sổ tay bung đè lên khi cần. Mọi thay đổi state đi qua rules.ts.
-import { sfx } from "./audio.ts";
+import { music, sfx } from "./audio.ts";
 import { el } from "./dom.ts";
 import { iconEl, supplyOf } from "./icons.ts";
 import { alive, checkAll, choose, endDay, modifier, planCost, planError } from "./rules.ts";
@@ -24,6 +24,7 @@ export function runJournal(root: HTMLElement, c: Content, start: GameState, onEn
   const icon = el("button", { type: "button", class: "bookicon", click: open });
   const shelter = el("div", { class: "shelter" }, sceneView(c, () => s), icon, book);
   root.replaceChildren(shelter);
+  music("bgm-shelter");
 
   document.addEventListener("keydown", function onTab(e) {
     if (!shelter.isConnected) return document.removeEventListener("keydown", onTab);
@@ -65,7 +66,7 @@ export function runJournal(root: HTMLElement, c: Content, start: GameState, onEn
   function update(next: GameState): void {
     const newDay = next.day !== s.day;
     s = next;
-    if (s.phase === "ended") return sfx.page(), onEnd(s);
+    if (s.phase === "ended") return sfx.page(), music(null), onEnd(s);
     if (!newDay) return sfx.page(), render("journal-title");
     // Qua đêm: sổ gập lại, trời sáng, ngắm phòng rồi mới mở sổ đọc tiếp.
     plan = freshPlan();

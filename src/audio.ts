@@ -1,22 +1,29 @@
-// Ưu tiên file trong public/sfx/, file nào chưa có thì dùng tiếng tổng hợp bằng Web Audio.
-type Clip = "page-flip" | "pickup" | "drop" | "power-out" | "tick" | "alarm" | "ambient-storm" | "heart" | "power-on" | "power-off";
+// Ưu tiên file trong public/sfx/. Hiệu ứng thiếu file thì dùng tiếng tổng hợp bằng Web Audio, nhạc nền thiếu file thì im.
+type Clip = "page-flip" | "pickup" | "drop" | "power-out";
+type Track = "bgm-scavenge" | "bgm-shelter";
 // Vite liệt kê sẵn file đang có, nhờ vậy không gọi file thiếu và không sinh lỗi 404 trong console.
 const files = Object.keys(import.meta.glob("/public/sfx/*.mp3"));
 const clips = new Map<string, AudioBuffer>();
-let storm = false; // đã tới lúc có tiếng bão nền
-let stormOn = false;
+const FADE = 1.2; // giây chuyển nhạc
+let track: Track | null = null; // bản nhạc màn hiện tại cần
+let paused = false;
+let position = 0; // giây đã phát của track, để tạm dừng xong thì phát tiếp
+let playing: { track: Track; src: AudioBufferSourceNode; gain: GainNode; since: number } | null = null;
 let ac: AudioContext | null = null;
 let out: GainNode; // file hiệu ứng, và tiếng tổng hợp đi qua synth
 let synth: GainNode;
-let wind: GainNode;
+let bgm: GainNode;
 
-export type Bus = "sfx" | "storm";
-export const volume: Record<Bus, number> = { sfx: 100, storm: 100 }; // phần trăm
-const LEVEL: Partial<Record<Clip, number>> = { "page-flip": 0.44, pickup: 0.48 }; // mức chọn lúc nghe duyệt
+export type Bus = "sfx" | "music";
+export const volume: Record<Bus, number> = { sfx: 100, music: 100 }; // phần trăm
+const LEVEL: Partial<Record<Clip | Track, number>> = {
+  "page-flip": 0.44, pickup: 0.48, // mức chọn lúc nghe duyệt
+  "bgm-scavenge": 0.42, "bgm-shelter": 0.25, // hai file nhạc rất to (-12 LUFS), hạ còn khoảng -20 và -24; thay nhạc thì chỉnh lại
+};
 let muted = false;
 try {
   muted = localStorage.getItem("muted") === "1";
-  for (const bus of ["sfx", "storm"] as const) {
+  for (const bus of ["sfx", "music"] as const) {
     const v = Number(localStorage.getItem(`volume-${bus}`) ?? 100);
     if (v >= 0 && v <= 100) volume[bus] = v;
   }
@@ -30,7 +37,7 @@ function save(key: string, value: string): void {
 function applyVolume(): void {
   if (!ac) return;
   out.gain.value = muted ? 0 : volume.sfx / 100;
-  wind.gain.value = muted ? 0 : volume.storm / 100;
+  bgm.gain.value = muted ? 0 : volume.music / 100;
 }
 export function setVolume(bus: Bus, percent: number): void {
   volume[bus] = percent;
@@ -54,9 +61,9 @@ function ready(): AudioContext | null {
     const master = ac.createGain();
     master.gain.value = 0.8; // chừa khoảng cho lúc nhiều tiếng chồng nhau
     master.connect(ac.destination);
-    [out, synth, wind] = [ac.createGain(), ac.createGain(), ac.createGain()];
+    [out, synth, bgm] = [ac.createGain(), ac.createGain(), ac.createGain()];
     out.connect(master);
-    wind.connect(master);
+    bgm.connect(master);
     synth.gain.value = 0.6;
     synth.connect(out);
     applyVolume();
@@ -71,9 +78,9 @@ async function load(a: AudioContext): Promise<void> {
     try {
       const res = await fetch(import.meta.env.BASE_URL + path.slice("/public/".length));
       if (res.ok) clips.set(path.slice(path.lastIndexOf("/") + 1, -4), await a.decodeAudioData(await res.arrayBuffer()));
-    } catch {} // file hỏng thì vẫn còn tiếng tổng hợp
+    } catch {} // file hỏng thì coi như thiếu file
+    syncMusic(); // nhạc nạp xong sau khi vào màn thì phát luôn
   }));
-  startStorm();
 }
 
 /** Phát file nếu có. rate là tốc độ kèm cao độ. Trả false để nơi gọi dùng tiếng tổng hợp. */
@@ -92,18 +99,43 @@ function play(name: Clip, rate = 1): boolean {
 }
 const vary = () => 0.95 + Math.random() * 0.1;
 
-function startStorm(): void {
-  const buffer = clips.get("ambient-storm");
-  if (!ac || !buffer || !storm || stormOn) return;
-  stormOn = true;
+/** Đổi nhạc nền, null là tắt dần. */
+export function music(next: Track | null): void {
+  if (next !== track) position = 0;
+  track = next;
+  ready();
+  syncMusic();
+}
+export function pauseMusic(on: boolean): void {
+  paused = on;
+  syncMusic();
+}
+
+/** Đưa bản đang phát về đúng track và paused. */
+function syncMusic(): void {
+  const want = paused ? null : track;
+  if (!ac || (playing?.track ?? null) === want) return;
+  const now = ac.currentTime;
+  const fade = paused || position ? 0.15 : FADE;
+  if (playing) {
+    const { src, gain, since } = playing;
+    if (playing.track === track) position = (position + now - since) % src.buffer!.duration;
+    gain.gain.cancelScheduledValues(now);
+    gain.gain.setTargetAtTime(0, now, fade / 4);
+    src.stop(now + fade * 1.5);
+    playing = null;
+  }
+  const buffer = want && clips.get(want);
+  if (!want || !buffer) return;
   const src = ac.createBufferSource();
   src.buffer = buffer;
   src.loop = true;
-  const g = ac.createGain();
-  g.gain.setValueAtTime(0, ac.currentTime);
-  g.gain.linearRampToValueAtTime(1, ac.currentTime + 2);
-  src.connect(g).connect(wind);
-  src.start();
+  const gain = ac.createGain();
+  gain.gain.setValueAtTime(0, now);
+  gain.gain.linearRampToValueAtTime(LEVEL[want] ?? 1, now + fade);
+  src.connect(gain).connect(bgm);
+  src.start(now, position);
+  playing = { track: want, src, gain, since: now };
 }
 document.addEventListener("visibilitychange", () => {
   if (ac) void (document.hidden ? ac.suspend() : ac.resume()).catch(() => {});
@@ -150,21 +182,11 @@ function noise(from: number, to: number, len: number, vol: number, delay = 0): v
 }
 
 export const sfx = {
-  /** Bão nền, gọi nhiều lần vẫn chỉ chạy một vòng lặp. */
-  storm: () => ((storm = true), ready(), startStorm()),
+  /** Gọi trong thao tác bấm đầu tiên để kịp nạp file. */
+  load: () => void ready(),
   pick: () => void (play("pickup", vary()) || (tone("triangle", 420, 880, 0.09, 0.4), noise(2500, 4000, 0.05, 0.15))),
   full: () => tone("square", 170, 110, 0.14, 0.12),
   store: () => void (play("drop", vary()) || (tone("sine", 190, 60, 0.18, 0.8), noise(500, 180, 0.12, 0.5), tone("triangle", 660, 660, 0.12, 0.25, 0.08), tone("triangle", 990, 990, 0.2, 0.25, 0.16))),
-  tick: (high: boolean) => void (play("tick", high ? 1 : 0.9) || (tone("square", high ? 1900 : 1300, high ? 1500 : 1000, 0.035, 0.16), noise(4200, 3000, 0.02, 0.25))),
-  /** Còi hú hai vòng rồi chốt một tiếng trầm. */
-  timeUp: () => {
-    if (play("alarm")) return;
-    for (const d of [0, 0.5]) tone("sawtooth", 520, 1040, 0.25, 0.3, d), tone("sawtooth", 1040, 520, 0.25, 0.3, d + 0.25);
-    tone("sine", 140, 45, 0.5, 0.9, 1);
-  },
-  heart: () => void (play("heart") || (tone("sine", 78, 42, 0.13, 0.9), tone("sine", 66, 38, 0.16, 0.7, 0.19))),
-  powerOn: () => void (play("power-on") || (tone("sawtooth", 100, 104, 0.22, 0.14), noise(5200, 3000, 0.06, 0.25))),
-  powerOff: () => void (play("power-off") || noise(2600, 500, 0.07, 0.3)),
   /** Cầu dao sập: tiếng BỤP rồi điện tụt dần. */
   blackout: () => void (play("power-out") || (tone("sine", 150, 34, 0.5, 1), noise(900, 120, 0.22, 0.8), tone("sawtooth", 210, 28, 0.9, 0.16, 0.04))),
   page: () => void (play("page-flip", vary()) || (noise(900, 4200, 0.2, 0.4), noise(3200, 700, 0.18, 0.3, 0.16))),

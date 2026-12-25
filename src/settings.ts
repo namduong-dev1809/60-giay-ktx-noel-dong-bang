@@ -1,21 +1,21 @@
 // Nút và bảng Cài đặt. Mở bảng là tạm dừng Phase 1; Phase 2 vốn không chạy theo thời gian.
-import { isMuted, setVolume, sfx, toggleMute, volume } from "./audio.ts";
+import { isMuted, pauseMusic, setVolume, sfx, toggleMute, volume } from "./audio.ts";
 import type { Bus } from "./audio.ts";
 import { el } from "./dom.ts";
 
-const BUS: Record<Bus, string> = { sfx: "Hiệu ứng", storm: "Mưa gió nền" };
+const BUS: Record<Bus, string> = { sfx: "Hiệu ứng", music: "Nhạc nền" };
 
 const corner = el("button", { type: "button", class: "corner", click: open }, "Cài đặt (Esc)");
 const panel = el("dialog", {
   class: "card settings", "aria-labelledby": "settings-title",
   click: (e) => e.target === panel && panel.close(),
-  close: () => corner.blur(), // trả Space lại cho việc nhặt đồ
+  close: () => (pauseMusic(false), corner.blur()), // blur để trả Space lại cho việc nhặt đồ
 }) as HTMLDialogElement;
 
 export const isPaused = (): boolean => panel.open;
 
 function open(): void {
-  if (!panel.open) panel.showModal();
+  if (!panel.open) panel.showModal(), pauseMusic(true);
 }
 
 function slider(bus: Bus): HTMLElement {
@@ -33,7 +33,7 @@ export function mountSettings(): void {
     el("h1", { id: "settings-title" }, "Cài đặt"),
     el("p", { class: "note" }, "Trò chơi đang tạm dừng."),
     slider("sfx"),
-    slider("storm"),
+    slider("music"),
     el("label", {}, el("input", { type: "checkbox", checked: isMuted(), change: () => void toggleMute() }), el("span", {}, "Tắt hết tiếng")),
     el("div", {}, el("button", { type: "button", class: "primary", autofocus: true, click: () => panel.close() }, "Chơi tiếp")),
   );

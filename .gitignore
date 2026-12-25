@@ -1,2 +1,4 @@
 node_modules/
 dist/
+# Nhạc tạm có bản quyền, chỉ để ở máy. Thay bằng nhạc CC0 thì xóa dòng dưới để commit được.
+public/sfx/bgm-*.mp3
