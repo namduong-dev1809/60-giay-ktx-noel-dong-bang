@@ -107,11 +107,11 @@ function paint(ctx: CanvasRenderingContext2D, c: Content, s: GameState, t: numbe
   }
 
   const people = s.survivors.map((x, i) => ({ x, i, seat: SEATS[i % 3]!, shift: Math.floor(i / 3) * 46 }));
-  const up = (i: number) => s.survivors.some((x, j) => j % 3 === i && !x.collapsed);
+  const up = (i: number) => s.survivors.some((x, j) => j % 3 === i && !x.collapsed && !x.away);
   const worn = new Set([...(up(0) ? ["laptop"] : []), ...(up(1) ? ["chan-bong"] : [])]); // đã nằm trên người ai đó
   const tools = placeTools(c, s, worn);
   drawTools(ctx, tools);
-  wallShadows(ctx, people.filter((q) => !q.x.collapsed).map((q) => q.seat), t);
+  wallShadows(ctx, people.filter((q) => !q.x.collapsed && !q.x.away).map((q) => q.seat), t);
   people.sort((a, b) => DEPTH.indexOf(a.i % 3) - DEPTH.indexOf(b.i % 3));
   for (const q of people) {
     ctx.save();
@@ -126,7 +126,7 @@ function paint(ctx: CanvasRenderingContext2D, c: Content, s: GameState, t: numbe
   // Bong bóng nhu cầu và nhãn khi rê chuột nằm trên lớp tối để luôn đọc được.
   const p = new Pen(ctx, 31);
   for (const q of people) {
-    if (q.x.collapsed) continue;
+    if (q.x.collapsed || q.x.away) continue;
     const needs = STATS.filter((k) => q.x.stats[k] < c.balance.work.tiredBelow);
     const [hx, hy] = q.seat.head;
     needs.forEach((k, j) => bubble(p, c, k, q.seat.x + q.shift + hx + (j - (needs.length - 1) / 2) * 50, q.seat.y + hy - 88 + (j % 2) * 7 + Math.sin(t * 2 + j) * 2));
@@ -135,7 +135,7 @@ function paint(ctx: CanvasRenderingContext2D, c: Content, s: GameState, t: numbe
   const [mx, my] = mouse;
   const pile = RESOURCES.find((r) => PILES[r].spots.slice(0, s.resources[r]).some(([x, y]) => Math.hypot(x - mx, y - 6 - my) < 26));
   const tool = tools.findLast((q) => Math.hypot(q.x - mx, q.y - my) < 19 * q.scale);
-  const who = people.findLast(({ seat, shift, x }) => Math.abs(seat.x + shift - mx) < 78 && my < seat.y + 14 && my > seat.y + (x.collapsed ? -84 : seat.head[1] - 56));
+  const who = people.findLast(({ seat, shift, x }) => Math.abs(seat.x + shift - mx) < 78 && my < seat.y + 14 && my > seat.y + (x.collapsed || x.away ? -84 : seat.head[1] - 56));
   if (pile) tag(p, `${supplyOf(c, pile)?.name ?? ""} ×${s.resources[pile]}`, mx, my - 30);
   else if (tool && !who) tag(p, tool.it.name, mx, my - 30);
   else if (who) tag(p, c.balance.characters.find((ch) => ch.id === who.x.id)!.name, who.seat.x + who.shift, who.seat.y + 22); // dưới chân để không che mặt
@@ -375,6 +375,13 @@ function drawPerson(ctx: CanvasRenderingContext2D, c: Content, s: GameState, x: 
     p.shape([[-44, -76], [40, -82], [45, -36], [-40, -30]], { fill: "#d6c593", line: 2.6 });
     p.text("đang ở", 0, -66, 19);
     p.text("trạm y tế", 1, -46, 20, "#9c1c14");
+    return;
+  }
+  if (x.away) {
+    // Chỗ ngồi trống, chỉ có mảnh giấy dặn lại
+    p.shape([[-42, -44], [38, -50], [43, -4], [-38, 2]], { fill: "#d6c593", line: 2.6 });
+    p.text("ra ngoài", 0, -34, 20);
+    p.text("kiếm đồ", 1, -15, 20);
     return;
   }
   const low = c.balance.work.tiredBelow;

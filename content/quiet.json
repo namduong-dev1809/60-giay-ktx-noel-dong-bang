@@ -1,0 +1,22 @@
+[
+  { "text": "Không ai gõ cửa. Cả phòng nằm nghe mưa, đếm vết nứt trên trần." },
+  { "text": "Cả ngày chẳng có gì. Ngọn nến ngắn đi một đốt." },
+  { "text": "Gió đỡ hơn một chút. Hành lang im tới mức nghe được tiếng nước nhỏ giọt." },
+  { "text": "Dọn lại góc phòng, tìm được một chiếc tất và không tìm được chiếc còn lại." },
+  { "text": "Bấm công tắc đèn theo thói quen. Vẫn tối." },
+  { "text": "Ngoài cửa sổ chỉ có màu xám. Hôm nay giống hệt hôm qua." },
+  { "text": "Có tiếng máy phát điện ở đâu đó rất xa, nổ được mười phút rồi tắt." },
+  { "text": "Cãi nhau nửa tiếng xem hôm nay thứ mấy, không ai thắng." },
+  { "text": "Một ngày yên. Áo quần phơi trong phòng vẫn ẩm y nguyên." },
+  { "text": "Ngủ trưa một giấc dài, dậy không biết là sáng hay chiều." },
+  { "text": "Nghe dưới nhà bác chủ trọ hát cải lương một mình." },
+  { "text": "Ngắm vệt ẩm mốc trên tường cả buổi, càng nhìn càng giống con vịt." },
+  { "text": "Điện thoại vạch sóng hiện lên rồi mất, chưa kịp gửi tin nào." },
+  { "text": "Minh kể lại đúng câu chuyện hôm trước, thêm hai con ma.", "conditions": [{ "alive": "minh" }] },
+  { "text": "Nam ngồi lau laptop bằng tay áo, lau xong bẩn hơn.", "conditions": [{ "alive": "nam" }, { "hasItem": "laptop" }] },
+  { "text": "Chân xếp lại vỏ mì theo ngày hết hạn.", "conditions": [{ "alive": "chan" }] },
+  { "text": "Con mèo mướp ngủ cả ngày trên chồng tài liệu, không ai dám lấy.", "conditions": [{ "flag": "meo-o-lai" }] },
+  { "text": "Hai tuần rồi. Tiếng mưa nghe quen như tiếng quạt.", "conditions": [{ "var": "day", "op": ">=", "value": 14 }] },
+  { "text": "Vạch đếm ngày trên tường đã sang hàng thứ hai.", "conditions": [{ "var": "day", "op": ">=", "value": 25 }] },
+  { "text": "Không ai nhắc tới chữ bao giờ có điện nữa.", "conditions": [{ "var": "day", "op": ">=", "value": 40 }] }
+]

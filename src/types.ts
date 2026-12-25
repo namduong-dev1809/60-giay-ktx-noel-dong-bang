@@ -20,16 +20,16 @@ export type CompareOp = "<" | "<=" | "==" | ">=" | ">";
 export type NumericVar =
   | "day"
   | "progress"
-  | "aliveCount"
+  | "aliveCount" // số người đang ở phòng: chưa gục và không đi vắng
   | `res.${ResourceId}`
-  | `min.${StatId}`; // giá trị thấp nhất trong những người chưa gục
+  | `min.${StatId}`; // giá trị thấp nhất trong những người đang ở phòng
 
 export type Condition =
   | { var: NumericVar; op: CompareOp; value: number }
   | { hasItem: ItemId }
   | { flag: FlagId } // đúng khi flag đang bật
-  | { alive: CharacterId } // đúng khi người này chưa gục
-  | { streak: StreakId; who: CharacterId; days: number } // chưa gục, và tính tới hôm qua đã chịu ít nhất từng này ngày liền
+  | { alive: CharacterId } // đúng khi người này đang ở phòng: chưa gục và không đi vắng
+  | { streak: StreakId; who: CharacterId; days: number } // đang ở phòng, và tính tới hôm qua đã chịu ít nhất từng này ngày
   | { not: Condition }
   | { any: Condition[] };
 
@@ -38,7 +38,7 @@ export type Conditions = Condition[];
 
 // ---------- Effect ----------
 
-/** "actor" = người đang đi expedition, chỉ hợp lệ trong ExpeditionOutcome. */
+/** "actor" = người vừa đi expedition về, chỉ hợp lệ trong ExpeditionOutcome. */
 export type EffectTarget = "all" | "actor" | CharacterId;
 
 export type Effect =
@@ -123,10 +123,16 @@ export interface Character {
 
 export interface ExpeditionOutcome extends Outcome {
   conditions: Conditions;
+  noLoot?: true; // về tay không: bỏ phần đồ kiếm được theo số ngày đi
+}
+
+/** Câu nhật ký ngắn cho ngày không có event. */
+export interface QuietLine {
+  text: string;
+  conditions?: Conditions;
 }
 
 export interface Balance {
-  totalDays: number;
   statMax: number;
   progressMax: number;
   scavenge: {
@@ -149,7 +155,19 @@ export interface Balance {
   rationGain: { food: number; water: number }; // food -> satiety, water -> hydration
   heat: { powerCost: number; warmthGain: number }; // warmthGain cho mỗi người
   work: { requiresItem: ItemId; powerCost: number; progress: number; warmthCost: number; tiredBelow: number; tiredMultiplier: number };
-  expedition: { maxPerDay: number; warmthCost: number; outcomes: ExpeditionOutcome[] };
+  expedition: {
+    maxAway: number; // số người vắng phòng cùng lúc
+    warmthCost: number; // trừ một lần lúc lên đường
+    days: { min: number; max: number }; // mỗi chuyến kéo dài ngẫu nhiên trong khoảng này
+    roadDecay: number; // hao hụt mỗi ngày trên đường, tính theo phần của decay
+    roadFloor: number; // đi đường không làm chỉ số tụt dưới mức này
+    loot: { perDay: number; weights: Record<ResourceId, number>; fadeFrom: number; fadePerDay: number; min: number }; // sau ngày fadeFrom, mỗi ngày giảm fadePerDay, thấp nhất còn min
+    outcomes: ExpeditionOutcome[];
+  };
+  cold: { everyDays: number; max: number }; // mỗi everyDays ngày, warmth mất thêm 1 mỗi đêm, tối đa max
+  quietChance: number; // 0..1, ngày không có event dù còn event để bốc
+  eventCooldown: number; // số ngày trước khi một event được gặp lại
+  submitFrom: number; // progress tối thiểu để nộp bài
   grudgeChance: number; // 0..1, mỗi ngày có event thù dai đủ điều kiện
   effectLimits: { resource: number; stat: number; progress: number }; // biên độ một effect, chỉ validator dùng
 }
@@ -178,6 +196,7 @@ export interface Content {
   endings: Ending[];
   balance: Balance;
   room: Room;
+  quiet: QuietLine[];
 }
 
 // ---------- GameState ----------
@@ -189,6 +208,7 @@ export interface Survivor {
   stats: Record<StatId, number>;
   collapsed: boolean;
   streaks: Record<StreakId, number>; // số ngày liền tính tới hôm qua
+  away: { days: number; left: number } | null; // đang đi expedition: chuyến dài mấy ngày, còn mấy ngày
 }
 
 /**
@@ -198,14 +218,14 @@ export interface Survivor {
  */
 export interface GameState {
   phase: "scavenge" | "journal" | "ended";
-  day: number; // 1..balance.totalDays
+  day: number; // từ 1, không có giới hạn trên
   resources: Record<ResourceId, number>;
   items: ItemId[]; // chỉ item kind "tool", không trùng
   survivors: Survivor[];
   progress: number; // 0..balance.progressMax
   flags: Record<FlagId, boolean>;
   scheduled: { event: EventId; day: number }[];
-  seenEvents: EventId[]; // mỗi event chỉ xuất hiện một lần
+  lastSeen: Record<EventId, number>; // ngày gần nhất gặp event này
   currentEvent: EventId | null;
   journal: { day: number; text: string }[];
   ending: EndingId | null;

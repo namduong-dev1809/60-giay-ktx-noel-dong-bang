@@ -1,5 +1,4 @@
 {
-  "totalDays": 5,
   "statMax": 100,
   "progressMax": 100,
   "scavenge": { "seconds": 60, "carrySlots": 4, "oddities": 3, "moveSpeed": 145, "maxStep": 0.0333, "pickupRadius": 28, "hitbox": { "w": 16, "h": 10 },
@@ -10,31 +9,39 @@
     { "id": "minh", "name": "Minh", "color": "#4f8fd9", "start": { "satiety": 70, "hydration": 70, "warmth": 80 } },
     { "id": "chan", "name": "Chân", "color": "#58b368", "start": { "satiety": 70, "hydration": 70, "warmth": 80 } }
   ],
-  "decay": { "satiety": 20, "hydration": 30, "warmth": 15 },
-  "rationGain": { "food": 40, "water": 50 },
-  "heat": { "powerCost": 1, "warmthGain": 20 },
-  "work": { "requiresItem": "laptop", "powerCost": 1, "progress": 10, "warmthCost": 5, "tiredBelow": 30, "tiredMultiplier": 0.5 },
+  "decay": { "satiety": 8, "hydration": 12, "warmth": 9 },
+  "rationGain": { "food": 40, "water": 45 },
+  "heat": { "powerCost": 1, "warmthGain": 30 },
+  "work": { "requiresItem": "laptop", "powerCost": 1, "progress": 5, "warmthCost": 2, "tiredBelow": 30, "tiredMultiplier": 0.5 },
   "expedition": {
-    "maxPerDay": 1,
-    "warmthCost": 25,
+    "maxAway": 1,
+    "warmthCost": 15,
+    "days": { "min": 2, "max": 4 },
+    "roadDecay": 0.5,
+    "roadFloor": 10,
+    "loot": { "perDay": 1.6, "weights": { "food": 4, "water": 5, "power": 4 }, "fadeFrom": 15, "fadePerDay": 0.01, "min": 0.4 },
     "outcomes": [
       { "weight": 3, "conditions": [], "text": "Tạp hoá đầu hẻm còn hé cửa, mua được hai gói mì.", "effects": [{ "type": "resource", "resource": "food", "delta": 2 }] },
       { "weight": 3, "conditions": [], "text": "Xách về được hai bình nước.", "effects": [{ "type": "resource", "resource": "water", "delta": 2 }] },
       { "weight": 2, "conditions": [], "text": "Mượn được một cục sạc còn đầy.", "effects": [{ "type": "resource", "resource": "power", "delta": 1 }] },
       { "weight": 3, "conditions": [{ "not": { "hasItem": "laptop" } }], "text": "Thư viện khoa cho mượn một chiếc laptop cũ. May mà đồ án có trên mail.", "effects": [{ "type": "addItem", "item": "laptop" }] },
-      { "weight": 2, "conditions": [], "text": "Đường ngập, phải quay về tay không.", "effects": [{ "type": "stat", "stat": "warmth", "target": "actor", "delta": -10 }] },
+      { "weight": 2, "conditions": [], "noLoot": true, "text": "Đường ngập, phải quay về tay không.", "effects": [{ "type": "stat", "stat": "warmth", "target": "actor", "delta": -10 }] },
       { "weight": 2, "conditions": [{ "not": { "hasItem": "ao-mua" } }], "text": "Nhặt được cái áo mưa cánh dơi còn nguyên trong túi treo ở sảnh trọ, hỏi mãi không ai nhận.", "effects": [{ "type": "addItem", "item": "ao-mua" }] },
       { "weight": 2, "conditions": [{ "not": { "hasItem": "chan-bong" } }], "text": "Cô bán nước đầu ngõ thương tụi sinh viên, cho mượn tạm cái chăn bông dự phòng.", "effects": [{ "type": "addItem", "item": "chan-bong" }] },
       { "weight": 2, "conditions": [{ "hasItem": "ao-mua" }], "text": "Áo mưa cản gió tốt nên lội xa hơn được một đoạn, gom đủ cả mì lẫn nước.", "effects": [{ "type": "resource", "resource": "food", "delta": 1 }, { "type": "resource", "resource": "water", "delta": 1 }] },
       { "weight": 2, "conditions": [], "text": "Gặp quán cà phê chạy máy phát, xin sạc ké đầy hai cục pin rồi chạy vội về.", "effects": [{ "type": "resource", "resource": "power", "delta": 2 }, { "type": "stat", "stat": "warmth", "target": "actor", "delta": -5 }] },
       { "weight": 2, "conditions": [], "text": "Cô bán bánh mì cuối hẻm dọn hàng sớm, dúi cho ổ bánh ăn tại chỗ và gói mì mang về.", "effects": [{ "type": "resource", "resource": "food", "delta": 1 }, { "type": "stat", "stat": "satiety", "target": "actor", "delta": 15 }] },
       { "weight": 2, "conditions": [], "text": "Gió quật gãy ô giữa đường, trú hiên nhà dân được mời ly trà nóng rồi mới về.", "effects": [{ "type": "stat", "stat": "warmth", "target": "actor", "delta": 10 }, { "type": "stat", "stat": "hydration", "target": "actor", "delta": 15 }] },
-      { "weight": 2, "conditions": [{ "var": "day", "op": "<=", "value": 4 }], "text": "Gặp anh khóa trên phát đồ cứu trợ đầu hẻm, anh hẹn mai ghé tận dãy trọ chia thêm.", "effects": [{ "type": "resource", "resource": "water", "delta": 1 }, { "type": "setFlag", "flag": "du-tiec-xom-tro", "value": true }, { "type": "scheduleEvent", "event": "cuu-tro-dau-hem", "inDays": 1 }] },
-      { "weight": 2, "conditions": [{ "var": "day", "op": "<=", "value": 4 }], "text": "Lúc về nhặt được chùm chìa khóa rơi dưới mưa, dán giấy báo ở bảng tin tầng trệt.", "effects": [{ "type": "resource", "resource": "food", "delta": 1 }, { "type": "scheduleEvent", "event": "tra-chia-khoa-roi", "inDays": 1 }] },
-      { "weight": 2, "conditions": [], "text": "Quán photo gần trường vẫn nổ máy phát, tranh thủ in nhờ được tập tài liệu tham khảo.", "effects": [{ "type": "progress", "delta": 10 }, { "type": "stat", "stat": "warmth", "target": "actor", "delta": -10 }] },
-      { "weight": 1, "conditions": [], "text": "Vấp ổ gà ngập nước ướt sũng giày, phải lê lết quay về phòng tay không.", "effects": [{ "type": "stat", "stat": "warmth", "target": "actor", "delta": -15 }, { "type": "stat", "stat": "hydration", "target": "actor", "delta": -5 }] }
+      { "weight": 2, "conditions": [], "text": "Gặp anh khóa trên phát đồ cứu trợ đầu hẻm, anh hẹn mai ghé tận dãy trọ chia thêm.", "effects": [{ "type": "resource", "resource": "water", "delta": 1 }, { "type": "setFlag", "flag": "du-tiec-xom-tro", "value": true }, { "type": "scheduleEvent", "event": "cuu-tro-dau-hem", "inDays": 1 }] },
+      { "weight": 2, "conditions": [], "text": "Lúc về nhặt được chùm chìa khóa rơi dưới mưa, dán giấy báo ở bảng tin tầng trệt.", "effects": [{ "type": "resource", "resource": "food", "delta": 1 }, { "type": "scheduleEvent", "event": "tra-chia-khoa-roi", "inDays": 1 }] },
+      { "weight": 2, "conditions": [], "text": "Quán photo gần trường vẫn nổ máy phát, tranh thủ in nhờ được tập tài liệu tham khảo.", "effects": [{ "type": "progress", "delta": 5 }, { "type": "stat", "stat": "warmth", "target": "actor", "delta": -10 }] },
+      { "weight": 1, "conditions": [], "noLoot": true, "text": "Vấp ổ gà ngập nước ướt sũng giày, phải lê lết quay về phòng tay không.", "effects": [{ "type": "stat", "stat": "warmth", "target": "actor", "delta": -15 }, { "type": "stat", "stat": "hydration", "target": "actor", "delta": -5 }] }
     ]
   },
+  "cold": { "everyDays": 15, "max": 9 },
+  "quietChance": 0.35,
+  "eventCooldown": 25,
+  "submitFrom": 50,
   "grudgeChance": 0.6,
-  "effectLimits": { "resource": 2, "stat": 20, "progress": 20 }
+  "effectLimits": { "resource": 2, "stat": 20, "progress": 10 }
 }

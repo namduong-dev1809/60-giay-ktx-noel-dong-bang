@@ -30,12 +30,14 @@ const cases: [string, (c: any) => void, RegExp][] = [
   ["mọi lựa chọn đều có điều kiện", (c) => (c.events[0].choices[1].conditions = [{ hasItem: "laptop" }]), /conditions rỗng/],
   ["delta quá tay", (c) => (c.events[1].choices[0].outcomes[0].effects[0].delta = 9), /ngoài khoảng -2..2/],
   ["gõ sai tên trường", (c) => (c.events[0].condition = []), /trường lạ "condition"/],
-  ["ngày vượt totalDays", (c) => (c.events[0].conditions[0].value = 6), /ngoài khoảng 0..5/],
+  ["chuyến đi ngược khoảng", (c) => (c.balance.expedition.days = { min: 4, max: 2 }), /days.max: 2 nằm ngoài/],
+  ["đi đường có thể gục", (c) => (c.balance.expedition.roadFloor = 0), /roadFloor: 0 nằm ngoài/],
+  ["quietChance quá 1", (c) => (c.balance.quietChance = 35), /ngoài khoảng 0..1/],
+  ["ngày yên bình toàn câu có điều kiện", (c) => (c.quiet = [{ text: "x", conditions: [{ alive: "nam" }] }]), /quiet: cần ít nhất một câu/],
   ["actor ngoài expedition", (c) => (c.events[1].choices[0].outcomes[0].effects = [{ type: "stat", stat: "warmth", target: "actor", delta: 1 }]), /"actor" chỉ dùng/],
   ["alive sai tên", (c) => (c.events[0].conditions = [{ alive: "chân" }]), /nhân vật "chân" không tồn tại/],
   ["streak lạ", (c) => (c.events[0].conditions = [{ streak: "sleepy", who: "nam", days: 1 }]), /"sleepy" không hợp lệ/],
   ["streak thiếu days", (c) => (c.events[0].conditions = [{ streak: "work", who: "nam" }]), /days: phải là số/],
-  ["streak dài hơn ván", (c) => (c.events[0].conditions = [{ streak: "work", who: "nam", days: 5 }]), /ngoài khoảng 1..4/],
   ["who đi với alive", (c) => (c.events[0].conditions = [{ alive: "nam", days: 1 }]), /chỉ đi với streak/],
   ["mọi kết quả đều có điều kiện", (c) => (c.events[0].choices[0].outcomes[0].conditions = [{ alive: "nam" }]), /không có conditions/],
   ["sai id trong điều kiện của kết quả", (c) => c.events[0].choices[0].outcomes.push({ weight: 1, text: "x", conditions: [{ hasItem: "meo" }], effects: [] }), /item "meo" không tồn tại/],
@@ -54,7 +56,7 @@ const cases: [string, (c: any) => void, RegExp][] = [
 for (const [name, break_, expected] of cases) test(`bắt lỗi: ${name}`, () => assert.match(run(break_).errors.join("\n"), expected));
 
 test("flag bật mà không ai đọc chỉ là cảnh báo", () => {
-  const r = run((c) => c.events[2].choices.splice(1, 1));
+  const r = run((c) => c.events[2].choices[0].outcomes[0].effects.push({ type: "setFlag", flag: "co-moi", value: true }));
   assert.deepEqual(r.errors, []);
   assert.match(r.warnings.join(), /không nơi nào đọc/);
 });

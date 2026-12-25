@@ -4,7 +4,7 @@
     "title": "Tiếng gõ cửa",
     "text": "Bạn phòng bên đứng ngoài hành lang tối om, môi tím lại, hỏi xin một bình nước.",
     "trigger": { "type": "random", "weight": 3 },
-    "conditions": [{ "var": "day", "op": "<=", "value": 3 }],
+    "conditions": [],
     "choices": [
       {
         "id": "cho-nuoc",
@@ -78,7 +78,7 @@
             "text": "Mất một phần, nhưng vẫn hơn làm lại.",
             "effects": [
               { "type": "resource", "resource": "power", "delta": -1 },
-              { "type": "progress", "delta": -10 }
+              { "type": "progress", "delta": -5 }
             ]
           }
         ]
@@ -93,7 +93,7 @@
         "id": "lam-lai",
         "text": "Kệ, viết lại đoạn bị mất",
         "conditions": [],
-        "outcomes": [{ "weight": 1, "text": "Giữ được pin, mất mấy chục trang.", "effects": [{ "type": "progress", "delta": -20 }] }]
+        "outcomes": [{ "weight": 1, "text": "Giữ được pin, mất mấy chục trang.", "effects": [{ "type": "progress", "delta": -10 }] }]
       }
     ]
   },
@@ -102,7 +102,7 @@
     "title": "Bác chủ trọ gõ cửa",
     "text": "Bác chủ trọ đi kiểm tra cầu dao, đèn pin yếu ớt, hỏi mượn tạm một cục sạc dự phòng. Cả phòng nháy nhau sợ bác nhắc tiền nhà.",
     "trigger": { "type": "random", "weight": 5 },
-    "conditions": [{ "var": "day", "op": "<=", "value": 3 }],
+    "conditions": [],
     "choices": [
       {
         "id": "cho-muon-pin",
@@ -250,7 +250,7 @@
             "text": "Máy chạy lại bình thường, có hai gói mì mà tiếc đứt ruột cả buổi sáng.",
             "effects": [
               { "type": "resource", "resource": "food", "delta": 2 },
-              { "type": "progress", "delta": -10 }
+              { "type": "progress", "delta": -5 }
             ]
           },
           {
@@ -259,7 +259,7 @@
             "conditions": [{ "var": "progress", "op": ">=", "value": 60 }],
             "effects": [
               { "type": "resource", "resource": "food", "delta": 2 },
-              { "type": "progress", "delta": -5 }
+              { "type": "progress", "delta": -3 }
             ]
           }
         ]
@@ -283,7 +283,7 @@
     "title": "Anh shipper lạc đường",
     "text": "Dưới mái hiên có anh shipper ướt sũng, điện thoại sập nguồn không gọi được khách. Ngoài ban công gió tạt lạnh buốt.",
     "trigger": { "type": "random", "weight": 3 },
-    "conditions": [{ "var": "day", "op": "<=", "value": 2 }],
+    "conditions": [],
     "choices": [
       {
         "id": "cho-muon-ao-mua",
@@ -417,7 +417,7 @@
     "title": "Khách không mời sau thùng mì",
     "text": "Tiếng sột soạt vang lên trong góc tối. Một con chuột béo ú đang gặm mép thùng mì và liếc sang dây sạc.",
     "trigger": { "type": "random", "weight": 3 },
-    "conditions": [{ "var": "day", "op": "<=", "value": 3 }],
+    "conditions": [],
     "choices": [
       {
         "id": "bat-bang-ao-mua",
@@ -520,7 +520,7 @@
             "weight": 2,
             "text": "Chuột chạy thoát, còn cả phòng làm đổ đồ và đụng tắt máy mất đoạn bài chưa lưu.",
             "effects": [
-              { "type": "progress", "delta": -15 },
+              { "type": "progress", "delta": -8 },
               { "type": "stat", "stat": "satiety", "target": "all", "delta": -10 }
             ]
           },
@@ -528,7 +528,7 @@
             "weight": 4,
             "text": "Quăng đại tấm áo mưa phủ lên con chuột rồi tống thẳng ra cửa, cứu kịp dây máy.",
             "conditions": [{ "hasItem": "ao-mua" }],
-            "effects": [{ "type": "progress", "delta": -5 }]
+            "effects": [{ "type": "progress", "delta": -3 }]
           }
         ]
       }
@@ -539,7 +539,7 @@
     "title": "Tin nhắn từ lớp trưởng",
     "text": "Lớp trưởng nhắn gấp: nhóm bên kia mất sạch sườn báo cáo, xin mượn dàn ý của nhóm tham khảo qua bão.",
     "trigger": { "type": "random", "weight": 3 },
-    "conditions": [{ "hasItem": "laptop" }, { "var": "day", "op": "<=", "value": 3 }],
+    "conditions": [{ "hasItem": "laptop" }],
     "choices": [
       {
         "id": "gui-dan-y",
@@ -565,13 +565,13 @@
           {
             "weight": 2,
             "text": "Tiện tay rà lại ghi chú, phát hiện thêm một ý hay cho chương kết.",
-            "effects": [{ "type": "progress", "delta": 5 }]
+            "effects": [{ "type": "progress", "delta": 3 }]
           },
           {
             "weight": 4,
             "text": "Bản nháp đã khá chi tiết, chụp gửi xong tiện tay hoàn thiện thêm hẳn một mục nhỏ.",
             "conditions": [{ "var": "progress", "op": ">=", "value": 50 }],
-            "effects": [{ "type": "progress", "delta": 10 }]
+            "effects": [{ "type": "progress", "delta": 5 }]
           }
         ]
       },
@@ -606,7 +606,7 @@
             "text": "Tiến độ nhảy vọt. Cả phòng thở phào như vừa trút được tảng đá trên vai.",
             "effects": [
               { "type": "resource", "resource": "power", "delta": -1 },
-              { "type": "progress", "delta": 20 }
+              { "type": "progress", "delta": 10 }
             ]
           }
         ]
@@ -619,13 +619,13 @@
           {
             "weight": 2,
             "text": "Đỡ được cả buổi vẽ hình mà không hao cục sạc nào.",
-            "effects": [{ "type": "progress", "delta": 10 }]
+            "effects": [{ "type": "progress", "delta": 5 }]
           },
           {
             "weight": 4,
             "text": "Người còn đủ ấm nên đầu óc tỉnh táo, tự vẽ thêm được cả bảng so sánh đẹp mắt.",
             "conditions": [{ "var": "min.warmth", "op": ">=", "value": 45 }],
-            "effects": [{ "type": "progress", "delta": 15 }]
+            "effects": [{ "type": "progress", "delta": 8 }]
           }
         ]
       }
@@ -649,7 +649,7 @@
             "effects": [
               { "type": "resource", "resource": "food", "delta": -1 },
               { "type": "stat", "stat": "warmth", "target": "all", "delta": 10 },
-              { "type": "progress", "delta": 10 }
+              { "type": "progress", "delta": 5 }
             ]
           },
           {
@@ -659,7 +659,7 @@
             "effects": [
               { "type": "resource", "resource": "food", "delta": -1 },
               { "type": "resource", "resource": "water", "delta": 1 },
-              { "type": "progress", "delta": 10 }
+              { "type": "progress", "delta": 5 }
             ]
           }
         ]
@@ -674,7 +674,7 @@
             "text": "Chăn dày giảm hẳn tiếng bass. Ấm người nhưng đêm đó chẳng làm thêm được gì.",
             "effects": [
               { "type": "stat", "stat": "warmth", "target": "all", "delta": 15 },
-              { "type": "progress", "delta": -5 }
+              { "type": "progress", "delta": -3 }
             ]
           }
         ]
@@ -689,7 +689,7 @@
             "text": "Xong được thêm một mục báo cáo, nhưng pin tụt và ngồi ngoài gió lạnh cóng tay.",
             "effects": [
               { "type": "resource", "resource": "power", "delta": -1 },
-              { "type": "progress", "delta": 10 },
+              { "type": "progress", "delta": 5 },
               { "type": "stat", "stat": "warmth", "target": "all", "delta": -5 }
             ]
           }
@@ -704,7 +704,7 @@
             "weight": 2,
             "text": "Đầu ong ong không tập trung nổi. Ai cũng bực bội co ro trong góc tường.",
             "effects": [
-              { "type": "progress", "delta": -10 },
+              { "type": "progress", "delta": -5 },
               { "type": "stat", "stat": "warmth", "target": "all", "delta": -5 }
             ]
           },
@@ -712,7 +712,7 @@
             "weight": 4,
             "text": "Lôi chăn bông trùm kín đầu giảm được nửa tiếng ồn, chỉ mất chút tiến độ.",
             "conditions": [{ "hasItem": "chan-bong" }],
-            "effects": [{ "type": "progress", "delta": -5 }]
+            "effects": [{ "type": "progress", "delta": -3 }]
           },
           {
             "weight": 5,
@@ -720,7 +720,7 @@
             "conditions": [{ "hasItem": "loa-keo-keo" }],
             "effects": [
               { "type": "stat", "stat": "warmth", "target": "all", "delta": 15 },
-              { "type": "progress", "delta": 5 },
+              { "type": "progress", "delta": 3 },
               { "type": "setFlag", "flag": "dem-nhac-xom-tro", "value": true }
             ]
           }
@@ -820,13 +820,13 @@
           {
             "weight": 2,
             "text": "Đồ đạc khô ráo hoàn toàn. Tranh thủ sắp lại đống tài liệu gọn hơn.",
-            "effects": [{ "type": "progress", "delta": 5 }]
+            "effects": [{ "type": "progress", "delta": 3 }]
           },
           {
             "weight": 4,
             "text": "Kịp che đúng lúc nước sắp nhỏ vào bàn phím laptop. Hú vía mà còn rảnh tay viết thêm bài.",
             "conditions": [{ "hasItem": "laptop" }],
-            "effects": [{ "type": "progress", "delta": 10 }]
+            "effects": [{ "type": "progress", "delta": 5 }]
           }
         ]
       },
@@ -879,7 +879,7 @@
             "conditions": [{ "hasItem": "cuon-bang-keo" }],
             "effects": [
               { "type": "stat", "stat": "warmth", "target": "all", "delta": 10 },
-              { "type": "progress", "delta": 5 }
+              { "type": "progress", "delta": 3 }
             ]
           }
         ]
@@ -939,7 +939,7 @@
             "text": "Suýt nữa thì đốt luôn tờ công thức đồ án. Minh bị phạt nằm im trong chăn cho ấm.",
             "effects": [
               { "type": "stat", "stat": "warmth", "target": "minh", "delta": 10 },
-              { "type": "progress", "delta": 5 }
+              { "type": "progress", "delta": 3 }
             ]
           }
         ]
@@ -969,7 +969,7 @@
     "title": "Mèo mướp cào cửa",
     "text": "Một con mèo mướp ướt nhẹp cào cửa kêu meo meo. Rước vào thì ấm lòng, nhưng sợ tốn đồ ăn.",
     "trigger": { "type": "random", "weight": 3 },
-    "conditions": [],
+    "conditions": [{ "not": { "flag": "meo-o-lai" } }],
     "choices": [
       {
         "id": "cho-mi-va-ngu-chan",
@@ -1065,7 +1065,7 @@
             "text": "Đồ án chặt chẽ hơn hẳn, nhưng ngồi ngoài gió lạnh tới sáng nên ai cũng cóng tay.",
             "effects": [
               { "type": "resource", "resource": "power", "delta": -1 },
-              { "type": "progress", "delta": 15 },
+              { "type": "progress", "delta": 8 },
               { "type": "stat", "stat": "warmth", "target": "all", "delta": -10 }
             ]
           },
@@ -1075,7 +1075,7 @@
             "conditions": [{ "var": "min.satiety", "op": ">=", "value": 50 }],
             "effects": [
               { "type": "resource", "resource": "power", "delta": -1 },
-              { "type": "progress", "delta": 20 },
+              { "type": "progress", "delta": 10 },
               { "type": "stat", "stat": "warmth", "target": "all", "delta": -5 }
             ]
           }
@@ -1091,7 +1091,7 @@
             "text": "Hơi chật nhưng ấm áp, cùng hợp sức cũng kịp viết xong phần khung.",
             "effects": [
               { "type": "resource", "resource": "power", "delta": -1 },
-              { "type": "progress", "delta": 10 },
+              { "type": "progress", "delta": 5 },
               { "type": "stat", "stat": "warmth", "target": "all", "delta": 5 }
             ]
           }
@@ -1105,20 +1105,20 @@
           {
             "weight": 2,
             "text": "Tiết kiệm được pin nhưng phần yêu cầu mới bị bỏ trống, tiến độ hụt một khúc.",
-            "effects": [{ "type": "progress", "delta": -10 }]
+            "effects": [{ "type": "progress", "delta": -5 }]
           },
           {
             "weight": 4,
             "text": "Bài cũ đã làm khá kỹ từ trước nên thiếu mục mới cũng chỉ hụt nhẹ một chút.",
             "conditions": [{ "var": "progress", "op": ">=", "value": 70 }],
-            "effects": [{ "type": "progress", "delta": -5 }]
+            "effects": [{ "type": "progress", "delta": -3 }]
           },
           {
             "weight": 5,
             "text": "Thầy bỗng nhắn lại là phần thực nghiệm chỉ cộng điểm khuyến khích. Lá bùa trên tường linh ghê.",
             "conditions": [{ "hasItem": "bua-qua-mon" }],
             "effects": [
-              { "type": "progress", "delta": 5 },
+              { "type": "progress", "delta": 3 },
               { "type": "setFlag", "flag": "qua-mon-nho-bua", "value": true }
             ]
           }
@@ -1134,7 +1134,7 @@
             "text": "Cà phê ngấm nhanh, cả phòng làm liền một mạch xong gọn phần thực nghiệm.",
             "effects": [
               { "type": "resource", "resource": "water", "delta": -1 },
-              { "type": "progress", "delta": 15 }
+              { "type": "progress", "delta": 8 }
             ]
           }
         ]
@@ -1176,7 +1176,7 @@
             "text": "Kéo chăn kín cổ kể chuyện ma, cười ồn cả phòng. Quên luôn deadline một tối.",
             "effects": [
               { "type": "stat", "stat": "warmth", "target": "all", "delta": 15 },
-              { "type": "progress", "delta": -5 }
+              { "type": "progress", "delta": -3 }
             ]
           },
           {
@@ -1202,7 +1202,7 @@
             "weight": 2,
             "text": "Thêm được vài ý cho đồ án, nhưng phòng tối om mất luôn không khí Noel.",
             "effects": [
-              { "type": "progress", "delta": 5 },
+              { "type": "progress", "delta": 3 },
               { "type": "stat", "stat": "warmth", "target": "all", "delta": -5 }
             ]
           },
@@ -1211,7 +1211,7 @@
             "text": "Ánh màn hình laptop thay ánh nến, tranh thủ viết thêm được hẳn một đoạn dài.",
             "conditions": [{ "hasItem": "laptop" }],
             "effects": [
-              { "type": "progress", "delta": 10 },
+              { "type": "progress", "delta": 5 },
               { "type": "stat", "stat": "warmth", "target": "all", "delta": -5 }
             ]
           }
@@ -1283,7 +1283,7 @@
             "weight": 2,
             "text": "Cả phòng có thêm động lực cày bài, còn Chân vẫn ôm cuốn sổ thở dài thườn thượt.",
             "effects": [
-              { "type": "progress", "delta": 5 },
+              { "type": "progress", "delta": 3 },
               { "type": "stat", "stat": "warmth", "target": "chan", "delta": -10 }
             ]
           },
@@ -1292,7 +1292,7 @@
             "text": "Thấy đồ án sắp xong thật, Chân bớt lo hẳn và gật đầu duyệt kế hoạch chi tiêu mới.",
             "conditions": [{ "var": "progress", "op": ">=", "value": 60 }],
             "effects": [
-              { "type": "progress", "delta": 10 },
+              { "type": "progress", "delta": 5 },
               { "type": "stat", "stat": "warmth", "target": "chan", "delta": 5 }
             ]
           }
@@ -1317,7 +1317,7 @@
             "text": "Máy chạy mượt bất ngờ, hơi ấm phả ra dễ chịu và viết liền tù tì mấy trang.",
             "effects": [
               { "type": "resource", "resource": "power", "delta": -1 },
-              { "type": "progress", "delta": 15 },
+              { "type": "progress", "delta": 8 },
               { "type": "stat", "stat": "warmth", "target": "all", "delta": 5 }
             ]
           },
@@ -1326,7 +1326,7 @@
             "text": "Máy nóng quá tự khởi động lại, mất đoạn vừa gõ và hao oan một cục sạc.",
             "effects": [
               { "type": "resource", "resource": "power", "delta": -1 },
-              { "type": "progress", "delta": -10 }
+              { "type": "progress", "delta": -5 }
             ]
           }
         ]
@@ -1341,7 +1341,7 @@
             "text": "Lỡ khuỷu tay làm đổ bình nước xuống sàn, may mà kịp cứu máy và lưu bài.",
             "effects": [
               { "type": "resource", "resource": "water", "delta": -1 },
-              { "type": "progress", "delta": 10 }
+              { "type": "progress", "delta": 5 }
             ]
           }
         ]
@@ -1354,7 +1354,7 @@
           {
             "weight": 2,
             "text": "Máy nguội hẳn và chạy êm lại, chỉ mất chút thời gian làm bài.",
-            "effects": [{ "type": "progress", "delta": -5 }]
+            "effects": [{ "type": "progress", "delta": -3 }]
           },
           {
             "weight": 4,
@@ -1443,7 +1443,7 @@
             "text": "Tải kịp bộ tài liệu tham khảo vàng và đẩy bản sao lưu lên mây trước khi rớt mạng.",
             "effects": [
               { "type": "resource", "resource": "power", "delta": -1 },
-              { "type": "progress", "delta": 20 }
+              { "type": "progress", "delta": 10 }
             ]
           }
         ]
@@ -1456,13 +1456,13 @@
           {
             "weight": 2,
             "text": "Không tốn cục sạc nào mà vẫn gom thêm được ít ý tưởng trình bày.",
-            "effects": [{ "type": "progress", "delta": 5 }]
+            "effects": [{ "type": "progress", "delta": 3 }]
           },
           {
             "weight": 4,
             "text": "Sát ngày nộp nên chỉ tải đúng biểu mẫu chấm điểm, nhắm trúng phần gỡ điểm luôn.",
             "conditions": [{ "var": "day", "op": ">=", "value": 4 }],
-            "effects": [{ "type": "progress", "delta": 10 }]
+            "effects": [{ "type": "progress", "delta": 5 }]
           }
         ]
       },
@@ -1476,7 +1476,7 @@
             "text": "Cả nhà cười ầm lên làm phòng phấn chấn hẳn, nhưng lỡ mất cơ hội tải tài liệu.",
             "effects": [
               { "type": "stat", "stat": "warmth", "target": "all", "delta": 10 },
-              { "type": "progress", "delta": -5 }
+              { "type": "progress", "delta": -3 }
             ]
           }
         ]
@@ -1565,7 +1565,7 @@
             "text": "Mẹ nghe vậy yên tâm hẳn. Chân cũng thấy ấm lòng, ngồi phụ rà lỗi chính tả.",
             "effects": [
               { "type": "stat", "stat": "warmth", "target": "chan", "delta": 10 },
-              { "type": "progress", "delta": 5 }
+              { "type": "progress", "delta": 3 }
             ]
           }
         ]
@@ -1629,7 +1629,7 @@
             "text": "Vắt kịp đủ điện chạy xong bản thử nghiệm rồi mới tháo bỏ cục pin hỏng.",
             "effects": [
               { "type": "resource", "resource": "power", "delta": -1 },
-              { "type": "progress", "delta": 15 }
+              { "type": "progress", "delta": 8 }
             ]
           },
           {
@@ -1650,7 +1650,7 @@
           {
             "weight": 1,
             "text": "Chỉ lỏng dây nhiệt bên trong. Chỉnh lại gọn ơ, tiện tay ôn luôn bài điện tử.",
-            "effects": [{ "type": "progress", "delta": 5 }]
+            "effects": [{ "type": "progress", "delta": 3 }]
           },
           {
             "weight": 1,
@@ -1675,7 +1675,7 @@
           {
             "weight": 4,
             "text": "Phát hiện sớm nên cục pin chưa hỏng hẳn, bác chủ trọ mang ra tiệm đổi giúp được bình nước.",
-            "conditions": [{ "var": "day", "op": "<=", "value": 2 }],
+            "conditions": [],
             "effects": [
               { "type": "resource", "resource": "power", "delta": -1 },
               { "type": "resource", "resource": "water", "delta": 1 }
@@ -1814,9 +1814,9 @@
   {
     "id": "tieng-nhai-trong-dem",
     "title": "Tiếng nhai rộp rộp",
-    "text": "Nửa đêm có tiếng rộp rộp phát ra từ góc để mì. Hôm qua có người được ăn còn Minh thì nhịn, giờ chỗ nằm của Minh trống trơn.",
+    "text": "Nửa đêm có tiếng rộp rộp phát ra từ góc để mì. Mấy hôm nay có người được ăn còn Minh thì nhịn, giờ chỗ nằm của Minh trống trơn.",
     "trigger": { "type": "grudge", "weight": 1 },
-    "conditions": [{ "streak": "hungry", "who": "minh", "days": 1 }, { "var": "res.food", "op": ">=", "value": 1 }],
+    "conditions": [{ "streak": "hungry", "who": "minh", "days": 2 }, { "var": "res.food", "op": ">=", "value": 1 }],
     "choices": [
       {
         "id": "nau-dang-hoang",
@@ -1875,9 +1875,9 @@
   {
     "id": "bon-muoi-trang-chu-j",
     "title": "Bốn mươi trang chữ j",
-    "text": "Nam cày đồ án hai ngày liền rồi gục mặt xuống bàn phím ngủ. Trên màn hình, chữ j đã chạy tới trang bốn mươi.",
+    "text": "Nam cày đồ án mấy ngày liền rồi gục mặt xuống bàn phím ngủ. Trên màn hình, chữ j đã chạy tới trang bốn mươi.",
     "trigger": { "type": "grudge", "weight": 1 },
-    "conditions": [{ "streak": "work", "who": "nam", "days": 2 }, { "hasItem": "laptop" }],
+    "conditions": [{ "streak": "work", "who": "nam", "days": 3 }, { "hasItem": "laptop" }],
     "choices": [
       {
         "id": "lay-nam-day",
@@ -1888,7 +1888,7 @@
             "weight": 1,
             "text": "Nam viết nốt trong lúc mắt nhắm mắt mở. Đọc lại vẫn hiểu được, trừ đoạn nói về bún bò.",
             "effects": [
-              { "type": "progress", "delta": 5 },
+              { "type": "progress", "delta": 3 },
               { "type": "stat", "stat": "warmth", "target": "nam", "delta": -10 }
             ]
           }
@@ -1903,7 +1903,7 @@
             "weight": 1,
             "text": "Nam ngủ một mạch tới sáng, rồi mất cả buổi xóa chữ j. Xóa lố mất một đoạn thật.",
             "effects": [
-              { "type": "progress", "delta": -5 },
+              { "type": "progress", "delta": -3 },
               { "type": "stat", "stat": "warmth", "target": "nam", "delta": 15 }
             ]
           },
@@ -1912,7 +1912,7 @@
             "text": "Minh xóa chữ j giúp rồi viết hộ trang lời cảm ơn. Người được cảm ơn nhiều nhất là quán mì đầu hẻm.",
             "conditions": [{ "alive": "minh" }],
             "effects": [
-              { "type": "progress", "delta": 5 },
+              { "type": "progress", "delta": 3 },
               { "type": "stat", "stat": "warmth", "target": "nam", "delta": 15 }
             ]
           }
@@ -1923,7 +1923,7 @@
   {
     "id": "cuu-tro-dau-hem",
     "title": "Đoàn cứu trợ khóa trên",
-    "text": "Anh sinh viên khóa trên hôm qua giữ đúng lời hứa, gõ cửa mang túi đồ cứu trợ tới chia cho cả dãy trọ.",
+    "text": "Anh sinh viên khóa trên hôm trước giữ đúng lời hứa, gõ cửa mang túi đồ cứu trợ tới chia cho cả dãy trọ.",
     "trigger": { "type": "scheduled" },
     "conditions": [],
     "choices": [
@@ -1962,7 +1962,7 @@
   {
     "id": "tra-chia-khoa-roi",
     "title": "Chủ nhân chùm chìa khóa",
-    "text": "Chị phòng tầng hai lên nhận lại chùm chìa khóa hôm qua nhặt được, mừng suýt khóc vì khỏi phải gọi thợ phá ổ.",
+    "text": "Chị phòng tầng hai lên nhận lại chùm chìa khóa hôm trước nhặt được, mừng suýt khóc vì khỏi phải gọi thợ phá ổ.",
     "trigger": { "type": "scheduled" },
     "conditions": [],
     "choices": [
@@ -1998,9 +1998,9 @@
   {
     "id": "chan-khoa-tu-mi",
     "title": "Sổ nợ gói mì của Chân",
-    "text": "Nhịn ăn hôm qua trong khi người khác có phần, Chân lôi bút đỏ ra ghi rõ từng gói mì còn lại kèm tên chủ sở hữu.",
+    "text": "Nhịn mấy hôm liền trong khi người khác có phần, Chân lôi bút đỏ ra ghi rõ từng gói mì còn lại kèm tên chủ sở hữu.",
     "trigger": { "type": "grudge", "weight": 1 },
-    "conditions": [{ "streak": "hungry", "who": "chan", "days": 1 }, { "var": "res.food", "op": ">=", "value": 1 }],
+    "conditions": [{ "streak": "hungry", "who": "chan", "days": 2 }, { "var": "res.food", "op": ">=", "value": 1 }],
     "choices": [
       {
         "id": "chia-lai-ngay",
@@ -2028,7 +2028,7 @@
             "text": "Chân lườm một cái nhưng cũng đóng sổ, bắt cả phòng ký giấy cam kết chia phần.",
             "effects": [
               { "type": "stat", "stat": "warmth", "target": "chan", "delta": -5 },
-              { "type": "progress", "delta": 5 },
+              { "type": "progress", "delta": 3 },
               { "type": "setFlag", "flag": "hoi-nhin-doi-noi-day", "value": true }
             ]
           },
@@ -2047,9 +2047,9 @@
   {
     "id": "nam-nhin-doi-code",
     "title": "Đặt tên biến toàn đồ ăn",
-    "text": "Hôm qua nhịn ăn, hôm nay Nam gõ bài mà bụng réo ầm ĩ. Mở file ra thấy tên biến toàn là phoBo, bunCha, comTam.",
+    "text": "Nhịn ăn mấy hôm, Nam gõ bài mà bụng réo ầm ĩ. Mở file ra thấy tên biến toàn là phoBo, bunCha, comTam.",
     "trigger": { "type": "grudge", "weight": 1 },
-    "conditions": [{ "streak": "hungry", "who": "nam", "days": 1 }],
+    "conditions": [{ "streak": "hungry", "who": "nam", "days": 2 }],
     "choices": [
       {
         "id": "nhuong-mi-cho-nam",
@@ -2062,7 +2062,7 @@
             "effects": [
               { "type": "resource", "resource": "food", "delta": -1 },
               { "type": "stat", "stat": "satiety", "target": "nam", "delta": 20 },
-              { "type": "progress", "delta": 10 }
+              { "type": "progress", "delta": 5 }
             ]
           }
         ]
@@ -2076,7 +2076,7 @@
             "weight": 1,
             "text": "Cả phòng đọc mà cười lăn, đỡ căng thẳng hẳn. Miễn code vẫn chạy đúng là được.",
             "effects": [
-              { "type": "progress", "delta": 5 },
+              { "type": "progress", "delta": 3 },
               { "type": "stat", "stat": "warmth", "target": "all", "delta": 5 }
             ]
           }
@@ -2087,9 +2087,9 @@
   {
     "id": "minh-phat-hien-keo",
     "title": "Kho báu đáy balô của Minh",
-    "text": "Nhịn đói hai hôm liền, Minh tuyệt vọng lật tung đáy balô cũ và reo ầm lên khi móc ra được hai gói lương khô từ kỳ quân sự.",
+    "text": "Nhịn đói mấy hôm liền, Minh tuyệt vọng lật tung đáy balô cũ và reo ầm lên khi móc ra được hai gói lương khô từ kỳ quân sự.",
     "trigger": { "type": "grudge", "weight": 1 },
-    "conditions": [{ "streak": "hungry", "who": "minh", "days": 2 }],
+    "conditions": [{ "streak": "hungry", "who": "minh", "days": 3 }],
     "choices": [
       {
         "id": "chia-deu-luong-kho",
@@ -2108,7 +2108,7 @@
       },
       {
         "id": "de-minh-an-het",
-        "text": "Để Minh ăn một gói bù hai hôm nhịn, gói kia cất kho",
+        "text": "Để Minh ăn một gói bù mấy hôm nhịn, gói kia cất kho",
         "conditions": [],
         "outcomes": [
           {
@@ -2127,9 +2127,9 @@
   {
     "id": "chan-bo-hoc-di-ngu",
     "title": "Chân tuyên bố đình công",
-    "text": "Cày đồ án hai ngày thông, mắt Chân díp lại. Chân trùm áo tuyên bố đình công, ai gọi cũng chỉ đáp bằng tiếng ngáy.",
+    "text": "Cày đồ án mấy ngày thông, mắt Chân díp lại. Chân trùm áo tuyên bố đình công, ai gọi cũng chỉ đáp bằng tiếng ngáy.",
     "trigger": { "type": "grudge", "weight": 1 },
-    "conditions": [{ "streak": "work", "who": "chan", "days": 2 }],
+    "conditions": [{ "streak": "work", "who": "chan", "days": 3 }],
     "choices": [
       {
         "id": "pha-nuoc-cho-chan",
@@ -2142,7 +2142,7 @@
             "effects": [
               { "type": "resource", "resource": "water", "delta": -1 },
               { "type": "stat", "stat": "hydration", "target": "chan", "delta": 15 },
-              { "type": "progress", "delta": 10 },
+              { "type": "progress", "delta": 5 },
               { "type": "setFlag", "flag": "chay-kpi-qua-da", "value": true }
             ]
           }
@@ -2168,9 +2168,9 @@
   {
     "id": "minh-lam-slide-meme",
     "title": "Slide thuyết trình toàn ảnh chế",
-    "text": "Minh cày đồ án hai hôm liền đến lú, tự ý nhét nguyên dàn ảnh chế vào slide thuyết trình cho đỡ buồn ngủ.",
+    "text": "Minh cày đồ án mấy hôm liền đến lú, tự ý nhét nguyên dàn ảnh chế vào slide thuyết trình cho đỡ buồn ngủ.",
     "trigger": { "type": "grudge", "weight": 1 },
-    "conditions": [{ "streak": "work", "who": "minh", "days": 2 }, { "hasItem": "laptop" }],
+    "conditions": [{ "streak": "work", "who": "minh", "days": 3 }, { "hasItem": "laptop" }],
     "choices": [
       {
         "id": "sua-lai-cho-nghiem-tuc",
@@ -2182,7 +2182,7 @@
             "text": "Chỉnh lại gọn gàng sắc nét, tiện tay hoàn thiện luôn phần trình bày.",
             "effects": [
               { "type": "resource", "resource": "power", "delta": -1 },
-              { "type": "progress", "delta": 15 },
+              { "type": "progress", "delta": 8 },
               { "type": "setFlag", "flag": "chay-kpi-qua-da", "value": true }
             ]
           }
@@ -2197,7 +2197,7 @@
             "weight": 1,
             "text": "Cả phòng cười nghiêng ngả trước mấy tấm ảnh của Minh, tinh thần lên cao hẳn.",
             "effects": [
-              { "type": "progress", "delta": 5 },
+              { "type": "progress", "delta": 3 },
               { "type": "stat", "stat": "warmth", "target": "all", "delta": 10 }
             ]
           }
@@ -2208,9 +2208,9 @@
   {
     "id": "nam-hoc-thuoc-code",
     "title": "Nam nói mớ bằng câu lệnh",
-    "text": "Cày liên tục ba ngày, Nam ngồi thừ người rồi tự dưng lẩm bẩm đọc vanh vách cả đoạn báo cáo như máy đọc chữ.",
+    "text": "Cày liên tục mấy ngày, Nam ngồi thừ người rồi tự dưng lẩm bẩm đọc vanh vách cả đoạn báo cáo như máy đọc chữ.",
     "trigger": { "type": "grudge", "weight": 1 },
-    "conditions": [{ "streak": "work", "who": "nam", "days": 3 }],
+    "conditions": [{ "streak": "work", "who": "nam", "days": 4 }],
     "choices": [
       {
         "id": "ghi-am-lai-y-hay",
@@ -2221,7 +2221,7 @@
             "weight": 1,
             "text": "Không ngờ lúc nửa tỉnh nửa mơ Nam lại nghĩ ra đúng đoạn phân tích đang bí.",
             "effects": [
-              { "type": "progress", "delta": 15 },
+              { "type": "progress", "delta": 8 },
               { "type": "stat", "stat": "warmth", "target": "nam", "delta": -5 },
               { "type": "setFlag", "flag": "chay-kpi-qua-da", "value": true }
             ]
@@ -2248,9 +2248,9 @@
   {
     "id": "chan-lanh-lung-tinh-cong",
     "title": "Phiên tòa chia phần của Chân",
-    "text": "Nhịn ăn hai ngày liền, Chân ngồi xếp hàng mấy vỏ mì rỗng giữa phòng, nghiêm túc đề nghị họp kiểm điểm phân phối lương thực.",
+    "text": "Nhịn ăn mấy ngày liền, Chân ngồi xếp hàng mấy vỏ mì rỗng giữa phòng, nghiêm túc đề nghị họp kiểm điểm phân phối lương thực.",
     "trigger": { "type": "grudge", "weight": 1 },
-    "conditions": [{ "streak": "hungry", "who": "chan", "days": 2 }],
+    "conditions": [{ "streak": "hungry", "who": "chan", "days": 3 }],
     "choices": [
       {
         "id": "xin-loi-va-moi-nuoc",
@@ -2279,7 +2279,7 @@
             "text": "Chân ghi biên bản cẩn thận rồi mới chịu giải tán cuộc họp. Ai cũng thấy thấm thía.",
             "effects": [
               { "type": "stat", "stat": "warmth", "target": "chan", "delta": -5 },
-              { "type": "progress", "delta": 5 },
+              { "type": "progress", "delta": 3 },
               { "type": "setFlag", "flag": "hoi-nhin-doi-noi-day", "value": true }
             ]
           }
@@ -2438,7 +2438,7 @@
             "text": "Cười đã rồi đầu óc thông suốt lạ thường, ngồi vào bàn làm liền một mạch.",
             "effects": [
               { "type": "stat", "stat": "warmth", "target": "all", "delta": 15 },
-              { "type": "progress", "delta": 10 }
+              { "type": "progress", "delta": 5 }
             ]
           }
         ]
@@ -2477,7 +2477,7 @@
             "weight": 3,
             "text": "Tự dưng nghĩ thông đoạn thuật toán tắc hai hôm nay. Tiến độ tăng vọt.",
             "effects": [
-              { "type": "progress", "delta": 20 },
+              { "type": "progress", "delta": 10 },
               { "type": "setFlag", "flag": "qua-mon-nho-bua", "value": true }
             ]
           },
@@ -2485,7 +2485,7 @@
             "weight": 1,
             "text": "Code vẫn lỗi nhẹ nhưng tinh thần vững hẳn, sửa xong thêm một khúc.",
             "effects": [
-              { "type": "progress", "delta": 10 },
+              { "type": "progress", "delta": 5 },
               { "type": "stat", "stat": "warmth", "target": "all", "delta": 5 },
               { "type": "setFlag", "flag": "qua-mon-nho-bua", "value": true }
             ]
@@ -2559,7 +2559,7 @@
             "weight": 1,
             "text": "Thầy hướng dẫn thả tim và gửi thêm gợi ý chốt bài. Cả phòng vừa ấm vừa có tiến độ.",
             "effects": [
-              { "type": "progress", "delta": 15 },
+              { "type": "progress", "delta": 8 },
               { "type": "stat", "stat": "warmth", "target": "all", "delta": 10 }
             ]
           }
@@ -2614,7 +2614,7 @@
             "weight": 1,
             "text": "Nói chuyện với gấu một hồi tự dưng tìm ra lỗi sai ngớ ngẩn trong đồ án.",
             "effects": [
-              { "type": "progress", "delta": 15 },
+              { "type": "progress", "delta": 8 },
               { "type": "stat", "stat": "warmth", "target": "all", "delta": 10 }
             ]
           }
@@ -2684,7 +2684,7 @@
           {
             "weight": 1,
             "text": "Nhìn sơ đồ trực quan hẳn, cả phòng chạy tiến độ nhanh hơn trông thấy.",
-            "effects": [{ "type": "progress", "delta": 15 }]
+            "effects": [{ "type": "progress", "delta": 8 }]
           }
         ]
       }
@@ -2707,7 +2707,7 @@
             "text": "Mắt mở trừng trừng gõ như máy khâu, tiến độ tăng vọt mà không tốn thêm pin.",
             "effects": [
               { "type": "resource", "resource": "water", "delta": -1 },
-              { "type": "progress", "delta": 20 },
+              { "type": "progress", "delta": 10 },
               { "type": "stat", "stat": "warmth", "target": "all", "delta": 10 }
             ]
           }
@@ -2722,7 +2722,7 @@
             "weight": 1,
             "text": "Đắng nghét nhưng đầu óc sắc bén hẳn lên, xong thêm được một khúc bài.",
             "effects": [
-              { "type": "progress", "delta": 10 },
+              { "type": "progress", "delta": 5 },
               { "type": "stat", "stat": "hydration", "target": "all", "delta": -5 },
               { "type": "stat", "stat": "warmth", "target": "all", "delta": 5 }
             ]

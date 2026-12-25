@@ -33,7 +33,9 @@ h1:focus { outline: none; }
 .scene { display: block; width: 100%; height: auto; border: 4px solid var(--ink); border-radius: 6px; }
 
 .shelter { position: fixed; inset: 0; } .shelter > .scene { height: 100%; border: 0; border-radius: 0; }
-.dawn { position: absolute; inset: 0; display: grid; place-items: center; background: #0b0b12; font-size: 76px; pointer-events: none; animation: dawn 1.7s ease-in forwards; } @keyframes dawn { 45% { opacity: 1; } to { opacity: 0; } }
+.morning { position: absolute; left: 24px; top: 20px; width: min(430px, calc(100vw - 230px)); max-height: calc(100dvh - 48px); overflow: auto; padding: 12px 18px 14px; color: var(--ink); background: var(--paper); border: 3px solid var(--ink); border-radius: 6px 10px 5px 12px; box-shadow: 6px 6px 0 #0008; font-size: 19px; line-height: 1.25; }
+.shelter:has(> .notebook[open]) .morning { visibility: hidden; } .morning header { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin-bottom: 8px; } .morning h2 { margin: 0; font-size: 28px; } .morning p { margin: 6px 0 0; }
+.dawn { position: absolute; inset: 0; display: grid; place-items: center; background: #0b0b12; font-size: 76px; pointer-events: none; animation: dawn .9s ease-in forwards; } @keyframes dawn { 45% { opacity: 1; } to { opacity: 0; } }
 
 /* Cuốn sổ nhỏ ở góc phòng */
 .bookicon { position: absolute; right: 26px; bottom: 20px; width: 128px; height: 138px; padding: 0; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; background: var(--book) 50% 0 / 104px 112px no-repeat; border: 0; box-shadow: none; animation: nudge 4s infinite; }

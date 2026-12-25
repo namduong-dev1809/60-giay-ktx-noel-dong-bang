@@ -3,7 +3,7 @@ import { blocked, reachable } from "./scavengeSim.ts";
 import { RESOURCES, STATS, STREAKS } from "./types.ts";
 import type { Balance, Content, Room } from "./types.ts";
 
-export const CONTENT_FILES = ["items", "events", "endings", "balance", "room"] as const;
+export const CONTENT_FILES = ["items", "events", "endings", "balance", "room", "quiet"] as const;
 export type RawContent = Record<(typeof CONTENT_FILES)[number], unknown>;
 type Obj = Record<string, unknown>;
 
@@ -58,11 +58,13 @@ export function validateContent(raw: RawContent): { errors: string[]; warnings: 
   };
 
   // ----- Balance trước, vì các file khác cần giới hạn của nó -----
-  const b = obj(raw.balance, "balance", ["totalDays", "statMax", "progressMax", "scavenge", "characters", "decay", "rationGain", "heat", "work", "expedition", "grudgeChance", "effectLimits"]);
+  const b = obj(raw.balance, "balance", ["statMax", "progressMax", "scavenge", "characters", "decay", "rationGain", "heat", "work", "expedition", "cold", "quietChance", "eventCooldown", "submitFrom", "grudgeChance", "effectLimits"]);
   num(b.grudgeChance, "balance.grudgeChance", 0, 1);
-  const totalDays = int(b.totalDays, "balance.totalDays", 1);
+  num(b.quietChance, "balance.quietChance", 0, 1);
+  int(b.eventCooldown, "balance.eventCooldown", 1);
   const statMax = num(b.statMax, "balance.statMax", 1);
   const progressMax = num(b.progressMax, "balance.progressMax", 1);
+  num(b.submitFrom, "balance.submitFrom", 0, progressMax);
   const numbers = (v: unknown, at: string, keys: readonly string[], min = 0): void => {
     const o = obj(v, at, [...keys]);
     for (const k of keys) num(o[k], `${at}.${k}`, min);
@@ -78,6 +80,9 @@ export function validateContent(raw: RawContent): { errors: string[]; warnings: 
   numbers(b.decay, "balance.decay", STATS);
   numbers(b.rationGain, "balance.rationGain", ["food", "water"]);
   numbers(b.heat, "balance.heat", ["powerCost", "warmthGain"]);
+  const cold = obj(b.cold, "balance.cold", ["everyDays", "max"]);
+  int(cold.everyDays, "balance.cold.everyDays", 1);
+  num(cold.max, "balance.cold.max", 0);
   numbers(b.effectLimits, "balance.effectLimits", ["resource", "stat", "progress"]);
   const limits = (b.effectLimits ?? {}) as Balance["effectLimits"];
 
@@ -120,13 +125,13 @@ export function validateContent(raw: RawContent): { errors: string[]; warnings: 
     else if ("streak" in o) {
       oneOf(o.streak, STREAKS, `${at}.streak`);
       ref(o.who, charIds, "nhân vật", `${at}.who`);
-      int(o.days, `${at}.days`, 1, totalDays - 1);
+      int(o.days, `${at}.days`, 1);
     } else if ("not" in o) condition(o.not, `${at}.not`, !negated);
     else if ("any" in o) list(o.any, `${at}.any`, 1).forEach((x, i) => condition(x, `${at}.any[${i}]`, negated));
     else {
       oneOf(o.var, VARS, `${at}.var`);
       oneOf(o.op, OPS, `${at}.op`);
-      const max = o.var === "day" ? totalDays : o.var === "aliveCount" ? charIds.size : o.var === "progress" ? progressMax : String(o.var).startsWith("min.") ? statMax : Infinity;
+      const max = o.var === "aliveCount" ? charIds.size : o.var === "progress" ? progressMax : String(o.var).startsWith("min.") ? statMax : Infinity;
       num(o.value, `${at}.value`, 0, max);
     }
   };
@@ -173,7 +178,7 @@ export function validateContent(raw: RawContent): { errors: string[]; warnings: 
       if (o.value === true) flagsSet.set(flag, at);
     } else {
       ref(o.event, eventIds, "event", `${at}.event`);
-      int(o.inDays, `${at}.inDays`, 1, totalDays - 1);
+      int(o.inDays, `${at}.inDays`, 1);
       const key = from ?? "";
       chains.set(key, [...(chains.get(key) ?? []), String(o.event)]);
     }
@@ -252,18 +257,38 @@ export function validateContent(raw: RawContent): { errors: string[]; warnings: 
   }
 
   // ----- Expedition -----
-  const ex = obj(b.expedition, "balance.expedition", ["maxPerDay", "warmthCost", "outcomes"]);
-  int(ex.maxPerDay, "balance.expedition.maxPerDay", 0);
+  const ex = obj(b.expedition, "balance.expedition", ["maxAway", "warmthCost", "days", "roadDecay", "roadFloor", "loot", "outcomes"]);
+  int(ex.maxAway, "balance.expedition.maxAway", 0);
+  const trip = obj(ex.days, "balance.expedition.days", ["min", "max"]);
+  int(trip.max, "balance.expedition.days.max", int(trip.min, "balance.expedition.days.min", 1));
+  num(ex.roadDecay, "balance.expedition.roadDecay", 0);
+  num(ex.roadFloor, "balance.expedition.roadFloor", 1, statMax); // 0 thì có người gục giữa đường
+  const loot = obj(ex.loot, "balance.expedition.loot", ["perDay", "weights", "fadeFrom", "fadePerDay", "min"]);
+  for (const k of ["perDay", "fadeFrom", "fadePerDay"]) num(loot[k], `balance.expedition.loot.${k}`, 0);
+  num(loot.min, "balance.expedition.loot.min", 0, 1);
+  numbers(loot.weights, "balance.expedition.loot.weights", RESOURCES);
   num(ex.warmthCost, "balance.expedition.warmthCost", 0);
   let freeOutcome = false;
   for (const [i, v] of list(ex.outcomes, "balance.expedition.outcomes", 1).entries()) {
     const at = `balance.expedition.outcomes[${i}]`;
-    const o = obj(v, at, ["weight", "conditions", "text", "effects"]);
+    const o = obj(v, at, ["weight", "conditions", "text", "effects", "noLoot"]);
+    if ("noLoot" in o && o.noLoot !== true) fail(`${at}.noLoot`, "chỉ nhận true");
     if (conditions(o.conditions, `${at}.conditions`) === 0) freeOutcome = true;
     outcome(o, at, null);
     mentions(o.text, `${at}.text`, o.conditions);
   }
   if (!freeOutcome) fail("balance.expedition.outcomes", "cần ít nhất một kết quả có conditions rỗng");
+
+  // ----- Ngày yên bình -----
+  let freeLine = false;
+  for (const [i, v] of list(raw.quiet, "quiet", 1).entries()) {
+    const at = `quiet[${i}]`;
+    const o = obj(v, at, ["text", "conditions"]);
+    str(o.text, `${at}.text`);
+    if (o.conditions === undefined || conditions(o.conditions, `${at}.conditions`) === 0) freeLine = true;
+    mentions(o.text, `${at}.text`, o.conditions);
+  }
+  if (!freeLine) fail("quiet", "cần ít nhất một câu không có conditions");
 
   // ----- Endings -----
   const endings = list(raw.endings, "endings", 1).map((v, i) => {
