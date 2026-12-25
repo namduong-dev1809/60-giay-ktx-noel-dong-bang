@@ -63,10 +63,24 @@ function fit(cv: HTMLCanvasElement, ctx: CanvasRenderingContext2D, draw: (v: Vie
 
 // ---------- Bố cục: ba chỗ ngồi so le, dùng lần lượt theo thứ tự nhân vật ----------
 
+/** Bóng trên sàn: vệt mềm ngả ra xa ngọn nến, cộng một vệt đậm sát đáy để đồ không bị lơ lửng. (x, y) là giữa đáy. */
+function floorShadow(ctx: CanvasRenderingContext2D, x: number, y: number, rx: number, ry = rx * 0.24): void {
+  const dx = x - CANDLE[0], dy = (y - CANDLE[1]) * 2; // sàn bị nhìn xiên nên chiều sâu bẹt lại
+  const far = Math.hypot(dx, dy) || 1;
+  const ux = dx / far, uy = dy / far / 2;
+  for (const [push, grow, a] of [[0.62, 1.12, 0.2], [0.32, 1.06, 0.24], [0.04, 0.98, 0.5]] as const) {
+    ctx.fillStyle = `rgba(14,9,12,${a})`;
+    ctx.beginPath();
+    ctx.ellipse(x + ux * rx * push, y + uy * rx * push, rx * grow, ry * grow, 0, 0, 7);
+    ctx.fill();
+  }
+}
+
 interface Seat {
   x: number;
   y: number; // mặt sàn chỗ ngồi
   head: Pt; // tính từ (x, y)
+  foot: [dx: number, dy: number, rx: number, ry: number]; // vùng chạm sàn, để đổ bóng
   draw: (a: Actor) => void;
 }
 interface Actor {
@@ -81,9 +95,9 @@ interface Actor {
   head: (x: number, y: number, tilt: number, scale: number) => void;
 }
 const SEATS: Seat[] = [
-  { x: 206, y: 500, head: [14, -176], draw: hunched },
-  { x: 418, y: 562, head: [-12, -82], draw: cocoon },
-  { x: 690, y: 506, head: [4, -158], draw: leaning },
+  { x: 206, y: 500, head: [14, -176], foot: [0, 3, 62, 13], draw: hunched },
+  { x: 418, y: 562, head: [-12, -82], foot: [2, 12, 98, 15], draw: cocoon },
+  { x: 690, y: 506, head: [4, -158], foot: [-42, 8, 98, 13], draw: leaning },
 ];
 const DEPTH = [2, 0, 1]; // vẽ người ngồi xa trước
 
@@ -113,6 +127,10 @@ function paint(ctx: CanvasRenderingContext2D, c: Content, s: GameState, t: numbe
   drawTools(ctx, tools);
   wallShadows(ctx, people.filter((q) => !q.x.collapsed && !q.x.away).map((q) => q.seat), t);
   people.sort((a, b) => DEPTH.indexOf(a.i % 3) - DEPTH.indexOf(b.i % 3));
+  for (const { x, seat, shift } of people) {
+    const [dx, dy, rx, ry] = x.collapsed || x.away ? [0, 0, 42, 6] : seat.foot;
+    floorShadow(ctx, seat.x + shift + dx, seat.y + dy, rx, ry);
+  }
   for (const q of people) {
     ctx.save();
     ctx.translate(q.seat.x + q.shift, q.seat.y);
@@ -217,15 +235,23 @@ function drawRoom(p: Pen): void {
   for (const y of [148, 268]) p.shape(rect(2, y, 68, 100), { fill: "#665443", line: 2 });
   p.shape(oval(76, 272, 4.5), { fill: "#a08b4a", line: 2 });
   p.shape(curve([[-22, 404], [-6, 390], [40, 394], [88, 389], [100, 402], [50, 411], [-4, 412]]), { fill: "#7f6a6a", line: 2.6 });
-  p.line([[-112, 500], [-72, 262]], 5.5, INK);
-  p.line([[-112, 500], [-72, 262]], 2.6, "#94704a");
-  p.shape([[-122, 486], [-100, 490], [-94, 536], [-140, 528]], { fill: "#a08b4a", line: 2.8 });
-  for (const x of [-126, -116, -107]) p.line([[x + 6, 498], [x, 526]], 1.4);
+  p.shape([[-142, 494], [-103, 266], [-99, 268], [-130, 494]], { fill: "rgba(14,9,12,.34)", line: 0 }); // bóng trên tường, chụm vào chỗ cán chạm tường
+  floorShadow(c, -118, 529, 25, 6);
+  p.line([[-118, 494], [-100, 266]], 5.5, INK);
+  p.line([[-118, 494], [-100, 266]], 2.6, "#94704a");
+  p.shape([[-130, 484], [-107, 485], [-95, 529], [-141, 529]], { fill: "#a08b4a", line: 2.8 });
+  p.line([[-131, 492], [-106, 493]], 2, "#7d1f18");
+  for (const x of [-129, -118, -107]) p.line([[-118 + (x + 118) * 0.5, 497], [x, 525]], 1.4);
   // Cầu dao đã sập, quạt máy nằm im
   p.shape([[668, 104], [724, 106], [723, 184], [667, 181]], { fill: "#7d807c", line: 3 });
   p.shape(rect(684, 122, 24, 40), { fill: "#3a3a3a", line: 2 });
   p.shape(rect(689, 142, 14, 17), { fill: "#9c2f27", line: 1.8 });
   p.line(curve([[696, 104], [692, 60], [702, 24]], true), 2.6);
+  // Quạt đứng trong góc, để cuốn sổ và nhãn ở góc màn hình không đè lên
+  c.save();
+  c.translate(766 - 846 * 0.8, 438 - 552 * 0.8);
+  c.scale(0.8, 0.8);
+  floorShadow(c, 846, 558, 42, 11);
   p.line([[846, 548], [846, 420]], 9, INK);
   p.line([[846, 548], [846, 420]], 5, "#7e8a8c");
   p.shape(oval(846, 552, 40, 11), { fill: "#5f6d70", line: 3 });
@@ -233,25 +259,36 @@ function drawRoom(p: Pen): void {
   for (const a of [0.3, 2.4, 4.5]) p.shape(oval(846 + Math.cos(a) * 17, 388 + Math.sin(a) * 19, 13, 14), { fill: "#7e9195", line: 1.8 });
   for (const k of [0.4, 0.72]) p.shape(oval(846, 388, 42 * k, 46 * k), { line: 1.2 });
   p.shape(oval(846, 388, 7), { fill: "#9aa5a2", line: 2 });
-  // Ba lô, đàn guitar
+  c.restore();
+  // Ba lô, đàn guitar tựa tường: bóng trên tường ngả ra xa nến, bóng sàn sát đáy
+  const wallShade = "rgba(14,9,12,.26)";
+  p.shape(curve([[80, 398], [76, 372], [92, 352], [90, 332], [98, 226], [110, 222], [112, 330], [128, 368], [132, 398]]), { fill: wallShade, line: 0 });
+  p.shape(curve([[500, 398], [492, 366], [508, 340], [540, 332], [566, 344], [574, 398]]), { fill: wallShade, line: 0 });
+  floorShadow(c, 122, 422, 27, 6);
   p.shape(curve([[104, 420], [92, 396], [100, 372], [112, 360], [108, 344], [122, 334], [136, 346], [132, 362], [146, 376], [150, 402], [136, 424]]), { fill: "#7a5230", line: 3 });
   p.shape(oval(122, 388, 10), { fill: "#2a1d18", line: 2 });
   p.line([[122, 340], [112, 246]], 8);
   p.line([[122, 340], [112, 248]], 3.4, "#94704a");
   p.shape([[104, 226], [118, 224], [118, 248], [107, 250]], { fill: "#5a3a22", line: 2.4 });
   p.line([[121, 400], [113, 246]], 0.9, "#d8cba4");
+  floorShadow(c, 510, 440, 39, 8);
+  c.save();
+  c.translate(0, 16);
   p.shape(curve([[478, 420], [470, 380], [482, 346], [512, 338], [540, 350], [548, 386], [540, 422], [508, 428]]), { fill: "#4d5a46", line: 3.2 });
   p.shape(curve([[486, 414], [486, 388], [510, 382], [532, 390], [532, 416]]), { fill: "#5d6b53", line: 2.4 });
   p.line(curve([[498, 342], [510, 326], [524, 342]], true), 4);
+  c.restore();
   // Thùng carton đổ, chỗ mì tràn ra
   c.save();
   c.translate(-60, 0);
+  p.shape(curve([[-34, 520], [-30, 480], [40, 520], [98, 508], [92, 528], [22, 556], [-22, 546]]), { fill: "rgba(14,9,12,.5)", line: 0 });
   p.shape([[-22, 476], [58, 452], [92, 474], [88, 520], [20, 544], [-18, 530]], { fill: "#9a7748", line: 3.2 });
   p.shape([[58, 452], [92, 474], [88, 520], [52, 500]], { fill: "#3a2a1c", line: 2.6 });
   p.shape([[92, 474], [116, 462], [114, 500], [88, 520]], { fill: "#ad8855", line: 2.6 });
   p.line([[4, 492], [40, 480]], 1.6);
   c.restore();
   // Nệm mỏng xô lệch, gối
+  p.shape(curve([[296, 566], [330, 540], [500, 534], [572, 552], [560, 592], [400, 603], [306, 595]]), { fill: "rgba(14,9,12,.42)", line: 0 });
   p.shape(curve([[300, 560], [330, 534], [500, 526], [560, 548], [548, 582], [400, 596], [312, 588]]), { fill: "#84795f", line: 3 });
   p.line(curve([[330, 578], [420, 570], [530, 572]], true), 1.4);
   // Giấy tờ, tô mì ăn dở, dép, sách
@@ -264,10 +301,13 @@ function drawRoom(p: Pen): void {
   sheet(296, 422, -0.6);
   sheet(560, 430, 0.8);
   sheet(118, 556, -0.4);
+  floorShadow(c, 375, 446, 17, 4);
   p.shape(curve([[352, 428], [396, 426], [388, 446], [362, 447]]), { fill: "#9c948a", line: 2.6 });
   p.shape(oval(374, 428, 22, 6), { fill: "#6d4a34", line: 2.4 });
   p.line([[378, 428], [408, 404]], 2.4);
   p.line([[384, 428], [412, 410]], 2.4);
+  floorShadow(c, 793, 552, 17, 6);
+  floorShadow(c, 807, 568, 17, 6);
   p.shape(oval(792, 548, 17, 7), { fill: "#4f5a66", line: 2.4 });
   p.shape(oval(806, 564, 17, 7), { fill: "#4f5a66", line: 2.4 });
 }
@@ -308,8 +348,16 @@ function prop(ctx: CanvasRenderingContext2D, it: Item, x: number, y: number, tur
   ctx.save();
   ctx.translate(x, y);
   if (onFloor) {
-    ctx.fillStyle = "rgba(16,10,12,.45)";
-    ctx.beginPath(); ctx.ellipse(4, 15 * scale, 19 * scale, 6 * scale, 0, 0, 7); ctx.fill();
+    ctx.translate(-x, -y);
+    floorShadow(ctx, x, y + 16 * scale, 15 * scale, 5 * scale);
+    ctx.translate(x, y);
+  } else {
+    // Bóng lên tường của đồ treo. shadowOffset tính bằng pixel thật nên phải nhân tỉ lệ canvas.
+    const k = ctx.getTransform().a;
+    ctx.shadowColor = "rgba(14,9,12,.5)";
+    ctx.shadowBlur = 5 * k;
+    ctx.shadowOffsetX = Math.max(-1, Math.min(1, (x - CANDLE[0]) / 200)) * 11 * k;
+    ctx.shadowOffsetY = -7 * k; // nến ở dưới thấp nên bóng hắt lên
   }
   ctx.rotate(turn);
   ctx.scale(scale, scale);
@@ -354,10 +402,25 @@ function placeTools(c: Content, s: GameState, worn: Set<string>): Placed[] {
   });
 }
 
+/** Đinh mũ to và vòng dây treo. Áo mưa nặng nên có cả thanh gỗ với móc sắt. */
+function drawHook(p: Pen, q: Placed): void {
+  const x = q.x + Math.sin(q.turn) * 18 * q.scale, top = q.y - 18 * q.scale;
+  if (q.scale > 2) {
+    p.shape(rect(x - 34, top - 25, 68, 14), { fill: "#8a5f38", line: 2.8 });
+    for (const k of [-26, 26]) p.shape(oval(x + k, top - 18, 2), { fill: "#d8cba4", line: 1.2 });
+    p.line(curve([[x, top - 18], [x, top - 3], [x + 5, top + 3], [x + 10, top - 3]], true), 6);
+    p.line(curve([[x, top - 18], [x, top - 3], [x + 5, top + 3], [x + 10, top - 3]], true), 2.6, "#c3cbcb");
+    p.line(curve([[x - 7, top + 5], [x + 2, top - 3], [x + 9, top + 5]], true), 2.6, "#dfa51f");
+    return;
+  }
+  p.line([[x - 6, top + 5], [x, top - 6], [x + 6, top + 5]], 2);
+  p.shape(oval(x, top - 7, 3.6), { fill: "#c3cbcb", line: 2 });
+}
+
 function drawTools(ctx: CanvasRenderingContext2D, tools: Placed[]): void {
   for (const q of [...tools].sort((a, b) => a.y - b.y)) {
-    if (q.wall) new Pen(ctx, 4).line([[q.x, q.y - 22 * q.scale], [q.x, q.y - 18 * q.scale]], 5); // đinh treo
     prop(ctx, q.it, q.x, q.y, q.turn, q.scale, !q.wall);
+    if (q.wall) drawHook(new Pen(ctx, 4), q);
   }
 }
 
@@ -579,8 +642,9 @@ const flicker = (t: number) => Math.sin(t * 7.3) * 0.5 + Math.sin(t * 13.1 + 1) 
 /** Bóng người đổ lên tường, to ra và lay theo ngọn nến. */
 function wallShadows(ctx: CanvasRenderingContext2D, seats: Seat[], t: number): void {
   ctx.save();
+  // Cắt theo ba mặt tường để bóng gãy sang tường bên chứ không tràn xuống sàn
   ctx.beginPath();
-  ctx.rect(WALL.l, 0, WALL.r - WALL.l, WALL.floor);
+  for (const [x, y] of [[LEFT, 0], [LEFT + WORLD, 0], [LEFT + WORLD, H], [WALL.r + 192, H], [WALL.r, WALL.floor], [WALL.l, WALL.floor], [WALL.l - 192, H], [LEFT, H]] as const) ctx.lineTo(x, y);
   ctx.clip();
   const blob = (x: number, y: number, rx: number, ry: number) => {
     ctx.save();
@@ -595,10 +659,11 @@ function wallShadows(ctx: CanvasRenderingContext2D, seats: Seat[], t: number): v
   };
   for (const s of seats) {
     const hx = s.x + s.head[0], hy = s.y + s.head[1];
-    const x = hx + (hx - CANDLE[0]) * 0.28 + flicker(t) * 3;
-    const y = hy - 34 + flicker(t + 1) * 2;
-    blob(x, y, 78, 88);
-    blob(x, y + 150, 124, 150);
+    // Tia sáng từ nến qua đầu rồi tới tường: bóng lệch ra xa nến và cao hơn đầu
+    const x = hx + (hx - CANDLE[0]) * 0.3 + flicker(t) * 3;
+    const y = hy + (hy - CANDLE[1]) * 0.26 + flicker(t + 1) * 2;
+    blob(x, y, 74, 84);
+    blob((x + s.x) / 2 + (hx - CANDLE[0]) * 0.12, y + 150, 122, 150);
   }
   ctx.restore();
 }
@@ -606,6 +671,9 @@ function wallShadows(ctx: CanvasRenderingContext2D, seats: Seat[], t: number): v
 function drawCandle(ctx: CanvasRenderingContext2D, t: number): void {
   const [x, y] = CANDLE;
   const p = new Pen(ctx, 60 + (Math.floor(t * 5) % 3));
+  // Chồng sách ở ngay dưới nến nên bóng đọng đều quanh đáy
+  ctx.fillStyle = "rgba(14,9,12,.55)";
+  ctx.beginPath(); ctx.ellipse(x, y + 57, 40, 8, 0, 0, 7); ctx.fill();
   p.shape([[x - 32, y + 44], [x + 30, y + 41], [x + 32, y + 54], [x - 30, y + 58]], { fill: "#5c6b6a", line: 2.8 });
   p.shape([[x - 26, y + 31], [x + 33, y + 33], [x + 31, y + 43], [x - 27, y + 45]], { fill: "#7d4038", line: 2.8 });
   p.shape(oval(x, y + 30, 19, 6), { fill: "#8d7340", line: 2.6 });

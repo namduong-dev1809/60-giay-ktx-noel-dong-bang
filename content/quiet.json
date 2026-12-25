@@ -9,7 +9,7 @@
   { "text": "Cãi nhau nửa tiếng xem hôm nay thứ mấy, không ai thắng." },
   { "text": "Một ngày yên. Áo quần phơi trong phòng vẫn ẩm y nguyên." },
   { "text": "Ngủ trưa một giấc dài, dậy không biết là sáng hay chiều." },
-  { "text": "Nghe dưới nhà bác chủ trọ hát cải lương một mình." },
+  { "text": "Nghe dưới chốt bác bảo vệ KTX hát cải lương một mình." },
   { "text": "Ngắm vệt ẩm mốc trên tường cả buổi, càng nhìn càng giống con vịt." },
   { "text": "Điện thoại vạch sóng hiện lên rồi mất, chưa kịp gửi tin nào." },
   { "text": "Minh kể lại đúng câu chuyện hôm trước, thêm hai con ma.", "conditions": [{ "alive": "minh" }] },
@@ -21,7 +21,7 @@
   { "text": "Không ai nhắc tới chữ bao giờ có điện nữa.", "conditions": [{ "var": "day", "op": ">=", "value": 40 }] },
   { "text": "Gió lùa qua khe cửa rít từng hồi như tiếng sáo lạc tông. Cả phòng im thin thít nghe trời thở." },
   { "text": "Định mở tủ lạnh lấy đá theo phản xạ, mở ra chỉ thấy bóng tối nhìn ngược lại mình." },
-  { "text": "Xóm trọ hôm nay im ắng lạ thường, chỉ nghe tiếng mái tôn kêu cọt kẹt mỗi khi gió đổi chiều." },
+  { "text": "Khu KTX hôm nay im ắng lạ thường, chỉ nghe tiếng mái tôn kêu cọt kẹt mỗi khi gió đổi chiều." },
   { "text": "Cả buổi ngồi phân biệt mùi ẩm mốc của tường với mùi tất chưa khô. Hai mùi đã hòa làm một." },
   { "text": "Ngoài sân có tiếng rao bánh giò vọng tới rồi tắt lịm trong mưa. Không ai đủ can đảm xuống mở cổng." },
   { "text": "Thử chơi trò nhìn trần nhà không chớp mắt để quên lạnh. Chưa tới một phút đã chảy nước mắt ròng ròng." },
@@ -37,10 +37,10 @@
   { "text": "Chân ngồi gấp lại từng túi nilon cũ cho thật phẳng, bảo giữ đó biết đâu mai cần tới.", "conditions": [{ "alive": "chan" }] },
   { "text": "Minh nằm đọc to danh sách mười món muốn ăn ngay khi bão tan, đọc tới món thứ tư thì bụng kêu ầm ĩ.", "conditions": [{ "alive": "minh" }] },
   { "text": "Nam chép tay vài dòng công thức ra mặt sau tờ lịch cũ vì sợ lúc mở máy lại quên mất.", "conditions": [{ "alive": "nam" }] },
-  { "text": "Chăn bông giờ đã mang đủ mùi nến, mùi mì gói và mùi phòng trọ mùa đông. Không ai muốn rời nó nửa bước.", "conditions": [{ "hasItem": "chan-bong" }] },
+  { "text": "Chăn bông giờ đã mang đủ mùi nến, mùi mì gói và mùi phòng KTX mùa đông. Không ai muốn rời nó nửa bước.", "conditions": [{ "hasItem": "chan-bong" }] },
   { "text": "Bão lạnh kéo dài hết tuần này sang tuần khác, ai cũng thuộc lòng vị trí từng viên gạch bị kênh trong phòng mà không cần đèn.", "conditions": [{ "var": "day", "op": ">=", "value": 20 }] },
   { "text": "Xé thêm một tờ lịch treo tường. Chẳng ai buồn đọc xem hôm nay thứ mấy nữa.", "conditions": [{ "var": "day", "op": ">=", "value": 30 }] },
   { "text": "Áo khoác mặc liền mấy tuần đã dựng đứng được trên sàn. Cả phòng coi đó là nội thất cố định.", "conditions": [{ "var": "day", "op": ">=", "value": 35 }] },
   { "text": "Sống bằng ánh nến lâu tới mức mắt ai cũng nhìn rõ trong bóng tối như mèo hoang.", "conditions": [{ "var": "day", "op": ">=", "value": 50 }] },
-  { "text": "Mấy vạch đếm ngày đã kín cả một góc. Nhìn lại mà thấy phòng trọ này trụ được tới đây đúng là kỳ tích.", "conditions": [{ "var": "day", "op": ">=", "value": 65 }] }
+  { "text": "Mấy vạch đếm ngày đã kín cả một góc. Nhìn lại mà thấy phòng KTX này trụ được tới đây đúng là kỳ tích.", "conditions": [{ "var": "day", "op": ">=", "value": 65 }] }
 ]

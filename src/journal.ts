@@ -19,11 +19,11 @@ export function runJournal(root: HTMLElement, c: Content, start: GameState, onEn
   let plan = suggestPlan(s, c);
   const b = c.balance;
   let tab: Tab = "log";
-  let news = s.journal.slice(-2); // chuyện đêm qua, hiện ngay trong phòng để khỏi phải mở sổ; chơi tiếp thì nhắc lại hai mục cuối
+  let news = s.day > 1 ? s.journal.slice(-1) : []; // ngày 1 đã mở sẵn trang Nhật ký. Chuyện đêm qua, hiện ngay trong phòng để khỏi phải mở sổ; chơi tiếp thì nhắc lại mục cuối
   let sure = false; // đã bấm nộp bài dở một lần
   // <dialog> lo sẵn Esc để đóng, giữ focus trong sổ và lớp nền tối.
   const book = el("dialog", { class: "notebook", "aria-labelledby": "journal-title", close: () => (sfx.page(), remind()), click: (e) => e.target === book && book.close() }) as HTMLDialogElement;
-  const icon = el("button", { type: "button", class: "bookicon", click: open });
+  const icon = el("button", { type: "button", class: "bookicon", click: () => open() });
   const morning = el("section", { class: "morning", "aria-label": "Sáng nay" });
   const shelter = el("div", { class: "shelter" }, sceneView(c, () => s), morning, icon, book);
   root.replaceChildren(shelter);
@@ -37,8 +37,8 @@ export function runJournal(root: HTMLElement, c: Content, start: GameState, onEn
     if (!e.repeat) open();
   });
 
-  function open(): void {
-    tab = s.currentEvent ? "event" : "plan";
+  function open(at?: Tab): void {
+    tab = at ?? (s.currentEvent ? "event" : "plan");
     sure = false;
     sfx.page();
     render();
@@ -61,7 +61,7 @@ export function runJournal(root: HTMLElement, c: Content, start: GameState, onEn
   function greet(): void {
     const again = (e: Event) => (e as KeyboardEvent).repeat && e.preventDefault(); // giữ phím Enter không được lướt qua nhiều ngày
     const button = (text: string, click: () => void) => el("button", { type: "button", class: "primary", click, keydown: again }, text);
-    const buttons = s.currentEvent ? [button("Xem có chuyện gì", open)] : risky() ? [button("Mở sổ chia đồ", open)] : [button("Qua ngày", pass)];
+    const buttons = s.currentEvent ? [button("Xem có chuyện gì", () => open())] : risky() ? [button("Mở sổ chia đồ", () => open())] : [button("Qua ngày", pass)];
     if (!s.currentEvent && s.progress >= b.progressMax) buttons.push(button("Nộp bài", hand));
     morning.replaceChildren(
       el("header", {}, el("h2", {}, `Ngày ${s.day}`), ...buttons), // nút nằm trên cùng để không nhảy chỗ khi chữ dài ngắn khác nhau
@@ -171,7 +171,7 @@ export function runJournal(root: HTMLElement, c: Content, start: GameState, onEn
     const ch = b.characters.find((y) => y.id === x.id)!;
     return el("fieldset", { class: "person", style: `--shirt:${ch.color}` },
       el("legend", {}, ch.name),
-      x.collapsed ? el("p", {}, "Đang ở trạm y tế.") : x.away ? el("p", {}, "Đang ra ngoài kiếm đồ, chưa biết hôm nào về.") : el("div", { class: "bars" }, ...(Object.keys(STAT) as StatId[]).map((k) => bar(STAT[k], x.stats[k], b.statMax))),
+      x.collapsed ? el("p", {}, "Đang ở trạm y tế.") : x.away ? el("p", {}, "Đang ở ngoài, chưa biết hôm nào về.") : el("div", { class: "bars" }, ...(Object.keys(STAT) as StatId[]).map((k) => bar(STAT[k], x.stats[k], b.statMax))),
       ...controls,
     );
   }
@@ -185,7 +185,8 @@ export function runJournal(root: HTMLElement, c: Content, start: GameState, onEn
   function eventView(): HTMLElement[] {
     const ev = c.events.find((e) => e.id === s.currentEvent);
     if (!ev) {
-      const today = s.journal.filter((j) => j.day === s.day).map((j) => el("p", { class: "story" }, j.text));
+      // Mục 0 là lời mở đầu, đã có ở trang Nhật ký.
+      const today = s.journal.filter((j, i) => i > 0 && j.day === s.day).map((j) => el("p", { class: "story" }, j.text));
       return [
         el("h2", {}, today.length ? "Chuyện hôm nay" : "Hôm nay yên ắng"),
         ...(today.length ? today : [el("p", { class: "story" }, "Không có chuyện gì xảy ra.")]),
@@ -244,9 +245,11 @@ export function runJournal(root: HTMLElement, c: Content, start: GameState, onEn
   }
 
   remind();
+  if (s.day === 1) open("log");
 }
 
+/** Ngày mới nhất nằm trên, chuyện trong cùng một ngày xếp theo thứ tự xảy ra. */
 export function journalLog(s: GameState): HTMLElement {
   if (!s.journal.length) return el("p", { class: "note" }, "Chưa có gì để ghi.");
-  return el("ol", { class: "log", tabindex: "0" }, ...[...s.journal].reverse().map((j) => el("li", {}, el("b", {}, s.phase !== "ended" && j.day === s.day ? "Hôm nay. " : `Ngày ${j.day}. `), j.text)));
+  return el("ol", { class: "log", tabindex: "0" }, ...[...s.journal].sort((x, y) => y.day - x.day).map((j) => el("li", {}, el("b", {}, s.phase !== "ended" && j.day === s.day ? "Hôm nay. " : `Ngày ${j.day}. `), j.text)));
 }

@@ -20,6 +20,25 @@ export function moveSlide(room: Room, from: Point, dx: number, dy: number, hit: 
   return p;
 }
 
+export const isWall = (o: { label: string }): boolean => o.label.normalize().startsWith("Vách");
+
+/** Từ a nhìn thấy b, không bị vách nào chắn giữa. Đồ nội thất thấp nên không chắn. */
+export function sees(room: Room, a: Point, b: Point): boolean {
+  return !room.obstacles.some((r) => {
+    if (!isWall(r)) return false;
+    let from = 0, to = 1; // đoạn của a→b nằm trong vách
+    for (const [p, d, lo, hi] of [[a.x, b.x - a.x, r.x, r.x + r.w], [a.y, b.y - a.y, r.y, r.y + r.h]] as const) {
+      if (d === 0) {
+        if (p <= lo || p >= hi) return false;
+        continue;
+      }
+      from = Math.max(from, Math.min((lo - p) / d, (hi - p) / d));
+      to = Math.min(to, Math.max((lo - p) / d, (hi - p) / d));
+    }
+    return from < to;
+  });
+}
+
 /** Các điểm trên lưới mà chân nhân vật đi tới được từ vị trí xuất phát. */
 export function reachable(room: Room, hit: Size, grid = 8): Point[] {
   if (blocked(room, room.start, hit)) return [];
@@ -61,15 +80,20 @@ export function newScavenge(c: Content, seed: number): Scavenge {
   // Đồ lạ bốc sau cùng để cùng seed thì đồ thường vẫn nằm chỗ cũ.
   const odd = shuffle(c.items.filter(isOddity)).slice(0, c.balance.scavenge.oddities);
   const ids = [...c.items.filter((it) => !isOddity(it)), ...odd].flatMap((it) => Array<ItemId>(it.spawnCount).fill(it.id));
+  // Món bắt buộc để làm đồ án không nằm trên gác: đổi chỗ với món đầu tiên đang ở tầng dưới.
+  const upstairs = (p: Point) => c.room.floors.some((f) => f.kind === "loft" && p.x >= f.x && p.x < f.x + f.w && p.y >= f.y && p.y < f.y + f.h);
+  const key = ids.indexOf(c.balance.work.requiresItem);
+  const down = spots.findIndex((p) => !upstairs(p));
+  if (key >= 0 && down >= 0 && upstairs(spots[key]!)) [spots[key], spots[down]] = [spots[down]!, spots[key]!];
   return { pos: { ...c.room.start }, timeLeft: c.balance.scavenge.seconds, loot: ids.map((item, i) => ({ item, ...spots[i]! })), carry: [], stored: [], trips: 0 };
 }
 
 export const slotsOf = (ids: ItemId[], c: Content): number => ids.reduce((n, id) => n + c.items.find((x) => x.id === id)!.slots, 0);
 
-/** Món gần chân nhất trong tầm với. */
+/** Món gần chân nhất trong tầm với, không với xuyên vách. */
 export function nearest(g: Scavenge, c: Content): Scavenge["loot"][number] | undefined {
   const d = (l: Point) => Math.hypot(l.x - g.pos.x, l.y - g.pos.y);
-  return g.loot.filter((l) => d(l) <= c.balance.scavenge.pickupRadius).sort((a, b) => d(a) - d(b))[0];
+  return g.loot.filter((l) => d(l) <= c.balance.scavenge.pickupRadius && sees(c.room, g.pos, l)).sort((a, b) => d(a) - d(b))[0];
 }
 
 /** Trả false nếu tay không đủ slot. */

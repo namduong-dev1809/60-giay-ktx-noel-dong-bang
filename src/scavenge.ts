@@ -3,11 +3,11 @@ import { music, sfx } from "./audio.ts";
 import { el } from "./dom.ts";
 import { furniture, treeLights } from "./furniture.ts";
 import { drawIcon } from "./icons.ts";
-import { beamAt, ease, grab, lightAt, nearest, newScavenge, slotsOf, speedOf, step } from "./scavengeSim.ts";
+import { beamAt, ease, grab, isWall, lightAt, nearest, newScavenge, sees, slotsOf, speedOf, step } from "./scavengeSim.ts";
 import type { Scavenge } from "./scavengeSim.ts";
 import { isPaused } from "./settings.ts";
 import { bake, calm, INK, oval, Pen, RATIO, rect } from "./sketch.ts";
-import type { Content } from "./types.ts";
+import type { Content, Room } from "./types.ts";
 
 const KEYS: Record<string, [number, number]> = {
   KeyW: [0, -1], ArrowUp: [0, -1], KeyS: [0, 1], ArrowDown: [0, 1],
@@ -27,7 +27,7 @@ export function runScavenge(root: HTMLElement, c: Content, seed: number, onDone:
   canvas.height = (room.height + WALL) * RATIO;
   canvas.style.aspectRatio = `${room.width} / ${room.height + WALL}`;
   canvas.setAttribute("role", "img");
-  canvas.setAttribute("aria-label", "Phòng trọ cúp điện nhìn từ trên xuống");
+  canvas.setAttribute("aria-label", "Phòng ký túc xá cúp điện nhìn từ trên xuống");
   root.replaceChildren(canvas, el("p", { class: "hint" }, "Chạy: WASD hoặc phím mũi tên. Rọi đèn: theo hướng chạy, hoặc rê chuột. Nhặt: Space hoặc E. Ôm càng nhiều chạy càng chậm. Esc: tạm dừng."));
   const ctx = canvas.getContext("2d")!;
   ctx.scale(RATIO, RATIO);
@@ -164,15 +164,20 @@ export function runScavenge(root: HTMLElement, c: Content, seed: number, onDone:
     const sorted = [...pieces].sort((p, q) => depth(p) - depth(q));
     sorted.filter((p) => depth(p) <= y).forEach(place);
     // Đồ chỉ hiện ra khi có ánh sáng rọi tới.
-    for (const l of g.loot) {
-      ctx.globalAlpha = Math.max(lit, Math.min(1, lightAt(eye(), aim, l, c) / 0.3));
-      if (ctx.globalAlpha > 0.02) drawLoot(l, l === target);
-    }
+    const shown = g.loot.map((l) => ({ l, a: Math.max(lit, sees(room, g.pos, l) ? Math.min(1, lightAt(eye(), aim, l, c) / 0.3) : 0) })).filter((q) => q.a > 0.02);
+    for (const q of shown) (ctx.globalAlpha = q.a), drawLoot(q.l, q.l === target);
     ctx.globalAlpha = 1;
     drawHero(new Pen(ctx, 40 + (Math.floor(walk * 1.3) % 4)), x, y, b.characters[0]!.color, facing, walk, aim, slotsOf(g.carry, c));
     sorted.filter((p) => depth(p) > y).forEach(place);
 
     if (!lit) drawDark(x, y);
+    // Ánh màn hình laptop và nhãn slot nằm trên lớp tối để liếc là thấy
+    for (const q of shown) {
+      ctx.globalAlpha = q.a;
+      if (q.l.item === b.work.requiresItem) drawScreenGlow(q.l);
+      drawBadge(q.l);
+    }
+    ctx.globalAlpha = 1;
     for (const [i, [lx, ly]] of lights.entries()) {
       const on = still || Math.sin(clock * 3 + i * 2.1) > -0.2;
       const color = ["#ff5a4a", "#ffd84a", "#6fd3ff"][i % 3]!;
@@ -187,7 +192,7 @@ export function runScavenge(root: HTMLElement, c: Content, seed: number, onDone:
       ctx.globalAlpha = 1;
     }
     if (clock < toast.until) drawToast(toast.text, Math.max(90, Math.min(room.width - 90, x)), Math.max(-20, y - 66));
-    if (intro > 0) drawToast("Điện chập chờn, nhìn kỹ đồ nằm đâu!", room.width / 2, room.height / 2 - 40);
+    if (intro > 0) drawToast("Điện chập chờn, nhìn kỹ đồ nằm đâu!", 580, -52);
     ctx.restore();
     drawHud();
     if (over) drawStamp();
@@ -212,10 +217,27 @@ export function runScavenge(root: HTMLElement, c: Content, seed: number, onDone:
     ctx.fillStyle = "rgba(20,10,20,.4)";
     ctx.beginPath(); ctx.ellipse(l.x + 4, l.y + 15, 15, 5, 0, 0, 7); ctx.fill();
     drawIcon(ctx, it, l.x, l.y + lift, hot ? 56 : 48, hot);
+  }
+
+  function drawScreenGlow(l: Scavenge["loot"][number]): void {
+    const r = 46 + (still ? 0 : Math.sin(clock * 2.4) * 3);
+    const glow = ctx.createRadialGradient(l.x, l.y - 4, 4, l.x, l.y - 4, r);
+    glow.addColorStop(0, "rgba(110,205,255,.5)");
+    glow.addColorStop(0.45, "rgba(80,170,255,.24)");
+    glow.addColorStop(1, "rgba(60,140,255,0)");
+    ctx.save();
+    ctx.globalCompositeOperation = "screen";
+    ctx.fillStyle = glow;
+    ctx.fillRect(l.x - r, l.y - 4 - r, r * 2, r * 2);
+    ctx.restore();
+  }
+
+  function drawBadge(l: Scavenge["loot"][number]): void {
+    const it = item(l.item);
     if (it.slots > 1) {
       const p = new Pen(ctx, 9);
-      p.shape(oval(l.x + 17, l.y + 13, 9), { fill: "#fbf1da", line: 1.8 });
-      p.text(`${it.slots}`, l.x + 17, l.y + 14, 15);
+      p.shape(oval(l.x + 18, l.y + 13, 12), { fill: it.slots > 2 ? "#ff8a5c" : "#ffe14d", line: 2.6 });
+      p.text(`${it.slots}`, l.x + 18, l.y + 14, 22);
     }
   }
 
@@ -232,6 +254,8 @@ export function runScavenge(root: HTMLElement, c: Content, seed: number, onDone:
     for (const p of pieces) d.drawImage(p.rim, p.o.x - PAD.x, p.o.y - PAD.top, p.o.w + PAD.x * 2, p.o.h + PAD.top + PAD.bottom);
     d.globalAlpha = 1;
     d.globalCompositeOperation = "destination-out";
+    d.save();
+    clipToSight(d, room, g.pos);
     const glow = (cx: number, cy: number, r: number) => {
       const g = d.createRadialGradient(cx, cy, 0, cx, cy, r);
       for (let i = 0; i <= 8; i++) g.addColorStop(i / 8, `rgba(0,0,0,${ease((1 - i / 8) / 0.6)})`);
@@ -239,10 +263,14 @@ export function runScavenge(root: HTMLElement, c: Content, seed: number, onDone:
       d.fillRect(cx - r, cy - r, r * 2, r * 2);
     };
     glow(x, y - 14, sc.light.haloRadius);
-    glow(room.door.x, room.door.y + room.door.h / 2, sc.light.doorRadius);
     drawBeam(d, x, y - 14, 1);
+    d.restore();
+    glow(room.door.x, room.door.y + room.door.h / 2, sc.light.doorRadius);
     ctx.drawImage(dark, 0, -WALL);
+    ctx.save();
+    clipToSight(ctx, room, g.pos);
     drawBeam(ctx, x, y - 14, 0.2);
+    ctx.restore();
   }
 
   function drawBeam(t: CanvasRenderingContext2D, x: number, y: number, alpha: number): void {
@@ -329,6 +357,29 @@ function bakeBeam(c: Content): HTMLCanvasElement {
   return cv;
 }
 
+/** Cắt bỏ phần nằm sau vách nhìn từ eye. Bản thân vách (cả phần nhô cao) vẫn được rọi sáng. */
+function clipToSight(t: CanvasRenderingContext2D, room: Room, eye: { x: number; y: number }): void {
+  const FAR = 2000;
+  for (const o of room.obstacles.filter(isWall)) {
+    // Bóng là hình quạt giữa hai góc lệch nhất. eye không bao giờ nằm trong vách nên quạt luôn hẹp hơn 180 độ.
+    const mid = Math.atan2(o.y + o.h / 2 - eye.y, o.x + o.w / 2 - eye.x);
+    const corners = rect(o.x, o.y, o.w, o.h).map(([x, y]) => {
+      const a = Math.atan2(y - eye.y, x - eye.x) - mid;
+      return { x, y, a: Math.atan2(Math.sin(a), Math.cos(a)) };
+    }).sort((p, q) => p.a - q.a);
+    const lo = corners[0]!, hi = corners[3]!;
+    const far = (a: number) => [eye.x + Math.cos(mid + a) * FAR, eye.y + Math.sin(mid + a) * FAR] as const;
+    t.beginPath();
+    t.rect(-FAR, -FAR, FAR * 3, FAR * 3); // chiều kim đồng hồ
+    t.rect(o.x, o.y - 24, o.w, o.h + 24);
+    t.moveTo(lo.x, lo.y); // ngược chiều nên khoét thủng (nonzero)
+    t.lineTo(hi.x, hi.y);
+    for (const k of [1, 0.5, 0, -0.5, -1]) t.lineTo(...far(k > 0 ? hi.a * k : -lo.a * k));
+    t.closePath();
+    t.clip();
+  }
+}
+
 /** Chỉ đường viền ngoài của một món đồ, màu ánh trăng. */
 function rimOf(img: HTMLCanvasElement): HTMLCanvasElement {
   const cv = document.createElement("canvas");
@@ -358,7 +409,7 @@ function drawNotes(p: Pen, c: Content): void {
 }
 
 function drawFloor(p: Pen, c: Content): void {
-  const { width: W, height: H, door: d, obstacles } = c.room;
+  const { width: W, height: H, door: d, obstacles, floors } = c.room;
   // Sàn gỗ
   p.shape(rect(0, 0, W, H), { fill: "#c08a55", line: 0 });
   const tones = ["#c9945d", "#bb8450", "#c48d58", "#b57e4b"];
@@ -370,6 +421,15 @@ function drawFloor(p: Pen, c: Content): void {
       p.line([[x + 14, y + p.rnd(10, 30)], [x + w * 0.4, y + p.rnd(12, 28)], [x + w - 20, y + p.rnd(10, 30)]], 0.9, "rgba(107,68,39,.55)");
       x += w;
     }
+  }
+  for (const f of floors) {
+    p.shape(rect(f.x, f.y, f.w, f.h), { fill: { tile: "#b9a88c", loft: "#d8ad72", stairs: "#a8703f" }[f.kind], line: f.kind === "tile" ? 0 : 3 });
+    if (f.kind === "tile") {
+      for (let x = f.x; x < f.x + f.w; x += 48) p.line([[x, f.y], [x, f.y + f.h]], 1.3, "#87765e");
+      for (let y = f.y + 48; y < f.y + f.h; y += 48) p.line([[f.x, y], [f.x + f.w, y]], 1.3, "#87765e");
+    } else if (f.kind === "loft") for (let y = f.y + 24; y < f.y + f.h; y += 24) p.line([[f.x, y], [f.x + f.w, y + 1]], 1.6, "#94612f");
+    // Bậc thang sáng dần khi lên cao
+    else for (let i = 0; i < 5; i++) p.shape(rect(f.x + (f.w * i) / 5, f.y, f.w / 5, f.h), { fill: ["#8a5a34", "#9c6a3e", "#b07c4a", "#c48f59", "#d8a368"][i]!, line: 2.4 });
   }
   // Tường và cửa sổ bão tuyết
   p.shape(rect(0, -WALL, W, WALL), { fill: "#8d9a7c", line: 0 });

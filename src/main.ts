@@ -27,7 +27,7 @@ function title(): void {
   show(
     sceneView(c, () => cover),
     el("h1", {}, "Noel Cúp Điện"),
-    el("p", {}, `${names} kẹt trong phòng trọ vì bão lạnh. Điện vừa tắt, chẳng biết bao giờ có lại, mà đồ án thì vẫn phải nộp.`),
+    el("p", {}, `${names} kẹt trong phòng ký túc xá vì bão lạnh. Điện vừa tắt, chẳng biết bao giờ có lại, mà đồ án thì vẫn phải nộp.`),
     el("p", {}, `Bạn có ${c.balance.scavenge.seconds} giây gom đồ, mỗi lượt cầm tối đa ${c.balance.scavenge.carrySlots} slot. Món có nhãn số 2 chiếm hai slot. Đồ còn trên tay lúc hết giờ sẽ mất.`),
     el("p", { class: "note" }, "WASD hoặc phím mũi tên để chạy, Space hoặc E để nhặt."),
     el("div", { class: "actions" }, ...(saved ? [button(`Chơi tiếp (Ngày ${saved.day})`, () => (sfx.load(), shelter(saved))), restartButton(saved.day)] : [button("Bắt đầu", play)]), collectionButton(title)),

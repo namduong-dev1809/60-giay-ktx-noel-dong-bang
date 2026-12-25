@@ -16,6 +16,8 @@ test("content thật hợp lệ, chỉ được phép còn cảnh báo giao vi�
   assert.deepEqual(r.warnings.filter((w) => !w.includes("mà thiếu alive") && !w.includes("đồ lạ mới có")), []);
 });
 
+/** Event mẫu có sendOut. */
+const ktx = (c: any) => c.events.find((e: any) => e.id === "moi-phong-mot-nguoi");
 const cases: [string, (c: any) => void, RegExp][] = [
   ["trùng id", (c) => c.items.push({ ...c.items[0], spawnCount: 0 }), /trùng id "mi-goi"/],
   ["sai id item", (c) => (c.events[2].conditions[0].hasItem = "lap-top"), /item "lap-top" không tồn tại/],
@@ -43,10 +45,17 @@ const cases: [string, (c: any) => void, RegExp][] = [
   ["sai id trong điều kiện của kết quả", (c) => c.events[0].choices[0].outcomes.push({ weight: 1, text: "x", conditions: [{ hasItem: "meo" }], effects: [] }), /item "meo" không tồn tại/],
   ["grudge không có streak", (c) => (c.events[0].trigger = { type: "grudge", weight: 1 }), /ít nhất một điều kiện streak/],
   ["grudgeChance quá 1", (c) => (c.balance.grudgeChance = 60), /ngoài khoảng 0..1/],
-  ["đồ lạ chiếm 2 slot", (c) => (c.items.at(-1).slots = 2), /đồ lạ phải có/],
+  ["đồ lạ rải hai cái", (c) => (c.items.at(-1).spawnCount = 2), /đồ lạ phải có/],
   ["đồ lạ là supply", (c) => (c.items[0].oddity = true), /đồ lạ phải có/],
   ["thiếu đồ lạ để rải", (c) => (c.balance.scavenge.oddities = 9), /cần 9 món đồ lạ/],
   ["thiếu điểm đặt đồ lạ", (c) => (c.balance.scavenge.oddities = 4), /điểm nhưng items cần/],
+  ["sendOut quá 2 ngày", (c) => (ktx(c).choices[0].outcomes[0].effects[0].days = 3), /ngoài khoảng 1..2/],
+  ["sendOut sai tên", (c) => (ktx(c).choices[0].outcomes[0].effects[0].who = "ba"), /nhân vật "ba" không tồn tại/],
+  ["sendOut thiếu aliveCount", (c) => (ktx(c).conditions = []), /cần điều kiện aliveCount >= 2/],
+  ["sendOut thiếu alive", (c) => (ktx(c).choices[0].conditions = []), /cần điều kiện alive/],
+  ["sendOut trong expedition", (c) => c.balance.expedition.outcomes[0].effects.push({ type: "sendOut", who: "nam", days: 1 }), /sendOut chỉ dùng trong event/],
+  ["mở đầu thiếu câu dự phòng", (c) => c.opening.remarks[0].pop(), /câu cuối nhóm phải không có conditions/],
+  ["mở đầu có câu che câu sau", (c) => delete c.opening.remarks[1][0].conditions, /che mất các câu sau/],
   ["mất ending dự phòng", (c) => c.endings.pop(), /priority thấp nhất/],
   ["đồ nằm chỗ không với tới", (c) => (c.room.spawns[0] = { x: 900, y: 90 }), /không với tới/],
   ["ôm đầy tay thì đứng yên", (c) => (c.balance.scavenge.encumbrance = 0.25), /không đi được/],

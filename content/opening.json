@@ -1,0 +1,23 @@
+{
+  "story": "Đêm Noel, bão lạnh ập xuống khu ký túc xá. Tám giờ tối, trạm biến áp đầu khu nổ một tiếng đùng, cả mấy tòa nhà tắt phụt cùng tiếng hú của hàng trăm sinh viên. Ban quản lý khóa cổng tòa nhà, ai muốn ra phải năn nỉ bảo vệ ghi sổ. Nam, Minh và Chân kẹt lại trong phòng với một cây nến, chẳng biết hôm nào mới có điện. Riêng đồ án thì không kẹt ở đâu cả, nó vẫn treo lơ lửng trên đầu ba đứa.",
+  "remarks": [
+    [
+      { "text": "May mà kịp vớ cái laptop, còn đường mà cày tiếp.", "conditions": [{ "hasItem": "laptop" }] },
+      { "text": "Lục khắp phòng mới nhớ ra: cả ba đứa quên béng cái laptop, đồ án nằm trọn trong đó." }
+    ],
+    [
+      { "text": "Mì không có một gói, nước không có một bình, chưa đứa nào dám nói ra trước.", "conditions": [{ "var": "res.food", "op": "==", "value": 0 }, { "var": "res.water", "op": "==", "value": 0 }] },
+      { "text": "Nước thì có, mà mì thì quên sạch, tối nay uống nước cầm hơi.", "conditions": [{ "var": "res.food", "op": "==", "value": 0 }] },
+      { "text": "Mì ôm về được mà không có lấy một bình nước, chắc phải nhai sống.", "conditions": [{ "var": "res.water", "op": "==", "value": 0 }] },
+      { "text": "Có đứa còn vác về nguyên cái loa kẹo kéo, hỏi để làm gì thì im.", "conditions": [{ "hasItem": "loa-keo-keo" }] },
+      { "text": "Nồi lẩu mini cũng được cứu, dù nội quy ký túc xá cấm nấu nướng in to đùng sau cửa.", "conditions": [{ "hasItem": "noi-lau-mini" }] },
+      { "text": "Trong đống đồ có cả con gấu bông, chưa đứa nào chịu nhận là mình ôm về.", "conditions": [{ "hasItem": "gau-bong" }] },
+      { "text": "Lá bùa qua môn được dán lên tường trước cả khi đếm xem còn mấy gói mì.", "conditions": [{ "hasItem": "bua-qua-mon" }] },
+      { "text": "Giữa lúc nước sôi lửa bỏng vẫn có đứa nhớ cầm theo bộ bài Uno.", "conditions": [{ "hasItem": "bo-bai-uno" }] },
+      { "text": "Cái mũ ông già Noel cũng về tới nơi, coi như phòng này có không khí lễ.", "conditions": [{ "hasItem": "mu-noel" }] },
+      { "text": "Hộp cà phê gói còn nguyên, thức đêm thì không lo, chỉ lo không ngủ được.", "conditions": [{ "hasItem": "ca-phe-goi" }] },
+      { "text": "Vớ thêm được cuộn băng keo, hỏng gì dán nấy.", "conditions": [{ "hasItem": "cuon-bang-keo" }] },
+      { "text": "Đồ ăn thức uống gom thành một đống giữa phòng, nhìn thì nhiều mà chia ba thì ít." }
+    ]
+  ]
+}

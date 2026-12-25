@@ -204,8 +204,8 @@
   },
   {
     "id": "chu-tro-go-cua",
-    "title": "Bác chủ trọ gõ cửa",
-    "text": "Tiếng dép tổ ong lẹp xẹp vang lên ngoài cầu thang, tiếp theo là ba tiếng gõ cửa dứt khoát đặc trưng của bác chủ trọ. Bác đứng ngoài hành lang cầm cây đèn pin nhấp nháy sắp tắt, mặt nhăn nhó bảo cầu dao tổng lại chập chờn nên cần mượn tạm một cục sạc dự phòng để soi xuống tầng trệt. Cả phòng liếc nhau nín thở, chỉ sợ bác tiện miệng nhắc luôn tiền nhà.",
+    "title": "Bác bảo vệ KTX gõ cửa",
+    "text": "Tiếng dép tổ ong lẹp xẹp vang lên ngoài cầu thang, tiếp theo là ba tiếng gõ cửa dứt khoát đặc trưng của bác bảo vệ KTX. Bác đứng ngoài hành lang cầm cây đèn pin nhấp nháy sắp tắt, mặt nhăn nhó bảo cầu dao tổng lại chập chờn nên cần mượn tạm một cục sạc dự phòng để soi xuống tầng trệt. Cả phòng liếc nhau nín thở, chỉ sợ bác tiện miệng nhắc chuyện kiểm tra nội quy cuối tuần.",
     "trigger": {
       "type": "random",
       "weight": 5
@@ -225,7 +225,7 @@
         "outcomes": [
           {
             "weight": 2,
-            "text": "Bác chủ trọ nhận cục sạc rồi cười hiền khô, vỗ vai dặn cứ yên tâm ở trong phòng tránh gió. \"Mai bác ra đầu hẻm sạc ké máy phát rồi mang lên trả gấp đôi cho tụi nhỏ có điện làm bài!\" Nói xong bác rọi đèn lạch cạch đi xuống cầu thang.",
+            "text": "Bác bảo vệ KTX nhận cục sạc rồi cười hiền khô, vỗ vai dặn cứ yên tâm ở trong phòng tránh gió. \"Mai bác ra đầu hẻm sạc ké máy phát rồi mang lên trả gấp đôi cho tụi nhỏ có điện làm bài!\" Nói xong bác rọi đèn lạch cạch đi xuống cầu thang.",
             "effects": [
               {
                 "type": "resource",
@@ -251,7 +251,7 @@
           },
           {
             "weight": 4,
-            "text": "Thấy kho sạc trong phòng vẫn còn dư dả, bác chủ trọ cầm một cục đi kiểm tra rồi quay lại dúi liền một gói mì dự phòng. \"Tụi bay hào phóng quá, cầm tạm gói này lót dạ, mai bác sạc đầy pin mang lên trả đủ!\" Đúng là kèo quá thơm.",
+            "text": "Thấy kho sạc trong phòng vẫn còn dư dả, bác bảo vệ KTX cầm một cục đi kiểm tra rồi quay lại dúi liền một gói mì dự phòng. \"Tụi bay hào phóng quá, cầm tạm gói này lót dạ, mai bác sạc đầy pin mang lên trả đủ!\" Đúng là kèo quá thơm.",
             "conditions": [
               {
                 "var": "res.power",
@@ -331,12 +331,12 @@
         "outcomes": [
           {
             "weight": 2,
-            "text": "Cả phòng đành cười trừ giải thích rằng pin trong phòng cũng đang thoi thóp từng vạch một để giữ máy làm đồ án. Bác chủ trọ gật gù thông cảm, chỉ dặn kỹ đừng có lén đốt bếp cồn trong phòng kín rồi lặng lẽ dò dẫm đi tiếp xuống tầng dưới.",
+            "text": "Cả phòng đành cười trừ giải thích rằng pin trong phòng cũng đang thoi thóp từng vạch một để giữ máy làm đồ án. Bác bảo vệ KTX gật gù thông cảm, chỉ dặn kỹ đừng có lén đốt bếp cồn trong phòng kín rồi lặng lẽ dò dẫm đi tiếp xuống tầng dưới.",
             "effects": []
           },
           {
             "weight": 4,
-            "text": "Thấy cả phòng đang co ro lạnh cóng mà không dám than, bác chủ trọ chép miệng một cái rồi quay xuống nhà mang lên mấy tấm bìa cứng chặn kín chân cửa giúp. \"Ở trọ mùa bão khổ quá tụi bay ơi!\" Chẳng mất cục pin nào mà phòng lại ấm hơn hẳn.",
+            "text": "Thấy cả phòng đang co ro lạnh cóng mà không dám than, bác bảo vệ KTX chép miệng một cái rồi quay xuống nhà mang lên mấy tấm bìa cứng chặn kín chân cửa giúp. \"Ở KTX mùa bão khổ quá tụi bay ơi!\" Chẳng mất cục pin nào mà phòng lại ấm hơn hẳn.",
             "conditions": [
               {
                 "var": "min.warmth",
@@ -359,8 +359,8 @@
   },
   {
     "id": "chu-tro-tra-pin",
-    "title": "Bác chủ trọ giữ lời",
-    "text": "Mới sáng sớm đã nghe tiếng bác chủ trọ gọi í ới ngoài hành lang, trên áo bác vẫn còn vương mùi khói dầu máy phát điện ngoài đầu hẻm. Bác giơ lên hai cục sạc dự phòng căng đét đèn xanh, cười khà khà bảo giữ đúng lời hứa. \"Lấy pin hay muốn đổi sang hai bình nước bác mới đun bằng bếp gas dưới nhà cho ấm tay thì chọn luôn đi tụi nhỏ!\"",
+    "title": "Bác bảo vệ KTX giữ lời",
+    "text": "Mới sáng sớm đã nghe tiếng bác bảo vệ KTX gọi í ới ngoài hành lang, trên áo bác vẫn còn vương mùi khói dầu máy phát điện ngoài đầu hẻm. Bác giơ lên hai cục sạc dự phòng căng đét đèn xanh, cười khà khà bảo giữ đúng lời hứa. \"Lấy pin hay muốn đổi sang hai bình nước bác mới đun bằng bếp gas dưới nhà cho ấm tay thì chọn luôn đi tụi nhỏ!\"",
     "trigger": {
       "type": "scheduled"
     },
@@ -417,7 +417,7 @@
           },
           {
             "weight": 4,
-            "text": "Ôm hai bình nước nóng rúc thẳng vào trong chăn bông dày cộp, hơi ấm cứ thế ủ kín tới tận sáng hôm sau không thoát đi đâu được. Giữa đợt bão lạnh cắt da này, được nằm ôm nước ấm dưới chăn đúng là cảm giác xa xỉ bậc nhất xóm trọ.",
+            "text": "Ôm hai bình nước nóng rúc thẳng vào trong chăn bông dày cộp, hơi ấm cứ thế ủ kín tới tận sáng hôm sau không thoát đi đâu được. Giữa đợt bão lạnh cắt da này, được nằm ôm nước ấm dưới chăn đúng là cảm giác xa xỉ bậc nhất khu KTX.",
             "conditions": [
               {
                 "hasItem": "chan-bong"
@@ -443,8 +443,8 @@
   },
   {
     "id": "chu-tro-ship-mi",
-    "title": "Đơn mì của bác chủ trọ",
-    "text": "Bác chủ trọ hì hục leo cầu thang xách lên hai gói mì tôm đúng hẹn, nhưng chưa kịp đưa đã giơ chiếc điện thoại màn hình đứng im ở chữ khởi động ra cầu cứu. \"Tụi bay học đại học chắc rành mấy đồ này, tự dưng nó đơ cứng từ sáng tới giờ không gọi được cho ai hết!\" Hai gói mì treo ngay trước mắt, mà bài vở trong phòng cũng đang ngập đầu.",
+    "title": "Đơn mì của bác bảo vệ KTX",
+    "text": "Bác bảo vệ KTX hì hục leo cầu thang xách lên hai gói mì tôm đúng hẹn, nhưng chưa kịp đưa đã giơ chiếc điện thoại màn hình đứng im ở chữ khởi động ra cầu cứu. \"Tụi bay học đại học chắc rành mấy đồ này, tự dưng nó đơ cứng từ sáng tới giờ không gọi được cho ai hết!\" Hai gói mì treo ngay trước mắt, mà bài vở trong phòng cũng đang ngập đầu.",
     "trigger": {
       "type": "scheduled"
     },
@@ -510,7 +510,7 @@
           },
           {
             "weight": 4,
-            "text": "May mà tiến độ đồ án đã hòm hòm nên tâm lý khá thoải mái, loay hoay bấm vài tổ hợp phím quen tay là máy bác khởi động lại ngay. Ôm gọn hai gói mì về kho mà chỉ trễ nải một chút xíu, bác chủ trọ khen sinh viên thời nay giỏi thật.",
+            "text": "May mà tiến độ đồ án đã hòm hòm nên tâm lý khá thoải mái, loay hoay bấm vài tổ hợp phím quen tay là máy bác khởi động lại ngay. Ôm gọn hai gói mì về kho mà chỉ trễ nải một chút xíu, bác bảo vệ KTX khen sinh viên thời nay giỏi thật.",
             "conditions": [
               {
                 "var": "progress",
@@ -1639,7 +1639,7 @@
       },
       {
         "id": "nho-chu-tro-bat",
-        "text": "Nhờ bác chủ trọ đưa tấm bạt dự phòng",
+        "text": "Nhờ bác bảo vệ KTX đưa tấm bạt dự phòng",
         "conditions": [
           {
             "flag": "chu-tro-quy-men"
@@ -1648,7 +1648,7 @@
         "outcomes": [
           {
             "weight": 1,
-            "text": "Gọi nhờ bác chủ trọ giúp, nhờ trước đây ăn ở được lòng nên bác lập tức mang tấm bạt dự phòng lên căng che hộ. Xong việc bác còn tặng thêm một bình nước sạch uống đỡ, đúng là có tình làng nghĩa xóm mùa bão quý hơn vàng.",
+            "text": "Gọi nhờ bác bảo vệ KTX giúp, nhờ trước đây ăn ở được lòng nên bác lập tức mang tấm bạt dự phòng lên căng che hộ. Xong việc bác còn tặng thêm một bình nước sạch uống đỡ, đúng là có tình làng nghĩa xóm mùa bão quý hơn vàng.",
             "effects": [
               {
                 "type": "resource",
@@ -1898,7 +1898,7 @@
         "outcomes": [
           {
             "weight": 2,
-            "text": "Cả phòng đồng thanh cấm tiệt trò nghịch lửa kẻo cháy luôn dãy trọ, bắt Minh dẹp ngay cái lon sắt sang một bên. Phòng thì an toàn tuyệt đối, chỉ có Minh nằm úp mặt xuống gối thở dài nghe bụng réo ùng ục.",
+            "text": "Cả phòng đồng thanh cấm tiệt trò nghịch lửa kẻo cháy luôn dãy KTX, bắt Minh dẹp ngay cái lon sắt sang một bên. Phòng thì an toàn tuyệt đối, chỉ có Minh nằm úp mặt xuống gối thở dài nghe bụng réo ùng ục.",
             "effects": [
               {
                 "type": "stat",
@@ -2316,7 +2316,7 @@
   {
     "id": "dem-noel-dot-nen",
     "title": "Đêm đốt nến mừng sống sót",
-    "text": "Bão lạnh vẫn gào rít ngoài cánh cửa sắt, cả dãy trọ chìm trong bóng tối đặc quánh không một ánh đèn đường. Lục trong ngăn bàn bỗng thấy mấy mẩu nến sinh nhật cũ còn sót lại từ học kỳ trước. Có người nảy ra ý định thắp nến tổ chức một bữa tiệc mini tự thưởng vì cả phòng vẫn còn trụ vững tới hôm nay.",
+    "text": "Bão lạnh vẫn gào rít ngoài cánh cửa sắt, cả dãy KTX chìm trong bóng tối đặc quánh không một ánh đèn đường. Lục trong ngăn bàn bỗng thấy mấy mẩu nến sinh nhật cũ còn sót lại từ học kỳ trước. Có người nảy ra ý định thắp nến tổ chức một bữa tiệc mini tự thưởng vì cả phòng vẫn còn trụ vững tới hôm nay.",
     "trigger": {
       "type": "random",
       "weight": 3
@@ -2392,7 +2392,7 @@
         "outcomes": [
           {
             "weight": 2,
-            "text": "Thắp mẩu nến đặt giữa sàn rồi chui hết vào chăn bông thay phiên nhau kể chuyện ma xóm trọ. Cả phòng vừa sợ vừa kéo chăn kín cổ cười rần trời, tạm quên hẳn nỗi lo deadline trong một buổi tối hiếm hoi.",
+            "text": "Thắp mẩu nến đặt giữa sàn rồi chui hết vào chăn bông thay phiên nhau kể chuyện ma khu KTX. Cả phòng vừa sợ vừa kéo chăn kín cổ cười rần trời, tạm quên hẳn nỗi lo deadline trong một buổi tối hiếm hoi.",
             "effects": [
               {
                 "type": "stat",
@@ -2661,7 +2661,7 @@
   {
     "id": "laptop-qua-nhiet",
     "title": "Laptop hóa lò sưởi",
-    "text": "Đang chạy thử đoạn chương trình nặng cho đồ án thì quạt tản nhiệt của chiếc laptop bỗng rít lên ầm ĩ như tiếng máy cày. Luồng hơi nóng hầm hập phả ra từ khe gió bên hông máy làm không khí quanh bàn học ấm hẳn lên. Giữa phòng trọ lạnh cóng, cảm giác muốn kê tay lên sưởi thì rất cám dỗ nhưng chỉ sợ máy nóng quá lại lăn ra cháy mạch.",
+    "text": "Đang chạy thử đoạn chương trình nặng cho đồ án thì quạt tản nhiệt của chiếc laptop bỗng rít lên ầm ĩ như tiếng máy cày. Luồng hơi nóng hầm hập phả ra từ khe gió bên hông máy làm không khí quanh bàn học ấm hẳn lên. Giữa phòng KTX lạnh cóng, cảm giác muốn kê tay lên sưởi thì rất cám dỗ nhưng chỉ sợ máy nóng quá lại lăn ra cháy mạch.",
     "trigger": {
       "type": "random",
       "weight": 2
@@ -2894,7 +2894,7 @@
   {
     "id": "mang-4g-chap-chon",
     "title": "Sóng 4G tự dưng căng đét",
-    "text": "Sau nhiều giờ liền hiện chữ không có dịch vụ, cột sóng 4G trên điện thoại bỗng nhảy vọt lên đủ bốn vạch căng đét. Chắc trạm phát sóng gần khu trọ vừa được chạy máy nổ tạm thời, chẳng biết sẽ trụ được bao nhiêu phút trước khi lại sập. Cả phòng nhìn nhau háo hức: đây là cơ hội vàng để đẩy bản sao lưu và tải tài liệu tham khảo.",
+    "text": "Sau nhiều giờ liền hiện chữ không có dịch vụ, cột sóng 4G trên điện thoại bỗng nhảy vọt lên đủ bốn vạch căng đét. Chắc trạm phát sóng gần khu KTX vừa được chạy máy nổ tạm thời, chẳng biết sẽ trụ được bao nhiêu phút trước khi lại sập. Cả phòng nhìn nhau háo hức: đây là cơ hội vàng để đẩy bản sao lưu và tải tài liệu tham khảo.",
     "trigger": {
       "type": "random",
       "weight": 2
@@ -2974,7 +2974,7 @@
         "outcomes": [
           {
             "weight": 1,
-            "text": "Tranh thủ lúc sóng khỏe gọi video về nhà khoe cảnh phòng trọ tối om đốt nến giữa bão. Nghe tiếng người nhà hỏi thăm và cười ầm lên ở đầu dây bên kia làm cả phòng phấn chấn ấm áp hẳn, chỉ tiếc lỡ mất cơ hội tải tài liệu.",
+            "text": "Tranh thủ lúc sóng khỏe gọi video về nhà khoe cảnh phòng KTX tối om đốt nến giữa bão. Nghe tiếng người nhà hỏi thăm và cười ầm lên ở đầu dây bên kia làm cả phòng phấn chấn ấm áp hẳn, chỉ tiếc lỡ mất cơ hội tải tài liệu.",
             "effects": [
               {
                 "type": "stat",
@@ -2995,7 +2995,7 @@
   {
     "id": "ke-trom-mo-cua",
     "title": "Tiếng cạy khóa nửa đêm",
-    "text": "Nửa đêm tối đen như mực, gió ngoài trời vừa lắng xuống một nhịp thì tiếng lạch cạch kỳ lạ bỗng vang lên ngay sát ổ khóa cửa phòng. Chân nín thở, tim đập thình thịch rồi vội lay vai Nam và Minh thức dậy. Ngoài hành lang có tiếng bước chân rón rén rình mò, trong khi cả dãy trọ đang chìm vào giấc ngủ không một bóng đèn.",
+    "text": "Nửa đêm tối đen như mực, gió ngoài trời vừa lắng xuống một nhịp thì tiếng lạch cạch kỳ lạ bỗng vang lên ngay sát ổ khóa cửa phòng. Chân nín thở, tim đập thình thịch rồi vội lay vai Nam và Minh thức dậy. Ngoài hành lang có tiếng bước chân rón rén rình mò, trong khi cả dãy KTX đang chìm vào giấc ngủ không một bóng đèn.",
     "trigger": {
       "type": "random",
       "weight": 2
@@ -3133,7 +3133,7 @@
   {
     "id": "cuoc-goi-tu-gia-dinh",
     "title": "Cuộc gọi của mẹ Chân",
-    "text": "Điện thoại của Chân bất ngờ đổ chuông giữa căn phòng tối, trên màn hình hiện tên mẹ gọi tới. Giọng mẹ ở đầu dây bên kia run run đầy lo lắng vì vừa xem bản tin thời sự báo khu trọ sinh viên bị bão lạnh kèm cúp điện diện rộng. Mẹ hỏi dồn dập xem trong phòng có đủ đồ ăn nước uống và chăn ấm không.",
+    "text": "Điện thoại của Chân bất ngờ đổ chuông giữa căn phòng tối, trên màn hình hiện tên mẹ gọi tới. Giọng mẹ ở đầu dây bên kia run run đầy lo lắng vì vừa xem bản tin thời sự báo khu KTX sinh viên bị bão lạnh kèm cúp điện diện rộng. Mẹ hỏi dồn dập xem trong phòng có đủ đồ ăn nước uống và chăn ấm không.",
     "trigger": {
       "type": "random",
       "weight": 3
@@ -3260,7 +3260,7 @@
   {
     "id": "sac-du-phong-phong-pin",
     "title": "Cục sạc bỗng phồng rộp",
-    "text": "Đang định lấy cục sạc dự phòng ra dùng thì cả phòng giật bắn mình khi sờ vào thấy vỏ nhựa nóng ran và phồng rộp lên một cục rõ to. Mùi nhựa khét nhẹ bắt đầu thoang thoảng trong không gian chật hẹp. Giữ lại dùng cố thì sợ nổ tung cả phòng trọ, mà vứt đi ngay thì xót đứt ruột một nguồn điện quý giá.",
+    "text": "Đang định lấy cục sạc dự phòng ra dùng thì cả phòng giật bắn mình khi sờ vào thấy vỏ nhựa nóng ran và phồng rộp lên một cục rõ to. Mùi nhựa khét nhẹ bắt đầu thoang thoảng trong không gian chật hẹp. Giữ lại dùng cố thì sợ nổ tung cả phòng KTX, mà vứt đi ngay thì xót đứt ruột một nguồn điện quý giá.",
     "trigger": {
       "type": "random",
       "weight": 2
@@ -3368,7 +3368,7 @@
           },
           {
             "weight": 4,
-            "text": "Nhờ phát hiện sớm lúc vỏ mới hơi ấm nên cục pin chưa hỏng hẳn, bác chủ trọ tiện đường mang ra tiệm quen đổi giúp được một bình nước lọc. Mất một cục sạc nhưng gỡ lại được nước uống, cũng coi như trong cái rủi có cái may.",
+            "text": "Nhờ phát hiện sớm lúc vỏ mới hơi ấm nên cục pin chưa hỏng hẳn, bác bảo vệ KTX tiện đường mang ra tiệm quen đổi giúp được một bình nước lọc. Mất một cục sạc nhưng gỡ lại được nước uống, cũng coi như trong cái rủi có cái may.",
             "conditions": [],
             "effects": [
               {
@@ -3552,7 +3552,7 @@
         "outcomes": [
           {
             "weight": 1,
-            "text": "Trải rộng tấm áo mưa xuống sàn làm lớp cách ẩm bên dưới rồi mới đặt chăn bông lên trên. Sáng kiến đúng chuẩn sinh viên ở trọ: tấm chăn khô ráo nhanh hẳn, cả phòng nằm cuộn tròn ấm sực chẳng còn thấy hơi lạnh từ gạch bốc lên.",
+            "text": "Trải rộng tấm áo mưa xuống sàn làm lớp cách ẩm bên dưới rồi mới đặt chăn bông lên trên. Sáng kiến đúng chuẩn sinh viên ở KTX: tấm chăn khô ráo nhanh hẳn, cả phòng nằm cuộn tròn ấm sực chẳng còn thấy hơi lạnh từ gạch bốc lên.",
             "effects": [
               {
                 "type": "stat",
@@ -3869,7 +3869,7 @@
   {
     "id": "cuu-tro-dau-hem",
     "title": "Đoàn cứu trợ khóa trên",
-    "text": "Tiếng gõ cửa vang lên giữa lúc gió ngoài trời đang rít từng cơn. Mở cửa ra thì thấy anh sinh viên khóa trên hôm trước gặp ở đầu hẻm đang đứng cười tươi, hai tay xách theo túi đồ cứu trợ lớn chia cho từng phòng trong dãy trọ. \"Anh giữ đúng lời hứa rồi nhé, mỗi phòng chọn một suất cần nhất để cầm cự qua bão!\"",
+    "text": "Tiếng gõ cửa vang lên giữa lúc gió ngoài trời đang rít từng cơn. Mở cửa ra thì thấy anh sinh viên khóa trên hôm trước gặp ở đầu hẻm đang đứng cười tươi, hai tay xách theo túi đồ cứu trợ lớn chia cho từng phòng trong dãy KTX. \"Anh giữ đúng lời hứa rồi nhé, mỗi phòng chọn một suất cần nhất để cầm cự qua bão!\"",
     "trigger": {
       "type": "scheduled"
     },
@@ -4546,7 +4546,7 @@
   {
     "id": "tiec-lau-chui",
     "title": "Tiệc lẩu chui",
-    "text": "Chiếc nồi lẩu mini nằm chễm chệ ngay giữa phòng, mỗi lần đi ngang ai cũng liếc nhìn đầy thèm thuồng. Bác chủ trọ từng dán giấy cấm nấu nướng trong phòng kín vì sợ nhảy cầu dao, nhưng có người lẩm bẩm biện hộ rằng bác chỉ cấm lúc có điện thôi chứ giờ cúp điện rồi thì tính gì nữa.",
+    "text": "Chiếc nồi lẩu mini nằm chễm chệ ngay giữa phòng, mỗi lần đi ngang ai cũng liếc nhìn đầy thèm thuồng. Bác bảo vệ KTX từng dán giấy cấm nấu nướng trong phòng kín vì sợ nhảy cầu dao, nhưng có người lẩm bẩm biện hộ rằng bác chỉ cấm lúc có điện thôi chứ giờ cúp điện rồi thì tính gì nữa.",
     "trigger": {
       "type": "random",
       "weight": 10
@@ -4614,7 +4614,7 @@
           },
           {
             "weight": 4,
-            "text": "Mùi lẩu mì thơm phức bay qua khe cửa làm bác chủ trọ ở tầng dưới đánh hơi thấy liền lên gõ cửa. Cả phòng đang tái mặt tưởng bị phạt, ai ngờ bác cầm sẵn đôi đũa cùng một gói mì xin góp vào ăn chung cho vui.",
+            "text": "Mùi lẩu mì thơm phức bay qua khe cửa làm bác bảo vệ KTX ở tầng dưới đánh hơi thấy liền lên gõ cửa. Cả phòng đang tái mặt tưởng bị phạt, ai ngờ bác cầm sẵn đôi đũa cùng một gói mì xin góp vào ăn chung cho vui.",
             "conditions": [
               {
                 "flag": "chu-tro-quy-men"
@@ -4660,7 +4660,7 @@
         "outcomes": [
           {
             "weight": 1,
-            "text": "Cho phòng bên mượn chiếc nồi lẩu mini để đổi lấy phần đồ ăn dự trữ. Chiếc nồi cứ thế đi truyền tay một vòng hết cả dãy trọ rồi mất hút luôn không thấy về, bù lại sáng ra thấy hai gói mì treo gọn gàng trên tay nắm cửa.",
+            "text": "Cho phòng bên mượn chiếc nồi lẩu mini để đổi lấy phần đồ ăn dự trữ. Chiếc nồi cứ thế đi truyền tay một vòng hết cả dãy KTX rồi mất hút luôn không thấy về, bù lại sáng ra thấy hai gói mì treo gọn gàng trên tay nắm cửa.",
             "effects": [
               {
                 "type": "removeItem",
@@ -4685,7 +4685,7 @@
   {
     "id": "dem-nhac-xom-tro",
     "title": "Đêm nhạc hành lang",
-    "text": "Chiếc loa kẹo kéo của anh phòng 12 gửi nhờ vẫn nằm lù lù góc phòng, đèn báo ắc-quy chỉ còn đúng một vạch đỏ cuối cùng. Ngoài hành lang gió mưa rít ầm ĩ khiến cả dãy trọ u ám nặng nề. Mở nhạc lên khuấy động tinh thần xóm trọ một bữa hay tháo luôn bình ắc-quy ra cứu điện cho phòng mình đây?",
+    "text": "Chiếc loa kẹo kéo của anh phòng 12 gửi nhờ vẫn nằm lù lù góc phòng, đèn báo ắc-quy chỉ còn đúng một vạch đỏ cuối cùng. Ngoài hành lang gió mưa rít ầm ĩ khiến cả dãy KTX u ám nặng nề. Mở nhạc lên khuấy động tinh thần khu KTX một bữa hay tháo luôn bình ắc-quy ra cứu điện cho phòng mình đây?",
     "trigger": {
       "type": "random",
       "weight": 10
@@ -4698,12 +4698,12 @@
     "choices": [
       {
         "id": "mo-nhac-gop-vui",
-        "text": "Kéo loa ra cửa mở nhạc Noel cho cả xóm cùng nghe",
+        "text": "Kéo loa ra cửa mở nhạc Noel cho cả khu cùng nghe",
         "conditions": [],
         "outcomes": [
           {
             "weight": 1,
-            "text": "Kéo thẳng chiếc loa ra sát cửa mở mấy bản nhạc Giáng sinh sôi động vang vọng khắp hành lang tối. Cả dãy trọ hưởng ứng vỗ tay rần rần, mấy phòng bên phấn khởi ném sang gói mì và bình nước cổ vũ tinh thần.",
+            "text": "Kéo thẳng chiếc loa ra sát cửa mở mấy bản nhạc Giáng sinh sôi động vang vọng khắp hành lang tối. Cả dãy KTX hưởng ứng vỗ tay rần rần, mấy phòng bên phấn khởi ném sang gói mì và bình nước cổ vũ tinh thần.",
             "effects": [
               {
                 "type": "resource",
@@ -5008,8 +5008,8 @@
   },
   {
     "id": "ong-gia-noel-phong-tro",
-    "title": "Ông già Noel xóm trọ",
-    "text": "Đội chiếc mũ ông già Noel đỏ chót đi một vòng ngoài hành lang cho ấm tai, chẳng ngờ mấy đứa nhóc nhà bác chủ trọ nhìn thấy liền mắt sáng rỡ chạy theo líu ríu đòi quà. Mấy đứa nhỏ cứ kéo gấu áo cười khanh khách trong hành lang tối, khiến không khí xóm trọ mùa bão bỗng rộn ràng hẳn lên.",
+    "title": "Ông già Noel khu KTX",
+    "text": "Đội chiếc mũ ông già Noel đỏ chót đi một vòng ngoài hành lang cho ấm tai, chẳng ngờ mấy đứa nhóc con bác bảo vệ KTX nhìn thấy liền mắt sáng rỡ chạy theo líu ríu đòi quà. Mấy đứa nhỏ cứ kéo gấu áo cười khanh khách trong hành lang tối, khiến không khí khu KTX mùa bão bỗng rộn ràng hẳn lên.",
     "trigger": {
       "type": "random",
       "weight": 10
@@ -5033,7 +5033,7 @@
         "outcomes": [
           {
             "weight": 1,
-            "text": "Vào phòng lấy một gói mì ra làm quà tặng cho mấy đứa nhỏ nghịch chơi. Bác chủ trọ thấy vậy ngại quá, lát sau tự tay mang lên tặng lại hẳn hai bình nước lọc và một cục sạc đầy pin kèm lời chúc ấm áp.",
+            "text": "Vào phòng lấy một gói mì ra làm quà tặng cho mấy đứa nhỏ nghịch chơi. Bác bảo vệ KTX thấy vậy ngại quá, lát sau tự tay mang lên tặng lại hẳn hai bình nước lọc và một cục sạc đầy pin kèm lời chúc ấm áp.",
             "effects": [
               {
                 "type": "resource",
@@ -5085,12 +5085,12 @@
       },
       {
         "id": "tang-mu-cho-be",
-        "text": "Tặng luôn chiếc mũ cho nhóc con nhà bác chủ trọ",
+        "text": "Tặng luôn chiếc mũ cho nhóc con bác bảo vệ KTX",
         "conditions": [],
         "outcomes": [
           {
             "weight": 1,
-            "text": "Thấy thằng bé nhà bác chủ trọ thích mê chiếc mũ đỏ nên hào phóng đội thẳng lên đầu tặng luôn cho nó. Thằng bé cười toe toét chạy khắp sân, còn bác chủ trọ vui quá mang lên biếu ngay hai gói mì và một bình nước.",
+            "text": "Thấy thằng bé con bác bảo vệ KTX thích mê chiếc mũ đỏ nên hào phóng đội thẳng lên đầu tặng luôn cho nó. Thằng bé cười toe toét chạy khắp sân, còn bác bảo vệ KTX vui quá mang lên biếu ngay hai gói mì và một bình nước.",
             "effects": [
               {
                 "type": "removeItem",
@@ -5210,7 +5210,7 @@
   {
     "id": "ky-su-bang-keo",
     "title": "Kỹ sư băng keo",
-    "text": "Cuộn băng keo bản to vẫn còn dày cộp nằm trên góc bàn như một bảo vật đa năng. Trong căn phòng trọ sinh viên chắp vá đủ thứ này, từ khe cửa hở, chân bàn lung lay cho tới tờ ghi chú rơi rớt, dường như chẳng có vấn đề kỹ thuật nào mà vài vòng băng keo không thể xử lý gọn gàng.",
+    "text": "Cuộn băng keo bản to vẫn còn dày cộp nằm trên góc bàn như một bảo vật đa năng. Trong căn phòng KTX sinh viên chắp vá đủ thứ này, từ khe cửa hở, chân bàn lung lay cho tới tờ ghi chú rơi rớt, dường như chẳng có vấn đề kỹ thuật nào mà vài vòng băng keo không thể xử lý gọn gàng.",
     "trigger": {
       "type": "random",
       "weight": 10
@@ -5396,6 +5396,408 @@
                 "delta": 1
               }
             ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "bao-ve-reo-ten-chan",
+    "title": "Bảo vệ réo tên Chân",
+    "text": "Tiếng loa pin rè rè vọng từ sân lên tận hành lang: \"Phòng có em Chân, xuống sảnh ký giấy nhận đồ tiếp tế! Không xuống là chuyển phòng khác!\" Cả tòa nhà nghe rõ mồn một, cửa phòng nào cũng hé ra hóng. Cầu thang tối om, hàng người chờ ký dài tới tận nhà xe, mà danh sách thì chỉ ghi đúng một cái tên.",
+    "trigger": {
+      "type": "random",
+      "weight": 2
+    },
+    "conditions": [
+      {
+        "var": "aliveCount",
+        "op": ">=",
+        "value": 2
+      },
+      {
+        "alive": "chan"
+      }
+    ],
+    "choices": [
+      {
+        "id": "de-chan-xuong",
+        "text": "Để Chân xuống ký, xếp hàng tới đâu hay tới đó",
+        "conditions": [],
+        "outcomes": [
+          {
+            "weight": 3,
+            "text": "Chân quấn khăn hai vòng rồi bước xuống. Một lát sau có người nhắn lên: hàng dài quá, bảo vệ giữ luôn cả nhóm ở sảnh qua đêm cho đỡ phải mở cổng nhiều lần, sáng mai mới cho về phòng.",
+            "effects": [
+              {
+                "type": "sendOut",
+                "who": "chan",
+                "days": 1
+              }
+            ]
+          },
+          {
+            "weight": 1,
+            "text": "Chân ký xong thì bị giữ lại phụ khuân đồ tiếp tế cho cả khu, vì chữ ký đẹp nhất hàng nên được giao luôn việc ghi sổ. Bảo vệ nhắn lên phòng: mượn người hai hôm, có nuôi cơm.",
+            "effects": [
+              {
+                "type": "sendOut",
+                "who": "chan",
+                "days": 2
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "hoi-lo-goi-mi",
+        "text": "Thả gói mì xuống nhờ bảo vệ ký thay",
+        "conditions": [
+          {
+            "var": "res.food",
+            "op": ">=",
+            "value": 1
+          }
+        ],
+        "outcomes": [
+          {
+            "weight": 1,
+            "text": "Gói mì buộc dây thả từ ban công xuống đúng tay bảo vệ. Bác ngó trước ngó sau, ký cái roẹt, rồi buộc ngược lên một bình nước kèm lời dặn đừng có kể cho phòng bên.",
+            "effects": [
+              {
+                "type": "resource",
+                "resource": "food",
+                "delta": -1
+              },
+              {
+                "type": "resource",
+                "resource": "water",
+                "delta": 1
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "gia-vo-ngu",
+        "text": "Tắt nến, giả vờ cả phòng đã ngủ",
+        "conditions": [],
+        "outcomes": [
+          {
+            "weight": 1,
+            "text": "Loa réo thêm ba lần nữa rồi chuyển sang tên phòng bên. Cả phòng nằm im trong bóng tối nghe người ta khệ nệ bê thùng đồ đi ngang cửa, vừa lạnh vừa tiếc.",
+            "effects": [
+              {
+                "type": "stat",
+                "stat": "warmth",
+                "target": "all",
+                "delta": -4
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "minh-chuon-xuong-cang-tin",
+    "title": "Minh biến mất cùng cái tô",
+    "text": "Có tin truyền miệng dọc hành lang: căng-tin nổi bếp ga, phát mì nóng cho sinh viên kẹt lại. Tin chưa ai kiểm chứng thì Minh đã xỏ dép, ôm cái tô to nhất phòng lao ra cửa. Lúc cả phòng kịp ngẩng lên, tiếng dép loẹt quẹt đã xuống tới tầng dưới, chỉ còn vọng lại một câu: \"Tí về liền!\"",
+    "trigger": {
+      "type": "random",
+      "weight": 2
+    },
+    "conditions": [
+      {
+        "var": "aliveCount",
+        "op": ">=",
+        "value": 2
+      },
+      {
+        "alive": "minh"
+      }
+    ],
+    "choices": [
+      {
+        "id": "chay-theo-keo-lai",
+        "text": "Chạy theo kéo Minh lại",
+        "conditions": [],
+        "outcomes": [
+          {
+            "weight": 1,
+            "text": "Đuổi hai tầng cầu thang mới túm được cổ áo. Minh bị lôi về phòng, tay vẫn ôm khư khư cái tô rỗng. Lát sau phòng bên báo tin: mì hết từ lâu rồi, người xếp hàng thì vẫn còn đứng đó.",
+            "effects": [
+              {
+                "type": "stat",
+                "stat": "warmth",
+                "target": "all",
+                "delta": -3
+              }
+            ]
+          },
+          {
+            "weight": 1,
+            "text": "Đuổi tới tầng trệt thì cửa sảnh vừa sập lại, Minh đã lọt ra ngoài trong đám đông. Bảo vệ lắc đầu: ra được chứ vào thì sáng mai mới mở. Đành lội ngược lên phòng tay không.",
+            "effects": [
+              {
+                "type": "sendOut",
+                "who": "minh",
+                "days": 1
+              },
+              {
+                "type": "stat",
+                "stat": "warmth",
+                "target": "all",
+                "delta": -3
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "ke-minh",
+        "text": "Kệ, có mì thì cả phòng cùng nhờ",
+        "conditions": [],
+        "outcomes": [
+          {
+            "weight": 2,
+            "text": "Cả phòng chia nhau phần chăn trống. Tối đó căng-tin nhắn lên qua ba lớp người truyền miệng: Minh còn đang xếp hàng, đã nhích được bốn mét, đêm nay ngủ lại dưới đó giữ chỗ.",
+            "effects": [
+              {
+                "type": "sendOut",
+                "who": "minh",
+                "days": 1
+              }
+            ]
+          },
+          {
+            "weight": 1,
+            "text": "Hàng đợi ở căng-tin dài quá, Minh được cô bếp tuyển luôn vào chân rửa tô để đổi lấy suất ăn. Tin nhắn cuối trước khi điện thoại sập nguồn: \"Hai hôm nữa về, đừng ăn phần của Minh.\"",
+            "effects": [
+              {
+                "type": "sendOut",
+                "who": "minh",
+                "days": 2
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "nem-ao-mua",
+        "text": "Ném áo mưa xuống cho Minh từ ban công",
+        "conditions": [
+          {
+            "hasItem": "ao-mua"
+          }
+        ],
+        "outcomes": [
+          {
+            "weight": 1,
+            "text": "Cái áo mưa bay một vòng rồi trùm gọn lên đầu Minh giữa sân. Có áo che gió, Minh giơ ngón cái rồi chạy thẳng tới căng-tin, hẹn sáng mai mang áo về trả.",
+            "effects": [
+              {
+                "type": "sendOut",
+                "who": "minh",
+                "days": 1
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "moi-phong-mot-nguoi",
+    "title": "Mỗi phòng cử một người",
+    "text": "Trưởng tầng đi gõ cửa từng phòng với cây đèn pin và tờ danh sách nhàu nát: bể nước tòa nhà cạn, ban quản lý cần mỗi phòng một người qua trạm bơm khu bên khiêng nước về chia. Phòng nào không góp người thì khỏi nhận phần. Trưởng tầng đứng khoanh tay ngay cửa, rõ ràng là không định đi đâu cho tới khi có người bước ra.",
+    "trigger": {
+      "type": "random",
+      "weight": 2
+    },
+    "conditions": [
+      {
+        "var": "aliveCount",
+        "op": ">=",
+        "value": 2
+      }
+    ],
+    "choices": [
+      {
+        "id": "cu-nam",
+        "text": "Cử Nam đi",
+        "conditions": [
+          {
+            "alive": "nam"
+          }
+        ],
+        "outcomes": [
+          {
+            "weight": 1,
+            "text": "Nam nhận hai cái can rỗng, thở dài một tiếng rồi nhập hội. Đoàn người lục tục kéo nhau xuống cầu thang, tiếng can va lộc cộc xa dần. Trưởng tầng dặn với lại: đường sang trạm bơm trơn lắm, sáng mai mới về tới.",
+            "effects": [
+              {
+                "type": "sendOut",
+                "who": "nam",
+                "days": 1
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "cu-chan",
+        "text": "Cử Chân đi",
+        "conditions": [
+          {
+            "alive": "chan"
+          }
+        ],
+        "outcomes": [
+          {
+            "weight": 1,
+            "text": "Chân còn đang bận tìm lý do thì đã bị dúi vào tay hai cái can rỗng. Trưởng tầng vỗ vai động viên một cái rồi đẩy thẳng ra hành lang, dặn cả phòng khỏi chờ cửa, sáng mai đội khiêng nước mới về.",
+            "effects": [
+              {
+                "type": "sendOut",
+                "who": "chan",
+                "days": 1
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "khat-lan-sau",
+        "text": "Xin khất, hẹn lần sau góp người",
+        "conditions": [],
+        "outcomes": [
+          {
+            "weight": 1,
+            "text": "Trưởng tầng gạch một đường đỏ chót qua tên phòng rồi đi thẳng. Tối đó cả phòng nằm nghe tiếng can nước lộc cộc ngoài hành lang, dừng ở cửa phòng bên, rồi dừng ở cửa phòng bên kia.",
+            "effects": [
+              {
+                "type": "stat",
+                "stat": "hydration",
+                "target": "all",
+                "delta": -4
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "phong-ben-du-laptop",
+    "title": "Phòng bên dư một cái laptop",
+    "text": "Phòng bên qua xin lửa mồi nến, thấy cả phòng ngồi chép đồ án bằng tay thì tròn mắt. Hóa ra bên đó có một đứa về quê trước bão, bỏ lại cái laptop cũ mất nút Enter nhưng vẫn lên nguồn. Bản nháp đồ án thì may vẫn còn nằm trong mail. Cho mượn được, có điều mùa bão này chẳng ai cho mượn không cái gì bao giờ.",
+    "trigger": {
+      "type": "random",
+      "weight": 40
+    },
+    "conditions": [
+      {
+        "not": {
+          "hasItem": "laptop"
+        }
+      }
+    ],
+    "choices": [
+      {
+        "id": "doi-hai-goi-mi",
+        "text": "Đổi hai gói mì lấy laptop",
+        "conditions": [
+          {
+            "var": "res.food",
+            "op": ">=",
+            "value": 2
+          }
+        ],
+        "outcomes": [
+          {
+            "weight": 1,
+            "text": "Hai gói mì đi, một cái laptop về, hai bên bắt tay trịnh trọng như ký hợp đồng. Máy khởi động mất đúng một tuổi thanh xuân, quạt kêu như máy cày, nhưng file đồ án mở lên được là cả phòng thở ra một lượt.",
+            "effects": [
+              {
+                "type": "addItem",
+                "item": "laptop"
+              },
+              {
+                "type": "resource",
+                "resource": "food",
+                "delta": -2
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "doi-cuc-sac",
+        "text": "Đổi một cục sạc dự phòng lấy laptop",
+        "conditions": [
+          {
+            "var": "res.power",
+            "op": ">=",
+            "value": 1
+          }
+        ],
+        "outcomes": [
+          {
+            "weight": 1,
+            "text": "Phòng bên cầm cục sạc soi đèn đếm vạch pin rất kỹ rồi mới chịu trao máy. Có laptop trong tay mà kho pin vơi đi một cục, giờ mỗi lần mở máy là cả phòng lại nhìn vạch pin như nhìn đồng hồ đếm ngược.",
+            "effects": [
+              {
+                "type": "addItem",
+                "item": "laptop"
+              },
+              {
+                "type": "resource",
+                "resource": "power",
+                "delta": -1
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "tra-cong",
+        "text": "Hết đồ để đổi, xin trả bằng công",
+        "conditions": [],
+        "outcomes": [
+          {
+            "weight": 1,
+            "text": "Cả phòng sang cọ nhà vệ sinh chung và xách nước hộ phòng bên tới tối mịt, tay tê cóng, cổ khô rát. Đổi lại được cái laptop cũ cùng lời khen sàn sạch chưa từng thấy. Về tới phòng thì chẳng ai còn sức mà gõ chữ nào.",
+            "effects": [
+              {
+                "type": "addItem",
+                "item": "laptop"
+              },
+              {
+                "type": "stat",
+                "stat": "warmth",
+                "target": "all",
+                "delta": -12
+              },
+              {
+                "type": "stat",
+                "stat": "hydration",
+                "target": "all",
+                "delta": -12
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "thoi-khoi",
+        "text": "Thôi, để dành đồ sống qua bão đã",
+        "conditions": [],
+        "outcomes": [
+          {
+            "weight": 1,
+            "text": "Cả phòng cảm ơn rồi lắc đầu. Phòng bên nhún vai ôm máy về, chưa biết bao giờ mới ghé hỏi lại. Đồ án nằm yên trong mail, còn cả phòng thì nằm yên trong chăn.",
+            "effects": []
           }
         ]
       }
