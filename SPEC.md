@@ -342,7 +342,7 @@ Sau mỗi lần sửa content, chạy `npm run validate:content`. Lệnh báo l�
 ## 5. Cấu trúc thư mục
 
 ```
-60-giay-ktx-noel-dong-bang/
+frozen-dorm-60s/
   content/             items, events, endings, balance, room, quiet (JSON)
   scripts/
     validate-content.ts  CLI của npm run validate:content

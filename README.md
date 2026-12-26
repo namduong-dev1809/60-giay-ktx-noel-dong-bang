@@ -63,8 +63,8 @@ Chi tiết từng bản nằm trong [CHANGELOG.md](CHANGELOG.md).
 Cần Node.js 22.18 trở lên (đang phát triển trên bản 24).
 
 ```bash
-git clone https://github.com/namduong-dev1809/60-giay-ktx-noel-dong-bang.git
-cd 60-giay-ktx-noel-dong-bang
+git clone https://github.com/namduong-dev1809/frozen-dorm-60s.git
+cd frozen-dorm-60s
 npm install
 npm run dev
 ```
