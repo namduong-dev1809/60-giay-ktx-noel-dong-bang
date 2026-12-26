@@ -150,12 +150,12 @@ Kho không bao giờ âm. Cả nhóm cùng làm vẫn chỉ tốn nửa power. �
 
 **Phòng trống.** Mọi người ở phòng đều gục mà còn một người ngoài đường thì các ngày tự trôi tới khi người đó về.
 
-**Ngưỡng cân bằng.** Bot chạy trên `rules.ts`, không phải người thật. "Mới chơi": 14 slot đồ, chọn event ngẫu nhiên, gần cạn đồ mới đi kiếm, 500 ván. "Khá": 16 slot có 5 pin, mỗi ngày thử vài phương án trên ván giả lập rồi mới chọn, 196 ván, sai số khoảng ±6 điểm. Cả hai đều có sẵn laptop và chăn, và luôn kịp về cửa ở Phase 1. Thắng là đủ cả ba người lúc được cứu. Bot khá bị ngáo trung bình 2,0 lần mỗi ván, mở được ít nhất một chuỗi cứu hộ ở 17% số ván, và 3% số ván thắng mà không nộp bài.
+**Ngưỡng cân bằng.** Bot chạy trên `rules.ts`, không phải người thật. "Mới chơi": 14 slot đồ, chọn event ngẫu nhiên, gần cạn đồ mới đi kiếm, 1.000 ván. "Khá": 16 slot có 5 pin, mỗi ngày thử vài phương án trên ván giả lập rồi mới chọn, 196 ván, sai số khoảng ±6 điểm. Cả hai đều có sẵn laptop và chăn, và luôn kịp về cửa ở Phase 1. Thắng là đủ cả ba người lúc được cứu. Bot khá bị ngáo trung bình 1,8 lần mỗi ván, mở được ít nhất một chuỗi cứu hộ ở 13% số ván, và 3% số ván thắng mà không nộp bài. Hai dòng cuối đo trước khi có thêm 5 event đột kích.
 
 | Cách chơi | Thắng | Một phần | Thua | Làm xong đồ án | Ngày thắng (p10 / trung vị / p90) | Ngày thua (trung vị) |
 |---|---|---|---|---|---|---|
-| Mới chơi | 1,6% | 3,8% | 94,6% | 5,0% | 22 / 31 / 39 | 33 |
-| Khá | 33,7% | 19,9% | 46,4% | 54% | 23 / 28 / 38 | 32 |
+| Mới chơi | 1,4% | 4,4% | 94,2% | 6,0% | 23 / 30 / 39 | 33 |
+| Khá | 31,6% | 14,8% | 53,6% | 48% | 23 / 28 / 35 | 32 |
 | Khá, thử `cold.factor` 1,3 (98 ván, ±10 điểm) | 37,8% | 10,2% | 52,0% | 35% | | |
 | Khá, Bão cực đại (102 ván, ±8 điểm) | 18,6% | 11,8% | 69,6% | 36% | | |
 
@@ -312,6 +312,8 @@ Thêm `"knock": true` vào event (cùng cấp với `title`). Khi event hiện r
 Không có loại condition riêng, dùng `{ "var": "res.food", "op": ">=", "value": 7 }` (tương tự `res.water`, `res.power`), gộp nhiều loại bằng `any`. Mẫu: `dot-kich-phong-cuoi-day`.
 
 - **Ngưỡng:** mỗi loại thường chỉ có 3 món, 7 món trở lên là khoảng 10% số ngày giàu nhất. Dưới 5 thì gần như ván nào cũng dính, không còn là phạt tích trữ nữa.
+- **Tần suất:** đang có 6 event, mỗi ván gặp khoảng 0,9 lần. Không đặt `repeat`: để dành cho đường cứu, đặt vào đây thì cùng một đám quay lại nhiều lần.
+- Cửa phòng là cửa gỗ đặc, không có ô kính. Nhìn hay thò tay đều qua khe cửa.
 - Mất tối đa 2 món mỗi loại (`effectLimits.resource`). Kết quả lấy món nào thì đặt điều kiện còn đủ món đó, vì phòng có thể giàu nước mà hết mì.
 - Lựa chọn không điều kiện là chống trả: có kết quả giữ được đồ, có kết quả mất.
 - Khác với `go-cua-dam-xin-deu` (tòa bên, nửa đêm, không cần phòng giàu). Đừng kể lại cùng một cảnh.

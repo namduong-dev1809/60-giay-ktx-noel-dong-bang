@@ -9571,7 +9571,7 @@
     "choices": [
       {
         "id": "chieu-pin-duoi-trom",
-        "text": "Bật đèn cục sạc chiếu thẳng qua ô kính dọa kẻ gian",
+        "text": "Bật đèn cục sạc chiếu thẳng qua khe cửa dọa kẻ gian",
         "conditions": [
           {
             "var": "res.power",
@@ -11350,6 +11350,784 @@
             ],
             "text": "Nam, Minh và Chân đứng dàn hàng ngang ngay cửa, không ai nói câu nào. Đám kia nhìn nhau, lầm bầm \"giỡn chút thôi\" rồi rút chân ra.",
             "effects": []
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "dan-anh-khoa-tren-muon-do",
+    "title": "Đàn anh khóa trên sang \"mượn\" kho",
+    "knock": true,
+    "text": "Nửa đêm hành lang KTX tối om, ba ông đàn anh khóa trên mặc áo phao dày đứng gõ cửa đều nhịp đầy tự tin. Vừa thấy ánh nến bên trong, họ cười khà khà bảo nghe đồn đàn em trữ nhiều mì với pin lắm nên sang \"mượn tạm vài món lấy tình nghĩa đồng môn, hết bão băng anh trả\". Giọng nghe rất thân thiện nhưng chẳng ai tin nổi câu hẹn trả.",
+    "trigger": {
+      "type": "random",
+      "weight": 4
+    },
+    "conditions": [
+      {
+        "var": "day",
+        "op": ">=",
+        "value": 8
+      },
+      {
+        "any": [
+          {
+            "var": "res.food",
+            "op": ">=",
+            "value": 7
+          },
+          {
+            "var": "res.power",
+            "op": ">=",
+            "value": 7
+          }
+        ]
+      }
+    ],
+    "choices": [
+      {
+        "id": "bat-lam-ong-gia-noel",
+        "text": "Chụp mũ ông già Noel lên đầu ông đứng trước, xúm lại xin quà",
+        "conditions": [
+          {
+            "hasItem": "mu-noel"
+          }
+        ],
+        "outcomes": [
+          {
+            "weight": 1,
+            "text": "\"Ông già Noel tới rồi, quà đâu ông ơi!\" Cả hành lang hé cửa ra coi, ba ông đàn anh đỏ mặt, gỡ mũ trả lại rồi lủi thẳng về tầng trên. Kho đồ nguyên vẹn, sáng ra cả phòng nhắc lại vẫn còn cười.",
+            "effects": [
+              {
+                "type": "stat",
+                "stat": "warmth",
+                "target": "all",
+                "delta": 10
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "cong-nap-pin",
+        "text": "Đưa một cục sạc dự phòng cho êm cửa êm nhà",
+        "conditions": [
+          {
+            "var": "res.power",
+            "op": ">=",
+            "value": 1
+          }
+        ],
+        "outcomes": [
+          {
+            "weight": 1,
+            "text": "Nhận được cục sạc đầy đèn xanh, mấy ông đàn anh vỗ vai khen đàn em biết sống rồi kéo nhau về tầng trên. Sáng ra kho điện hụt một cục nhưng ít ra cả phòng được ngủ yên tới sáng.",
+            "effects": [
+              {
+                "type": "resource",
+                "resource": "power",
+                "delta": -1
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "cong-nap-mi",
+        "text": "Cống nạp hai gói mì tôm coi như đóng phí bình an",
+        "conditions": [
+          {
+            "var": "res.food",
+            "op": ">=",
+            "value": 2
+          }
+        ],
+        "outcomes": [
+          {
+            "weight": 1,
+            "text": "Hai gói mì vừa chuyền qua khe cửa là đám đàn anh cười tít mắt rút lui ngay lập tức. Sáng hôm sau nhìn đống mì vơi đi hai gói mà xót ruột, nhưng tránh được trận ầm ĩ giữa đêm lạnh.",
+            "effects": [
+              {
+                "type": "resource",
+                "resource": "food",
+                "delta": -2
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "dong-chat-cua-tu-choi",
+        "text": "Khóa chặt chốt cửa từ chối thẳng, một món cũng không đưa",
+        "conditions": [],
+        "outcomes": [
+          {
+            "weight": 2,
+            "text": "Mấy ông đàn anh đứng lải nhải chê đàn em keo kiệt suốt nửa tiếng rồi mới chịu bỏ đi. Kho đồ còn nguyên vẹn nhưng thức canh cửa hứng gió lùa khiến sáng ra cả phòng lạnh buốt.",
+            "effects": [
+              {
+                "type": "stat",
+                "stat": "warmth",
+                "target": "all",
+                "delta": -10
+              }
+            ]
+          },
+          {
+            "weight": 2,
+            "conditions": [
+              {
+                "var": "res.food",
+                "op": ">=",
+                "value": 4
+              }
+            ],
+            "text": "Lúc hé cửa từ chối bị một ông nhanh tay chèn vai đẩy vào, vơ gọn hai gói mì trên kệ sát lối ra rồi cười hô hố chạy biến. Sáng ra vừa mất mì vừa lạnh cóng cả người.",
+            "effects": [
+              {
+                "type": "resource",
+                "resource": "food",
+                "delta": -2
+              },
+              {
+                "type": "stat",
+                "stat": "warmth",
+                "target": "all",
+                "delta": -5
+              }
+            ]
+          },
+          {
+            "weight": 2,
+            "conditions": [
+              {
+                "var": "res.power",
+                "op": ">=",
+                "value": 4
+              }
+            ],
+            "text": "Mải giằng co cánh cửa phía trước thì không để ý một ông luồn tay qua khe cửa vơ mất hai cục sạc đang cắm ở ổ sát lối ra. Sáng hôm sau nhìn dây sạc nằm trơ mà tức đến run người.",
+            "effects": [
+              {
+                "type": "resource",
+                "resource": "power",
+                "delta": -2
+              },
+              {
+                "type": "stat",
+                "stat": "warmth",
+                "target": "all",
+                "delta": -5
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "doan-kiem-tra-doan-ket",
+    "title": "Ban \"điều phối đoàn kết\" gõ cửa",
+    "knock": true,
+    "text": "Một giờ sáng có tiếng gõ cửa trịnh trọng như kiểm tra hành chính. Ngoài hành lang là nhóm sinh viên tầng dưới cầm cuốn sổ cũ, tự xưng \"ban điều phối tinh thần đoàn kết khu KTX\" tới yêu cầu phòng mình chia bớt mì với nước đang trữ nhiều. Nhìn ánh mắt hau háu của cả đám là biết ngay chiêu trò trấn lột trá hình.",
+    "trigger": {
+      "type": "random",
+      "weight": 4
+    },
+    "conditions": [
+      {
+        "var": "day",
+        "op": ">=",
+        "value": 9
+      },
+      {
+        "any": [
+          {
+            "var": "res.food",
+            "op": ">=",
+            "value": 7
+          },
+          {
+            "var": "res.water",
+            "op": ">=",
+            "value": 7
+          }
+        ]
+      }
+    ],
+    "choices": [
+      {
+        "id": "dan-bang-keo-chot-cua",
+        "text": "Lấy cuộn băng keo quấn cứng chốt cửa vào khung cho chắc",
+        "conditions": [
+          {
+            "hasItem": "cuon-bang-keo"
+          }
+        ],
+        "outcomes": [
+          {
+            "weight": 1,
+            "text": "Cuộn băng keo bản to quấn chục vòng biến cánh cửa thành lô cốt bất khả xâm phạm. Nhóm tầng dưới lắc tay nắm mãi không nhúc nhích đành chửi đổng bỏ về, sáng ra cả phòng ngủ ngon ấm áp.",
+            "effects": [
+              {
+                "type": "stat",
+                "stat": "warmth",
+                "target": "all",
+                "delta": 5
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "dan-bua-doa-ma",
+        "text": "Dán lá bùa mực đỏ ra ngoài cửa, tắt nến rên rỉ giả ma KTX",
+        "conditions": [
+          {
+            "hasItem": "bua-qua-mon"
+          }
+        ],
+        "outcomes": [
+          {
+            "weight": 1,
+            "text": "Rọi đèn pin thấy lá bùa đỏ lòm rung rinh kèm tiếng rên rỉ lạnh gáy vọng ra từ phòng tối, cả đám tầng dưới mặt cắt không còn giọt máu chạy tuột dép. Sáng ra cả phòng cười muốn xỉu.",
+            "effects": [
+              {
+                "type": "stat",
+                "stat": "warmth",
+                "target": "all",
+                "delta": 10
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "gop-nuoc-cho-em",
+        "text": "Đưa hai bình nước coi như ủng hộ phong trào rồi đóng cửa",
+        "conditions": [
+          {
+            "var": "res.water",
+            "op": ">=",
+            "value": 2
+          }
+        ],
+        "outcomes": [
+          {
+            "weight": 1,
+            "text": "Hai bình nước vừa chuyển ra ngoài là \"ban điều phối\" lập tức giải tán trong hòa bình không ghi chép thêm chữ nào. Sáng hôm sau kho nước hụt đi một khúc nhưng tránh được phiền phức.",
+            "effects": [
+              {
+                "type": "resource",
+                "resource": "water",
+                "delta": -2
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "cai-tay-doi-giu-kho",
+        "text": "Vạch trần trò giả danh qua khe cửa, nhất quyết không nộp",
+        "conditions": [],
+        "outcomes": [
+          {
+            "weight": 2,
+            "text": "Hai bên cãi nhau om sòm giữa hành lang đóng băng gần cả tiếng đồng hồ mới chịu giải tán. Sáng hôm sau kho đồ vẫn giữ được nhưng cả phòng lạnh cóng và căng thẳng đầu óc vì mất ngủ.",
+            "effects": [
+              {
+                "type": "stat",
+                "stat": "warmth",
+                "target": "all",
+                "delta": -10
+              },
+              {
+                "type": "stress",
+                "target": "all",
+                "value": true
+              }
+            ]
+          },
+          {
+            "weight": 2,
+            "conditions": [
+              {
+                "var": "res.water",
+                "op": ">=",
+                "value": 4
+              }
+            ],
+            "text": "Đang mải đôi co thì hai đứa phía sau xô mạnh cửa chộp luôn hai bình nước xếp sát lối ra rồi ù té chạy xuống cầu thang. Sáng ra nhìn góc phòng trống trơn mà tức anh ách.",
+            "effects": [
+              {
+                "type": "resource",
+                "resource": "water",
+                "delta": -2
+              },
+              {
+                "type": "stat",
+                "stat": "warmth",
+                "target": "all",
+                "delta": -5
+              }
+            ]
+          },
+          {
+            "weight": 2,
+            "text": "Cả phòng đồng thanh quát lớn dọa sáng mai báo thẳng tên lên bác bảo vệ KTX. Sợ bị cắt suất tiếp tế nên nhóm tầng dưới chột dạ rút lui, sáng ra chỉ hơi lạnh vì đứng gió.",
+            "effects": [
+              {
+                "type": "stat",
+                "stat": "warmth",
+                "target": "all",
+                "delta": -5
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "hoi-san-pin-dem-dong",
+    "title": "Nhóm săn pin giữa đêm đóng băng",
+    "knock": true,
+    "text": "Ánh đèn xanh nhấp nháy từ mấy cục sạc dự phòng trong phòng vô tình hắt qua khe cửa làm nhóm sinh viên phòng kế bên đánh hơi thấy. Quá nửa đêm chúng kéo nhau sang gõ cửa rầm rầm, nói thẳng phòng bên đó hết sạch điện rồi nên muốn \"trưng dụng\" tạm ít pin về chạy túi sưởi qua bão băng.",
+    "trigger": {
+      "type": "random",
+      "weight": 4
+    },
+    "conditions": [
+      {
+        "var": "day",
+        "op": ">=",
+        "value": 10
+      },
+      {
+        "var": "res.power",
+        "op": ">=",
+        "value": 7
+      }
+    ],
+    "choices": [
+      {
+        "id": "treo-bua-chan-cua",
+        "text": "Chìa lá bùa qua môn ra khe cửa, dọa ai cướp pin sẽ rớt môn ba kỳ",
+        "conditions": [
+          {
+            "hasItem": "bua-qua-mon"
+          }
+        ],
+        "outcomes": [
+          {
+            "weight": 1,
+            "text": "Sinh viên sợ gì chứ sợ nhất lời nguyền rớt môn liên hoàn. Thấy lá bùa mực đỏ giơ sát mặt kèm giọng khấn đầy nghiêm túc, cả đám bên kia xanh mặt vội lùi bước xin lỗi rồi chuồn thẳng.",
+            "effects": [
+              {
+                "type": "stat",
+                "stat": "warmth",
+                "target": "all",
+                "delta": 5
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "ru-danh-uno-giai-hoa",
+        "text": "Lôi bộ bài Uno ra thách đấu một ván: thắng lấy pin, thua tự về",
+        "conditions": [
+          {
+            "hasItem": "bo-bai-uno"
+          }
+        ],
+        "outcomes": [
+          {
+            "weight": 3,
+            "text": "Đánh một ván Uno căng như dây đàn ngay ngưỡng cửa, phòng mình tung liên hoàn lá đổi chiều thắng áp đảo. Nhóm kia quê độ đành giữ lời rút lui tay không, sáng ra cả phòng ấm rực vì hả hê.",
+            "effects": [
+              {
+                "type": "stat",
+                "stat": "warmth",
+                "target": "all",
+                "delta": 10
+              }
+            ]
+          },
+          {
+            "weight": 1,
+            "text": "Xui xẻo bốc toàn bài xấu nên thua sát nút ở lượt cuối cùng. Giữ đúng tinh thần quân tử KTX, cả phòng đành ngậm ngùi đưa một cục sạc cho đám kia cầm về.",
+            "effects": [
+              {
+                "type": "resource",
+                "resource": "power",
+                "delta": -1
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "dua-mot-cuc-pin",
+        "text": "Đưa một cục sạc cho chúng biến khỏi hành lang ngay lập tức",
+        "conditions": [
+          {
+            "var": "res.power",
+            "op": ">=",
+            "value": 1
+          }
+        ],
+        "outcomes": [
+          {
+            "weight": 1,
+            "text": "Nhét vội một cục sạc ra ngoài rồi sập cửa khóa chặt lại. Sáng hôm sau kho điện vơi đi một cục nhưng tránh được cảnh bị chúng kéo đông hơn sang quấy phá giữa đêm lạnh.",
+            "effects": [
+              {
+                "type": "resource",
+                "resource": "power",
+                "delta": -1
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "tat-den-co-thu",
+        "text": "Tắt hết đèn sạc, kê bàn chặn chặt cửa cố thủ tới sáng",
+        "conditions": [],
+        "outcomes": [
+          {
+            "weight": 2,
+            "text": "Đám săn pin gõ cửa chán chê không thấy động tĩnh gì đành lầm bầm bỏ đi tìm phòng khác. Sáng hôm sau kho pin vẫn nguyên vẹn nhưng thức trắng canh chừng khiến cả phòng lạnh cóng.",
+            "effects": [
+              {
+                "type": "stat",
+                "stat": "warmth",
+                "target": "all",
+                "delta": -10
+              }
+            ]
+          },
+          {
+            "weight": 2,
+            "conditions": [
+              {
+                "var": "res.power",
+                "op": ">=",
+                "value": 4
+              }
+            ],
+            "text": "Cửa chính thì giữ chặt nhưng sáng ra mới tá hỏa phát hiện hai cục sạc để sát ô thông gió bị chúng dùng móc áo câu mất lúc nào không hay. Vừa mất pin vừa rét run vì gió lùa.",
+            "effects": [
+              {
+                "type": "resource",
+                "resource": "power",
+                "delta": -2
+              },
+              {
+                "type": "stat",
+                "stat": "warmth",
+                "target": "all",
+                "delta": -5
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "bang-doi-mi-tang-tren",
+    "title": "Băng đói mì tầng trên xuống hỏi thăm",
+    "knock": true,
+    "text": "Mùi gia vị mì gói thơm lừng từ phòng mình lọt qua khe cửa khiến bốn thanh niên đói meo ở tầng trên lần mò xuống gõ cửa rầm rầm lúc hai giờ sáng. Vừa hé chốt nhìn ra, đứa đi đầu đã nhanh chân chèn mũi giày vào khe cửa, cười gượng đòi \"góp gạo thổi cơm chung\" dù trên tay chúng chẳng cầm theo hạt gạo nào.",
+    "trigger": {
+      "type": "random",
+      "weight": 4
+    },
+    "conditions": [
+      {
+        "var": "day",
+        "op": ">=",
+        "value": 11
+      },
+      {
+        "var": "res.food",
+        "op": ">=",
+        "value": 7
+      }
+    ],
+    "choices": [
+      {
+        "id": "bat-loa-nhac-the-duc",
+        "text": "Vặn loa kẹo kéo hết công suất bật nhạc thể dục làm náo loạn cả tầng",
+        "conditions": [
+          {
+            "hasItem": "loa-keo-keo"
+          }
+        ],
+        "outcomes": [
+          {
+            "weight": 1,
+            "text": "Tiếng nhạc thể dục buổi sáng vang ầm ĩ lúc hai giờ đêm làm cả dãy bật đèn pin nháo nhác. Sợ bác bảo vệ KTX lên lập biên bản, bốn thanh niên tầng trên co giò chạy mất dép.",
+            "effects": [
+              {
+                "type": "stat",
+                "stat": "warmth",
+                "target": "all",
+                "delta": 10
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "chieu-pin-doa-quay-clip",
+        "text": "Bật đèn sạc chiếu thẳng mặt, dọa quay clip gửi ban quản lý KTX",
+        "conditions": [
+          {
+            "var": "res.power",
+            "op": ">=",
+            "value": 1
+          }
+        ],
+        "outcomes": [
+          {
+            "weight": 1,
+            "text": "Ánh đèn sáng lòa kèm tiếng dọa đưa lên nhóm trường khiến cả bốn đứa chột dạ vội che mặt rút chân khỏi khe cửa chạy biến. Hao một cục pin nhưng sáng ra kho mì vẫn còn nguyên.",
+            "effects": [
+              {
+                "type": "resource",
+                "resource": "power",
+                "delta": -1
+              },
+              {
+                "type": "stat",
+                "stat": "warmth",
+                "target": "all",
+                "delta": 5
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "cong-nap-hai-goi-mi",
+        "text": "Đưa ngay hai gói mì để chúng rút chân khỏi cửa",
+        "conditions": [
+          {
+            "var": "res.food",
+            "op": ">=",
+            "value": 2
+          }
+        ],
+        "outcomes": [
+          {
+            "weight": 1,
+            "text": "Ôm được hai gói mì vào lòng là đám tầng trên lập tức rút giày lùi lại, còn lớn tiếng chúc phòng mình ngủ ngon. Sáng hôm sau mất hai bữa mì nhưng ít ra cửa nẻo vẫn yên ổn.",
+            "effects": [
+              {
+                "type": "resource",
+                "resource": "food",
+                "delta": -2
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "xo-cua-duoi-thang",
+        "text": "Dồn sức xô mạnh cánh cửa ép chúng lùi ra hành lang",
+        "conditions": [],
+        "outcomes": [
+          {
+            "weight": 2,
+            "text": "Cả phòng hợp sức đẩy mạnh đóng sập được cánh cửa lại rồi gài chặt chốt. Đám tầng trên tức tối đá cửa hai cái rồi bỏ đi, chỉ tiếc luồng gió băng ùa vào làm sáng ra ai cũng rét.",
+            "effects": [
+              {
+                "type": "stat",
+                "stat": "warmth",
+                "target": "all",
+                "delta": -10
+              }
+            ]
+          },
+          {
+            "weight": 2,
+            "conditions": [
+              {
+                "var": "res.food",
+                "op": ">=",
+                "value": 4
+              }
+            ],
+            "text": "Lúc giằng co cánh cửa vô tình làm đổ chồng mì ngay sát góc tường, hai đứa tầng trên chớp thời cơ vơ luôn hai gói chạy thẳng lên cầu thang. Sáng ra vừa mất mì vừa lạnh tay.",
+            "effects": [
+              {
+                "type": "resource",
+                "resource": "food",
+                "delta": -2
+              },
+              {
+                "type": "stat",
+                "stat": "warmth",
+                "target": "all",
+                "delta": -5
+              }
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "id": "ke-san-kho-giau-mat",
+    "title": "Hai bóng đen bịt mặt rình kho đồ",
+    "knock": true,
+    "text": "Siêu bão băng kéo dài biến những phòng KTX trữ nhiều đồ thành mục tiêu sáng giá nhất toàn khu. Nửa đêm có hai tiếng gõ khẽ thăm dò rồi tiếng móc sắt cạy chốt vang lên lạch cạch. Ghé mắt qua khe cửa, lờ mờ thấy hai kẻ bịt khăn kín mặt đang dòm thẳng vào đống đồ chất cao trong góc phòng.",
+    "trigger": {
+      "type": "random",
+      "weight": 3
+    },
+    "conditions": [
+      {
+        "var": "day",
+        "op": ">=",
+        "value": 13
+      },
+      {
+        "any": [
+          {
+            "var": "res.food",
+            "op": ">=",
+            "value": 7
+          },
+          {
+            "var": "res.water",
+            "op": ">=",
+            "value": 7
+          },
+          {
+            "var": "res.power",
+            "op": ">=",
+            "value": 7
+          }
+        ]
+      }
+    ],
+    "choices": [
+      {
+        "id": "chen-bang-keo-cua",
+        "text": "Dán băng keo gia cố chốt phụ và bịt kín khe cửa",
+        "conditions": [
+          {
+            "hasItem": "cuon-bang-keo"
+          }
+        ],
+        "outcomes": [
+          {
+            "weight": 1,
+            "text": "Mấy lớp băng keo dày giữ chặt chốt phụ không nhúc nhích một ly, khe cửa cũng bị dán kín mít. Hai kẻ bịt mặt loay hoay mãi bất lực đành rút lui, sáng ra cả phòng ngủ ngon lành.",
+            "effects": [
+              {
+                "type": "stat",
+                "stat": "warmth",
+                "target": "all",
+                "delta": 5
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "nem-goi-mi-danh-lac-huong",
+        "text": "Đẩy một gói mì qua ô thoáng cho chúng lấy rồi bỏ đi",
+        "conditions": [
+          {
+            "var": "res.food",
+            "op": ">=",
+            "value": 1
+          }
+        ],
+        "outcomes": [
+          {
+            "weight": 1,
+            "text": "Vừa thấy gói mì rơi ra ngoài hành lang, hai bóng đen lập tức chộp lấy rồi biến mất trong bóng tối mà không cạy cửa nữa. Sáng ra hụt một gói mì nhưng bảo toàn được cả kho đồ lớn.",
+            "effects": [
+              {
+                "type": "resource",
+                "resource": "food",
+                "delta": -1
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "gia-tieng-dong-nguoi",
+        "text": "Cố tình nói chuyện rôm rả giả vờ phòng đang thức canh đông người",
+        "conditions": [],
+        "outcomes": [
+          {
+            "weight": 2,
+            "text": "Nghe tiếng nói cười ồn ào vọng ra từ bên trong, hai kẻ bịt mặt tưởng phòng này thức nguyên đêm đông người nên lập tức lủi mất vào cầu thang tối. Sáng ra kho nguyên vẹn, chỉ hơi lạnh vì thức khuya.",
+            "effects": [
+              {
+                "type": "stat",
+                "stat": "warmth",
+                "target": "all",
+                "delta": -5
+              }
+            ]
+          },
+          {
+            "weight": 2,
+            "conditions": [
+              {
+                "var": "res.water",
+                "op": ">=",
+                "value": 4
+              }
+            ],
+            "text": "Cửa chính thì chúng không dám cạy nữa, nhưng sáng hôm sau kiểm tra mới tá hỏa thấy hai bình nước để sát ô thông gió ngoài cửa sổ đã bị chúng câu mất lúc nào không hay.",
+            "effects": [
+              {
+                "type": "resource",
+                "resource": "water",
+                "delta": -2
+              },
+              {
+                "type": "stat",
+                "stat": "warmth",
+                "target": "all",
+                "delta": -5
+              }
+            ]
+          },
+          {
+            "weight": 2,
+            "conditions": [
+              {
+                "var": "res.food",
+                "op": ">=",
+                "value": 4
+              }
+            ],
+            "text": "Không mở được khóa nhưng trước khi rút lui chúng kịp thò gậy qua ô thông gió kéo mất hai gói mì để trên kệ cao. Sáng ra nhìn kệ trống mà cả phòng vừa tiếc vừa ớn lạnh.",
+            "effects": [
+              {
+                "type": "resource",
+                "resource": "food",
+                "delta": -2
+              },
+              {
+                "type": "stat",
+                "stat": "warmth",
+                "target": "all",
+                "delta": -5
+              }
+            ]
           }
         ]
       }

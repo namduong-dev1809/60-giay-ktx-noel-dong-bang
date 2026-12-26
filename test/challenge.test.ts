@@ -103,3 +103,17 @@ test("đột kích chỉ tới khi phòng nhiều đồ", () => {
   assert.ok(!checkAll(raid.conditions, at(6, 8)) && !checkAll(raid.conditions, at(9, 7)));
   assert.deepEqual(choose(at(7, 8), "chia-mi", c).arriving, [{ type: "resource", resource: "food", delta: -2 }]);
 });
+
+test("mọi event đột kích đều cần phòng giàu, không lặp, và lấy món nào thì phòng còn đủ món đó", () => {
+  const rich = (x: unknown) => /"res\.\w+","op":">=","value":7/.test(JSON.stringify(x));
+  const raids = c.events.filter((e) => rich(e.conditions));
+  assert.equal(raids.length, 6);
+  for (const e of raids) {
+    assert.ok(e.knock && !("repeat" in e.trigger), e.id);
+    for (const ch of e.choices) for (const o of ch.outcomes) for (const x of o.effects) {
+      if (x.type !== "resource" || x.delta >= 0) continue;
+      const need = [...e.conditions, ...ch.conditions, ...(o.conditions ?? [])].some((k) => "var" in k && k.var === `res.${x.resource}` && k.value >= -x.delta);
+      assert.ok(need, `${e.id}/${ch.id} lấy ${x.resource} mà không kiểm tra còn đủ`);
+    }
+  }
+});

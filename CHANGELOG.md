@@ -4,7 +4,7 @@
 
 - Chọn người chạy 60 giây: Nam cân bằng, Minh nhanh nhưng chỉ 3 slot tay, Chân 5 slot tay nhưng chậm. Mỗi người một dáng riêng.
 - Thử thách ở màn đầu, bật được nhiều cái cùng lúc: Tối om từ giây 0, Chạy nước rút 35s, Bão cực đại. Màn ending ghi tên thử thách đã bật.
-- Tích quá nhiều đồ thì bị để ý: phòng cuối dãy sang "kiểm kho".
+- Tích quá nhiều đồ thì bị để ý: 6 sự kiện đột kích, từ phòng cuối dãy sang "kiểm kho" tới hai kẻ bịt mặt cạy cửa. Tổng cộng 110 sự kiện.
 
 ## V1.1.0
 
