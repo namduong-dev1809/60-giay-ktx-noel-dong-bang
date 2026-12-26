@@ -24,7 +24,7 @@ export function loadSave(c: Content): GameState | null {
     s.wrecks ??= []; // bản lưu từ trước khi có đồ hỏng
     s.used ??= { food: 0, water: 0, power: 0 };
     s.arriving ??= [];
-    for (const x of s.survivors) x.sick ??= null; // bản lưu từ trước khi có bệnh
+    for (const x of s.survivors) (x.sick ??= null), (x.stress ??= null), (x.streaks.indoors ??= 0); // bản lưu từ trước khi có bệnh, ngáo
     return playable(s, c) ? s : null;
   } catch {
     return null; // JSON hỏng, thiếu trường hoặc localStorage bị chặn
@@ -44,7 +44,7 @@ function playable(s: GameState, c: Content): boolean {
     (s.currentEvent === null || event(s.currentEvent)) &&
     s.journal.every((j) => typeof j.text === "string" && num(j.day, ...(j.changes ?? []).map((x) => x.delta))) &&
     s.survivors.length === c.balance.characters.length &&
-    s.survivors.every((x, i) => x.id === c.balance.characters[i]!.id && typeof x.collapsed === "boolean" && num(...STATS.map((k) => x.stats[k]), ...STREAKS.map((k) => x.streaks[k])) && (x.sick === null || num(x.sick.left)) && (x.away === null || num(x.away.days, x.away.left))) &&
+    s.survivors.every((x, i) => x.id === c.balance.characters[i]!.id && typeof x.collapsed === "boolean" && num(...STATS.map((k) => x.stats[k]), ...STREAKS.map((k) => x.streaks[k])) && (x.sick === null || num(x.sick.left)) && (x.stress === null || num(x.stress.left)) && (x.away === null || num(x.away.days, x.away.left))) &&
     s.survivors.some((x) => !x.collapsed)
   );
 }

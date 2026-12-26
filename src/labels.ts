@@ -52,6 +52,7 @@ export function choiceTags(ch: Choice, s: GameState, c: Content): Tag[] {
     if ("hasItem" in x && !gone.has(x.hasItem)) tags.push({ text: "Cần", what: x.hasItem, name: itemName(c, x.hasItem), missing, spell: true });
     if ("alive" in x && missing) tags.push({ text: `${nameOf(c, x.alive)} không có ở phòng`, missing });
     if ("not" in x && "sick" in x.not && missing) tags.push({ text: `${nameOf(c, x.not.sick)} đang ốm`, missing });
+    if ("not" in x && "stress" in x.not && missing) tags.push({ text: `${nameOf(c, x.not.stress)} đang ngáo`, missing });
   };
   ch.conditions.forEach(other);
   return tags;

@@ -5,8 +5,8 @@ export const RESOURCES = ["food", "water", "power"] as const;
 export type ResourceId = (typeof RESOURCES)[number];
 export const STATS = ["satiety", "hydration", "warmth"] as const; // 0..statMax, về 0 là gục
 export type StatId = (typeof STATS)[number];
-/** Chuyện một người chịu nhiều ngày liền. hungry: nhịn trong khi có người khác ăn. work: làm đồ án. */
-export const STREAKS = ["hungry", "work"] as const;
+/** Chuyện một người chịu nhiều ngày liền. hungry: nhịn trong khi có người khác ăn. work: làm đồ án. indoors: ru rú trong phòng, không có gì chơi. */
+export const STREAKS = ["hungry", "work", "indoors"] as const;
 export type StreakId = (typeof STREAKS)[number];
 export type CharacterId = string;
 export type ItemId = string;
@@ -15,6 +15,8 @@ export type EndingId = string;
 export type FlagId = string;
 /** Engine tự bật khi hết giờ Phase 1 mà chưa đứng ở cửa phòng. */
 export const LOCKED_OUT: FlagId = "ket-ngoai-cua";
+/** Event có sóng bật khi nộp xong đồ án. Ván vẫn chạy tiếp, chờ cứu hộ. */
+export const SUBMITTED: FlagId = "da-nop-bai";
 
 // ---------- Condition ----------
 
@@ -33,6 +35,7 @@ export type Condition =
   | { flag: FlagId } // đúng khi flag đang bật
   | { alive: CharacterId } // đúng khi người này đang ở phòng: chưa gục và không đi vắng
   | { sick: CharacterId } // đang ở phòng và đang ốm
+  | { stress: CharacterId } // đang ở phòng và đang ngáo
   | { streak: StreakId; who: CharacterId; days: number } // đang ở phòng, và tính tới hôm qua đã chịu ít nhất từng này ngày
   | { not: Condition }
   | { any: Condition[] };
@@ -50,7 +53,8 @@ export type Effect =
   | { type: "stat"; stat: StatId; target: EffectTarget; delta: number }
   | { type: "progress"; delta: number }
   | { type: "sick"; target: "actor" } // đổ bệnh luôn, chỉ dùng trong ExpeditionOutcome. Lời dẫn phải kể lý do
-  | { type: "submit" } // nộp bài, ván kết thúc
+  | { type: "stress"; target: EffectTarget; value: boolean } // true: ngáo luôn, false: tỉnh lại. Lời dẫn phải kể lý do
+  | { type: "rescue" } // được cứu ra khỏi KTX, ván kết thúc ngay. Đây là cách duy nhất để thắng
   | { type: "addItem"; item: ItemId }
   | { type: "removeItem"; item: ItemId; broken?: true } // broken: hỏng hoặc dùng hết, xác còn nằm lại trong phòng. Bỏ trống = cho đi, mất hẳn
   | { type: "setFlag"; flag: FlagId; value: boolean }
@@ -86,6 +90,7 @@ export type Item =
       kind: "tool";
       modifiers?: Partial<Record<ModifierId, number>>;
       trip?: Trip; // có thì chọn mang theo được khi ra ngoài
+      fun?: number; // đồ giải trí: đêm nghỉ có món này thì hết ngáo nhanh thêm từng này đêm
       oddity?: true; // đồ lạ: mỗi ván chỉ rải ngẫu nhiên balance.scavenge.oddities món trong nhóm này
     });
 
@@ -109,6 +114,7 @@ export interface GameEvent {
   id: EventId;
   title: string;
   text: string;
+  knock?: true; // có người gõ cửa: phát tiếng gõ và rung cửa phòng khi event hiện ra
   /**
    * random: bốc theo weight. scheduled: chỉ xuất hiện qua effect scheduleEvent.
    * grudge: thù dai, conditions phải có streak; đủ điều kiện thì có balance.grudgeChance chen trước event random.
@@ -137,6 +143,17 @@ export interface Character {
   name: string;
   color: string; // màu áo, dạng #rrggbb
   start: Record<StatId, number>;
+  trait: Trait;
+}
+
+/** Nội tại: một điểm mạnh, một điểm yếu. Số bỏ trống = như mọi người. */
+export interface Trait {
+  text: string; // một dòng ngắn, hiện trong sổ tay và khi rê chuột
+  work?: number; // cộng vào work.progress
+  stress?: number; // nhân vào khả năng ngáo vì cày đồ án liên tục
+  decay?: Partial<Record<StatId, number>>; // cộng vào decay mỗi đêm
+  risk?: number; // nhân vào weight của các kết quả noLoot
+  loot?: number; // thêm trung bình bấy nhiêu món mỗi chuyến
 }
 
 export interface ExpeditionOutcome extends Outcome {
@@ -200,11 +217,20 @@ export interface Balance {
     spreadBelow: number; // đêm không bật túi sưởi, có người ốm trong phòng, ấm dưới mức này thì có spreadChance bị lây
     spreadChance: number;
   };
+  stress: {
+    restNights: { min: number; max: number }; // nghỉ đủ từng này đêm thì tỉnh, có đồ giải trí (item.fun) thì nhanh hơn
+    workDays: number; // cày đồ án từ từng này đêm liền thì mỗi đêm có workChance bị ngáo
+    workChance: number;
+    indoorDays: number; // ru rú trong phòng từng này đêm mà không có gì chơi thì mỗi đêm có indoorChance bị ngáo
+    indoorChance: number;
+    gloomChance: number; // mỗi đêm khi trong nhóm có người đang ốm hoặc đã gục
+    workMultiplier: number; // hiệu quả làm đồ án lúc đang ngáo
+    slipChance: number; // mỗi buổi làm lúc đang ngáo: lơ đễnh làm hỏng mất một món trong kho
+  };
   signal: { event: EventId; days: { min: number; max: number }; text: string }; // đồ án đủ progressMax thì chờ từng này ngày mới có sóng để nộp
   cold: { everyDays: number; max: number }; // mỗi everyDays ngày, warmth mất thêm 1 mỗi đêm, tối đa max
   quietChance: number; // 0..1, ngày không có event dù còn event để bốc
   eventCooldown: number; // số ngày tối thiểu trước khi một event được gặp lại
-  submitFrom: number; // progress tối thiểu để nộp bài
   grudgeChance: number; // 0..1, mỗi ngày có event thù dai đủ điều kiện
   effectLimits: { resource: number; stat: number; progress: number }; // biên độ một effect, chỉ validator dùng
 }
@@ -250,6 +276,7 @@ export interface Survivor {
   stats: Record<StatId, number>;
   collapsed: boolean;
   sick: { left: number } | null; // đang ốm, còn mấy đêm được chăm đủ thì khỏi
+  stress: { left: number } | null; // đang ngáo, còn mấy đêm nghỉ thì tỉnh
   streaks: Record<StreakId, number>; // số ngày liền tính tới hôm qua
   away: { days: number; left: number; errand?: true; gear?: ItemId } | null; // đang đi expedition hoặc bị event đẩy ra ngoài (errand): chuyến dài mấy ngày, còn mấy ngày
   justBack?: true; // vừa về sáng nay, phải ở phòng một đêm rồi mới đi tiếp được

@@ -20,7 +20,7 @@ test("lưu rồi tải lại: chơi tiếp ra đúng kết quả như không t�
     const step = (s: typeof a) => {
       if (s.currentEvent) return choose(s, c.events.find((e) => e.id === s.currentEvent)!.choices.find((x) => !x.conditions.length)!.id, c);
       const p = suggestPlan(s, c);
-      if (!s.survivors.some((x) => x.away) && !s.survivors[0]!.collapsed && !s.survivors[0]!.sick) p.survivors.nam!.action = "expedition";
+      if (!s.survivors.some((x) => x.away) && !s.survivors[0]!.collapsed && !s.survivors[0]!.sick && !s.survivors[0]!.justBack) p.survivors.nam!.action = "expedition";
       return endDay(s, p, c);
     };
     assert.deepEqual(step(b), (a = step(a)));

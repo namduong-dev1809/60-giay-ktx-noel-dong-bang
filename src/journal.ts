@@ -4,16 +4,17 @@ import { curtain, el } from "./dom.ts";
 import { iconEl, supplyOf, whatIcon } from "./icons.ts";
 import { changeLabel, choiceTags, labelText, RES } from "./labels.ts";
 import type { Label } from "./labels.ts";
-import { alive, canSubmit, checkAll, choose, endDay, home, nameOf, nightCold, planCost, planError, submit, suggestPlan, tripCold, tripOf } from "./rules.ts";
+import { alive, checkAll, choose, endDay, funItem, home, nameOf, nightCold, planCost, planError, suggestPlan, tripCold, tripOf } from "./rules.ts";
 import { clearSave, save } from "./save.ts";
-import { sceneView } from "./scene.ts";
-import { RESOURCES } from "./types.ts";
+import { rattleDoor, sceneView } from "./scene.ts";
+import { RESOURCES, SUBMITTED } from "./types.ts";
 import type { Content, DayAction, DayPlan, GameState, JournalEntry, StatId, Trip } from "./types.ts";
 
 const STAT: Record<StatId, string> = { satiety: "No", hydration: "Nước", warmth: "Ấm" };
 const TABS = { log: "Nhật ký", event: "Sự kiện", plan: "Kế hoạch" };
 type Tab = keyof typeof TABS;
 const WAITING = "Đã xong bài, đang chờ sóng để nộp. Nhớ chừa 1 pin.";
+const SENT = "Đã nộp bài kèm tin kêu cứu. Ráng trụ tới lúc đoàn cứu hộ vào được KTX.";
 const ACTION: Record<DayAction, string> = { rest: "Nghỉ", work: "Làm đồ án", expedition: "Ra ngoài" };
 
 export function runJournal(root: HTMLElement, c: Content, start: GameState, onEnd: (s: GameState) => void): void {
@@ -24,7 +25,6 @@ export function runJournal(root: HTMLElement, c: Content, start: GameState, onEn
   let page = s.day; // trang nhật ký đang xem
   let news = s.day > 1 ? s.journal.slice(-1) : []; // ngày 1 đã mở sẵn trang Nhật ký. Chuyện đêm qua, hiện ngay trong phòng để khỏi phải mở sổ; chơi tiếp thì nhắc lại mục cuối
   let decided = ""; // lựa chọn hôm nay. Kết quả nằm ở trang nhật ký sáng mai
-  let sure = false; // đã bấm nộp bài dở một lần
   // <dialog> lo sẵn Esc để đóng, giữ focus trong sổ và lớp nền tối.
   const book = el("dialog", { class: "notebook", "aria-labelledby": "journal-title", close: () => (sfx.page(), remind()), click: (e) => e.target === book && book.close() }) as HTMLDialogElement;
   const icon = el("button", { type: "button", class: "bookicon", click: () => open() });
@@ -44,7 +44,6 @@ export function runJournal(root: HTMLElement, c: Content, start: GameState, onEn
   function open(at?: Tab): void {
     tab = at ?? (s.currentEvent ? "event" : "plan");
     page = s.day;
-    sure = false;
     sfx.page();
     render();
     book.showModal();
@@ -69,7 +68,7 @@ export function runJournal(root: HTMLElement, c: Content, start: GameState, onEn
     morning.replaceChildren(
       el("header", {}, el("h2", {}, `Ngày ${s.day}`), ...buttons), // nút nằm trên cùng để không nhảy chỗ khi chữ dài ngắn khác nhau
       ...news.slice(-6).map((j) => el("div", {}, el("p", {}, j.text), ...chips(j, c))),
-      ...(s.progress >= b.progressMax ? [el("p", { class: "note" }, WAITING)] : []),
+      ...(waiting() ? [el("p", { class: "note" }, waiting())] : []),
       ...(s.currentEvent ? [] : [planNote()]),
     );
     if (!book.open) morning.querySelector("button")?.focus({ preventScroll: true });
@@ -90,7 +89,7 @@ export function runJournal(root: HTMLElement, c: Content, start: GameState, onEn
   }
 
   const pass = () => update(endDay(s, plan, c));
-  const hand = () => update(submit(s, c));
+  const waiting = () => (s.flags[SUBMITTED] ? SENT : s.progress >= b.progressMax ? WAITING : "");
 
   function turnTo(next: Tab, focusId = "journal-title"): void {
     if (next === tab) return;
@@ -115,6 +114,7 @@ export function runJournal(root: HTMLElement, c: Content, start: GameState, onEn
     if (book.open) book.close();
     else sfx.page();
     remind(); // không chờ sự kiện close: nó tới trễ, bấm nhanh sẽ gặp mẩu giấy cũ
+    knock();
     shelter.append(curtain(`Ngày ${s.day}`));
   }
 
@@ -155,7 +155,7 @@ export function runJournal(root: HTMLElement, c: Content, start: GameState, onEn
       }),
       ...tools.map((it) => el("span", {}, iconEl(it), it.name)),
       bar("Đồ án", "progress", s.progress, b.progressMax, "progress"),
-      ...(s.progress >= b.progressMax ? [el("b", { class: "waiting" }, WAITING)] : []),
+      ...(waiting() ? [el("b", { class: "waiting" }, waiting())] : []),
     );
   }
 
@@ -172,12 +172,19 @@ export function runJournal(root: HTMLElement, c: Content, start: GameState, onEn
   function person(x: GameState["survivors"][number], ...controls: Node[]): HTMLElement {
     const ch = b.characters.find((y) => y.id === x.id)!;
     return el("fieldset", { class: "person", style: `--shirt:${ch.color}` },
-      el("legend", {}, ch.name, ...(x.sick && !x.collapsed ? [el("b", { class: "sick" }, "Ốm")] : [])),
+      el("legend", { title: ch.trait.text }, ch.name, ...(x.sick && !x.collapsed ? [el("b", { class: "sick" }, "Ốm")] : []), ...(x.stress && !x.collapsed ? [el("b", { class: "sick dazed" }, "Ngáo")] : [])),
       x.collapsed ? el("p", {}, "Đang ở trạm y tế.") : x.away ? el("p", {}, "Đang ở ngoài, chưa biết hôm nào về.") : el("div", { class: "bars" }, ...(Object.keys(STAT) as StatId[]).map((k) => bar(STAT[k], k, x.stats[k], b.statMax))),
       ...controls,
+      ...(controls.length ? [el("p", { class: "note trait" }, ch.trait.text)] : []),
       ...(x.justBack && !x.sick && !x.collapsed ? [el("p", { class: "note" }, "Vừa về sáng nay, ở phòng một đêm rồi mới đi tiếp được.")] : []),
+      ...(x.stress && !x.collapsed && !x.away ? [el("p", { class: "note" }, dazed(x.stress.left))] : []),
       ...(x.sick && !x.collapsed ? [el("p", { class: "note" }, `Đang sốt, chỉ nằm nghỉ được. Cần thêm ${x.sick.left} đêm được ăn hoặc uống và có túi sưởi thì khỏi.`)] : []),
     );
+  }
+
+  function dazed(left: number): string {
+    const fun = funItem(s, c), nights = Math.ceil(left / (1 + (fun?.fun ?? 0)));
+    return `Đang ngáo, làm đồ án chậm và dễ làm hỏng đồ. Nghỉ thêm ${nights} đêm là tỉnh${fun ? `, nhờ có ${fun.name}` : ". Có đồ giải trí trong phòng thì nhanh hơn"}.`;
   }
 
   const next = (text: string, to: Tab) => el("button", { type: "button", class: "primary", click: () => turnTo(to) }, text);
@@ -259,18 +266,19 @@ export function runJournal(root: HTMLElement, c: Content, start: GameState, onEn
       ],
       foot: [
         el("button", { type: "button", class: "primary", disabled: err !== null || !alive(s).length, click: pass }, "Qua ngày"),
-        ...(canSubmit(s, c) ? [submitButton()] : []),
         el("p", { class: "error", role: "status" }, err ?? ""),
       ],
     };
   }
 
-  function submitButton(): HTMLElement {
-    const text = sure ? `Dừng ở ${s.progress}%, kết thúc ván? Bấm lần nữa` : `Bỏ cuộc, chốt bản dở (${s.progress}%)`;
-    return el("button", { type: "button", id: "submit", click: () => (sure ? hand() : ((sure = true), render("submit"))) }, text);
+  /** Có người tới gõ cửa phòng. Chờ màn đen sang ngày mờ đi mới thấy cửa rung, và cũng kịp nạp file tiếng. */
+  function knock(): void {
+    const id = s.currentEvent;
+    if (c.events.find((e) => e.id === id)?.knock) setTimeout(() => shelter.isConnected && s.currentEvent === id && (sfx.knock(), rattleDoor()), 1500);
   }
 
   remind();
+  knock();
   if (s.day === 1) open("log");
 }
 

@@ -23,6 +23,9 @@ const custom = new Image();
 if (Object.keys(import.meta.glob("/public/assets/shelter-bg.png")).length) custom.src = `${import.meta.env.BASE_URL}assets/shelter-bg.png`;
 
 let backdrop: HTMLCanvasElement | null = null;
+let rattleUntil = 0; // performance.now() lúc cửa thôi rung
+/** Rung cửa phòng khi có người gõ. */
+export const rattleDoor = (): void => void (rattleUntil = performance.now() + 1100);
 
 /** Tạo canvas tự vẽ lại cho tới khi bị gỡ khỏi trang. */
 export function sceneView(c: Content, get: () => GameState): HTMLCanvasElement {
@@ -113,6 +116,12 @@ function paint(ctx: CanvasRenderingContext2D, c: Content, s: GameState, t: numbe
     ctx.drawImage(backdrop, LEFT, 0, WORLD, H);
     snow(ctx, t);
     const p = new Pen(ctx, 2);
+    if (t && performance.now() < rattleUntil) { // t = 0 là người chơi chọn giảm chuyển động
+      ctx.save();
+      ctx.translate(Math.random() * 5 - 2.5, Math.random() * 2 - 1);
+      drawDoor(p);
+      ctx.restore();
+    }
     ctx.save();
     ctx.translate(356, 104);
     ctx.rotate(0.07);
@@ -158,7 +167,7 @@ function paint(ctx: CanvasRenderingContext2D, c: Content, s: GameState, t: numbe
   const who = people.findLast(({ seat, shift, x }) => Math.abs(seat.x + shift - mx) < 78 && my < seat.y + 14 && my > seat.y + (x.collapsed || x.away ? -84 : seat.head[1] - 56));
   if (pile) tag(p, `${supplyOf(c, pile)?.name ?? ""} ×${s.resources[pile]}`, mx, my - 30);
   else if (tool && !who) tag(p, tool.wreck ? `${tool.it.name} (hỏng)` : tool.it.name, mx, my - 30);
-  else if (who) tag(p, c.balance.characters.find((ch) => ch.id === who.x.id)!.name + (who.x.sick && !who.x.collapsed ? " (ốm)" : ""), who.seat.x + who.shift, who.seat.y + 22); // dưới chân để không che mặt
+  else if (who) tag(p, c.balance.characters.find((ch) => ch.id === who.x.id)!.name + (who.x.collapsed ? "" : `${who.x.sick ? " (ốm)" : ""}${who.x.stress ? " (ngáo)" : ""}`), who.seat.x + who.shift, who.seat.y + 22); // dưới chân để không che mặt
 }
 
 function tag(p: Pen, text: string, x: number, y: number): void {
@@ -168,6 +177,12 @@ function tag(p: Pen, text: string, x: number, y: number): void {
 }
 
 // ---------- Phòng ----------
+
+function drawDoor(p: Pen): void {
+  p.shape([[-14, 132], [86, 130], [87, 398], [-13, 398]], { fill: "#5b4a3a", line: 3.4 });
+  for (const y of [148, 268]) p.shape(rect(2, y, 68, 100), { fill: "#665443", line: 2 });
+  p.shape(oval(76, 272, 4.5), { fill: "#a08b4a", line: 2 });
+}
 
 function drawRoom(p: Pen): void {
   const c = p.ctx;
@@ -233,9 +248,7 @@ function drawRoom(p: Pen): void {
   p.line(wire, 2, "#26332a");
   wire.filter((_, i) => i % 5 === 2).forEach(([x, y], i) => p.shape(oval(x, y + 8, 4.5, 6.5), { fill: ["#6b3530", "#6e6034", "#34534a"][i % 3]!, line: 1.6 }));
   // Cửa phòng chèn khăn chặn gió, chổi dựa tường
-  p.shape([[-14, 132], [86, 130], [87, 398], [-13, 398]], { fill: "#5b4a3a", line: 3.4 });
-  for (const y of [148, 268]) p.shape(rect(2, y, 68, 100), { fill: "#665443", line: 2 });
-  p.shape(oval(76, 272, 4.5), { fill: "#a08b4a", line: 2 });
+  drawDoor(p);
   p.shape(curve([[-22, 404], [-6, 390], [40, 394], [88, 389], [100, 402], [50, 411], [-4, 412]]), { fill: "#7f6a6a", line: 2.6 });
   p.shape([[-142, 494], [-103, 266], [-99, 268], [-130, 494]], { fill: "rgba(14,9,12,.34)", line: 0 }); // bóng trên tường, chụm vào chỗ cán chạm tường
   floorShadow(c, -118, 529, 25, 6);
@@ -483,9 +496,9 @@ function drawPerson(ctx: CanvasRenderingContext2D, c: Content, s: GameState, x: 
   }
   const low = c.balance.work.tiredBelow;
   const { satiety, hydration, warmth } = x.stats;
-  const need = { cold: warmth < low, hungry: satiety < low, thirsty: hydration < low, sick: x.sick !== null };
+  const need = { cold: warmth < low, hungry: satiety < low, thirsty: hydration < low, sick: x.sick !== null, dazed: x.stress !== null };
   const worst = Math.min(satiety, hydration, warmth);
-  const mood: Mood = need.sick || worst < low ? "bad" : worst < c.balance.statMax / 2 ? "meh" : "ok";
+  const mood: Mood = need.sick || worst < low ? "bad" : need.dazed || worst < c.balance.statMax / 2 ? "meh" : "ok";
   const skin = need.sick ? "#e0a48c" : need.cold ? "#aab6c2" : need.hungry ? "#cfc09c" : "#e2bd95";
   if (need.cold) ctx.translate(Math.sin(t * 37 + i) * 2, 0);
   seat.draw({
@@ -631,11 +644,18 @@ function hair(p: Pen, i: number): void {
   }
 }
 
-function face(p: Pen, i: number, mood: Mood, n: { cold: boolean; hungry: boolean; thirsty: boolean; sick: boolean }, t: number, dim: string): void {
+function face(p: Pen, i: number, mood: Mood, n: { cold: boolean; hungry: boolean; thirsty: boolean; sick: boolean; dazed: boolean }, t: number, dim: string): void {
   const blink = (t + i * 1.3) % 3.7 > 3.55;
   const look = [0.5, 1.8, -2][i % 3]!; // mỗi đứa nhìn một hướng
   for (const k of [-1, 1]) {
     const ex = k * 14;
+    if (n.dazed) p.shape(curve([[ex - 11, 3], [ex, 7], [ex + 11, 3], [ex + 9, 15], [ex, 19], [ex - 9, 15]]), { fill: "#6b4f63", line: 0 }); // quầng thâm
+    if (n.dazed && !blink) { // mắt mở trừng, con ngươi bé xíu nhìn vào khoảng không
+      p.shape(oval(ex, 0, 9, 9), { fill: "#ece6d6", line: 2.4 });
+      p.shape(oval(ex + k * 1.5, -1, 1.5, 1.7), { fill: INK, line: 0.6 });
+      p.line(curve([[ex - 9, -13 - k * 3], [ex, -15], [ex + 9, -13 + k * 3]], true), 3);
+      continue;
+    }
     if (blink) p.line([[ex - 7, 1], [ex + 7, 1]], 2.6);
     else {
       p.shape(oval(ex, 0, 8, mood === "bad" ? 7 : 8.5), { fill: "#ece6d6", line: 2.2 });
@@ -660,7 +680,8 @@ function face(p: Pen, i: number, mood: Mood, n: { cold: boolean; hungry: boolean
   if (n.cold) {
     p.shape(rect(-12, 21, 24, 9), { fill: "#ece6d6", line: 2.4 });
     p.line([[-12, 26], [-8, 23], [-4, 28], [0, 23], [4, 28], [8, 23], [12, 26]], 1.8);
-  } else if (n.thirsty) {
+  } else if (n.dazed) p.line([[-9, 27], [-4, 25], [1, 28], [6, 25], [10, 27]], 2.6);
+  else if (n.thirsty) {
     p.shape(oval(0, 24, 10, 7), { fill: "#4d211e", line: 2.6 });
     p.shape(curve([[-6, 25], [6, 25], [5, 36], [-5, 36]]), { fill: "#b8696a", line: 2 });
   } else if (n.hungry) p.shape(oval(0, 25, 7, 6), { fill: "#4d211e", line: 2.6 });

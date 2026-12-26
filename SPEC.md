@@ -9,7 +9,7 @@
 ## 1. Game loop
 
 ```
-Phase 1 (điện chớp tắt 3s -> 60s) --resources, items--> [Ngày: Event -> Kế hoạch -> Qua đêm] lặp tới khi nộp bài hoặc cả ba gục --> Ending
+Phase 1 (điện chớp tắt 3s -> 60s) --resources, items--> [Ngày: Event -> Kế hoạch -> Qua đêm] lặp tới khi được cứu hoặc cả ba gục --> Ending
 ```
 
 ### Phase 1: Scavenge
@@ -64,11 +64,11 @@ Lấy đồ lạ là đánh đổi, đo ở tốc độ 160: bot lấy cả đ�
 - Lối đi hẹp nhất là 28 px. Nhặt đồ theo bán kính 28 px tính từ chân, không cần chạm đúng sprite.
 
 ### Phase 2: Journal, mỗi ngày
-1. **Event** (tối đa 1): event hẹn trước đã tới ngày được ưu tiên. Nếu không có, `quietChance` (35%) là ngày yên bình. Còn lại, event thù dai (`grudge`) đủ điều kiện có `grudgeChance` (60%) xảy ra, rồi mới tới event `random` bốc theo `weight`. Event chưa gặp luôn được bốc trước; chỉ khi không còn event mới nào đủ điều kiện mới kể lại event cũ, và phải cách lần trước ít nhất `eventCooldown` (25) ngày. Event có `"repeat": true` trong `trigger` (`phong-ben-du-laptop`, `xin-thuoc-cam`) là đường cứu nên hết cooldown là quay lại được ngay. Event hẹn trước không bị các giới hạn này. Ngày yên bình ghi một câu ngắn lấy từ `quiet.json`.
+1. **Event** (tối đa 1): event hẹn trước đã tới ngày được ưu tiên. Nếu không có, `quietChance` (35%) là ngày yên bình. Còn lại, event thù dai (`grudge`) đủ điều kiện có `grudgeChance` (60%) xảy ra, rồi mới tới event `random` bốc theo `weight`. Event chưa gặp luôn được bốc trước; chỉ khi không còn event mới nào đủ điều kiện mới kể lại event cũ, và phải cách lần trước ít nhất `eventCooldown` (25) ngày. Event có `"repeat": true` trong `trigger` (`phong-ben-du-laptop`, `xin-thuoc-cam`, `tan-so-cuu-ho`) là đường cứu nên hết cooldown là quay lại được ngay. Event hẹn trước không bị các giới hạn này. Ngày yên bình ghi một câu ngắn lấy từ `quiet.json`.
 2. **Kế hoạch:** mỗi người ăn hay không, uống hay không, và một việc: nghỉ, làm đồ án hoặc expedition (tối đa `maxAway` = 1 người vắng phòng cùng lúc; ai vừa về sáng nay thì phải ở phòng một đêm rồi mới đi tiếp, `justBack`). Cả phòng chọn sưởi hay không.
 3. **Qua đêm:** engine tính theo mục 2, ghi nhật ký, kiểm tra kết thúc.
 
-**Chuyện hôm nay, sáng mai mới tính.** Mọi được mất của event (đồ, tiến độ, chỉ số) nằm trong `state.arriving` tới sáng hôm sau, kết quả cũng chỉ hiện ở trang nhật ký sáng hôm sau. Đồ đã hứa đưa đi thì đêm nay không dùng được (`owed`). Ngoại lệ tính ngay: `submit`, và `stat` đi cùng `sendOut`.
+**Chuyện hôm nay, sáng mai mới tính.** Mọi được mất của event (đồ, tiến độ, chỉ số) nằm trong `state.arriving` tới sáng hôm sau, kết quả cũng chỉ hiện ở trang nhật ký sáng hôm sau. Đồ đã hứa đưa đi thì đêm nay không dùng được (`owed`). Ngoại lệ tính ngay: `rescue`, và `stat` đi cùng `sendOut`.
 
 UI phải chặn kế hoạch vượt quá kho.
 
@@ -78,7 +78,7 @@ Qua ngày nhanh: mẩu giấy góc trên trái hiện chuyện đêm qua, kế h
 
 ## 2. Công thức mỗi ngày
 
-Chỉ số mỗi người nằm trong 0..100. Bắt đầu: satiety 70, hydration 70, warmth 80. Tính đúng thứ tự sau, chỉ cho người chưa gục:
+Chỉ số mỗi người nằm trong 0..100. Bắt đầu: satiety 70, hydration 70, warmth 80. Tính đúng thứ tự sau, chỉ cho người chưa gục. Nội tại từng người cộng thêm vào các số này (xem dưới):
 
 ```
 1. Trừ kho
@@ -91,6 +91,7 @@ Chỉ số mỗi người nằm trong 0..100. Bắt đầu: satiety 70, hydratio
    sưởi: warmth    += 50 cho mỗi người
 3. Làm đồ án (cần laptop), mỗi người làm:
    progress += floor(3 * (min(satiety, hydration, warmth) < 30 ? 0.5 : 1))
+   đang ngáo: progress nhân thêm 0.5, 20% làm hỏng 1 món trong kho
    warmth   -= 2
 4. Người lên đường: warmth -= 20 (mang áo mưa: 10), chuyến dài ngẫu nhiên 2-4 ngày
 5. Hao hụt đêm, người ở phòng
@@ -100,7 +101,7 @@ Chỉ số mỗi người nằm trong 0..100. Bắt đầu: satiety 70, hydratio
    đang ốm: mỗi chỉ số -= 4 nữa
 6. Người đi vắng: mỗi chỉ số -= gấp đôi mức hao cơ bản. Hết chuyến thì về (xem dưới)
 7. Chặn mọi chỉ số về 0..100. Chỉ số nào bằng 0 thì người đó gục tới hết game.
-8. Đồ từ event hôm nay vào kho hoặc rời kho, rồi xét bệnh (xem dưới).
+8. Đồ từ event hôm nay vào kho hoặc rời kho, rồi xét bệnh và ngáo (xem dưới).
 ```
 
 Kho không bao giờ âm. Cả nhóm cùng làm vẫn chỉ tốn nửa power. Ở bước 3-5 chỉ số có thể tạm âm; chỉ xét gục ở bước 7. Chỉ số từ event cộng trừ trước bước 1 của đêm đó.
@@ -114,48 +115,73 @@ Kho không bao giờ âm. Cả nhóm cùng làm vẫn chỉ tốn nửa power. �
 - Đang ốm: chỉ nghỉ được, mỗi đêm hao thêm 4 mỗi chỉ số, event không đẩy ra ngoài được.
 - Khỏi: đủ số đêm vừa được ăn hoặc uống vừa có túi sưởi; hoặc uống `thuoc-cam` (khỏi ngay trong đêm, mất thuốc). Thuốc kiếm từ expedition và event `xin-thuoc-cam`.
 
+**Ngáo** (`balance.stress`, mã trong content là `stress`). `survivor.stress.left` là số đêm nghỉ còn thiếu, lúc dính bốc 2-3. Người đang ốm không dính thêm.
+- Dễ dính khi (cộng dồn, xét mỗi đêm): làm đồ án từ 4 đêm liền (15%, Nam 24%); ở trong phòng 8 đêm liền mà không có gì chơi (8%); trong nhóm có người đang ốm hoặc đã gục (3%).
+- Đang ngáo: vẫn làm đồ án và ra ngoài được, nhưng làm đồ án chỉ được một nửa và 20% làm hỏng một món trong kho.
+- Tỉnh lại: chọn Nghỉ, mỗi đêm bớt 1. Có đồ giải trí trong phòng thì tự bớt thêm theo `fun` của món tốt nhất: Uno 2, loa kẹo kéo 2, gấu bông 1. Không có đồ vẫn tỉnh, chỉ chậm hơn. Đêm nghỉ có đồ giải trí cũng đưa số ngày bị nhốt về 0.
+
+**Nội tại** (`trait` trong `balance.characters`). Dòng `text` hiện ở trang Kế hoạch và khi rê chuột vào tên.
+
+| Người | Điểm mạnh | Điểm yếu |
+|---|---|---|
+| Nam | Làm đồ án +1% mỗi ngày | Dễ ngáo vì cày liên tục hơn 1,6 lần |
+| Minh | Ra ngoài: khả năng tai nạn, tay trắng nhân 0,7; thêm trung bình 0,3 món | Mỗi đêm tụt thêm 1 no |
+| Chân | Mỗi đêm bớt mất 1 ấm | Mỗi đêm tụt thêm 1 nước |
+
 **Khó dần.** Từ ngày 15 (`loot.fadeFrom`), đồ kiếm thêm giảm 1% mỗi ngày, thấp nhất còn 40%. Mỗi 15 ngày, mỗi đêm mất thêm 1 warmth, tối đa 9. Bỏ phần này thì bot khéo gần như bất tử (95% ván qua ngày 100).
 
 **Phòng trống.** Mọi người ở phòng đều gục mà còn một người ngoài đường thì các ngày tự trôi tới khi người đó về.
 
-**Ngưỡng cân bằng.** Bot chạy trên `rules.ts`, không phải người thật. "Mới chơi": 14 slot đồ, chọn event ngẫu nhiên, gần cạn đồ mới đi kiếm, 1.000 ván. "Khá": 16 slot có 5 pin, mỗi ngày thử vài phương án trên ván giả lập rồi mới chọn, 196 ván, sai số khoảng ±6 điểm. Cả hai đều có sẵn laptop và chăn, và luôn kịp về cửa ở Phase 1. Thắng là đủ cả ba người lúc nộp.
+**Ngưỡng cân bằng.** Bot chạy trên `rules.ts`, không phải người thật. "Mới chơi": 14 slot đồ, chọn event ngẫu nhiên, gần cạn đồ mới đi kiếm, 1.000 ván. "Khá": 16 slot có 5 pin, mỗi ngày thử vài phương án trên ván giả lập rồi mới chọn, 196 ván, sai số khoảng ±6 điểm. Cả hai đều có sẵn laptop và chăn, và luôn kịp về cửa ở Phase 1. Thắng là đủ cả ba người lúc được cứu. Bot khá bị ngáo trung bình 1,8 lần mỗi ván, mở được ít nhất một chuỗi cứu hộ ở 19% số ván, và 5% số ván thắng mà không nộp bài.
 
 | Cách chơi | Thắng | Một phần | Thua | Làm xong đồ án | Ngày thắng (p10 / trung vị / p90) | Ngày thua (trung vị) |
 |---|---|---|---|---|---|---|
-| Mới chơi | 0,4% | 1,8% | 97,8% | 3,7% | 20 / 28 / 31 | 32 |
-| Khá | 31,1% | 9,7% | 59,2% | 53% | 20 / 26 / 36 | 34 |
+| Mới chơi | 1,4% | 4,4% | 94,2% | 5,5% | 23 / 30 / 39 | 33 |
+| Khá | 32,7% | 16,3% | 51,0% | 46% | 23 / 29 / 35 | 32 |
 
 Một chuyến tay không trung bình mang về 2,7 món (gồm cả phần của outcome), người đi mất khoảng 49 ấm, 25 no, 31 nước và 24% về là ốm.
 
 ## 3. Thắng / thua
 
-Không có giới hạn ngày. Game kết thúc khi mọi người đều gục, khi nộp bài, hoặc khi kẹt ngoài cửa ở Phase 1.
+Không có giới hạn ngày. Game kết thúc khi mọi người đều gục, khi được cứu (effect `rescue`), hoặc khi kẹt ngoài cửa ở Phase 1. Nộp đồ án không kết thúc ván: bão vẫn còn đó.
 
-**Chờ sóng** (`balance.signal`). Đồ án đủ 100% thì chưa thắng: 2-4 ngày sau mới có event `co-song-tro-lai`, nộp tốn 1 pin và cần laptop. Không nộp được thì event hẹn lại sau 2-4 ngày nữa. Progress từ `submitFrom` = 50 tới dưới 100 thì được bỏ cuộc và chốt bản dở, ra ending một phần.
+Có bốn đường tới `rescue`, đi đường nào trước cũng được. Ba đường sau không cần laptop hay đồ án:
+1. **Đồ án:** làm đủ 100%, chờ sóng, nộp bài kèm tin kêu cứu (flag `da-nop-bai`), 3 ngày sau xe tới.
+2. **Radio:** `tan-so-cuu-ho` (từ ngày 12, 2 pin, 60% có người nghe, flag `cuu-ho-da-ghi-ten`), 5 ngày sau `den-hieu-san-thuong` (2 pin hoặc mất chăn bông), 6 ngày sau xe tới.
+3. **Xe phá băng:** `xe-pha-bang-cong-truong` (từ ngày 12, 1 pin), 5 ngày sau `phat-tin-hieu-xe-pha-bang` (mũ Noel, loa kẹo kéo hoặc 2 pin), 6 ngày sau xe tới.
+4. **Tòa đối diện:** `lien-lac-toa-doi-dien` (từ ngày 10, 1 mì), 5 ngày sau `mo-hanh-lang-tang-bon` (băng keo hoặc 2 pin), 6 ngày sau hành lang mở.
 
- Người đang đi vắng lúc nộp vẫn được tính là còn trụ. Xét ending theo `priority` từ cao xuống, lấy cái đầu tiên đạt:
+Flag của ending riêng từng đường bật ngay trong kết quả có `rescue`, để ending luôn khớp với đường vừa đi.
+
+**Chờ sóng** (`balance.signal`). Đồ án đủ 100% thì chưa nộp được ngay: 2-4 ngày sau mới có event `co-song-tro-lai`, nộp tốn 1 pin và cần laptop. Không nộp được thì event hẹn lại sau 2-4 ngày nữa. Nộp xong thì tiến độ đứng yên và các event random có effect `progress` không ra nữa.
+
+Người đang đi vắng lúc xe tới vẫn được đón. Xét ending theo `priority` từ cao xuống, lấy cái đầu tiên đạt:
 
 | Ending | Kết quả | Điều kiện |
 |---|---|---|
 | Kẹt ngoài cửa chống băng | Thua | Hết 60 giây mà chưa về tới cửa |
-| Chờ một vạch sóng | Thua | Không còn ai, progress = 100 |
+| Chờ một vạch sóng | Thua | Không còn ai, progress = 100, chưa nộp |
+| Bài qua môn, người chưa qua bão | Thua | Không còn ai, đã nộp bài |
 | Cả phòng cùng sốt | Thua | Cả ba gục trong lúc đang ốm (`sickDown`) |
 | Đồ án nằm trong cái laptop bỏ quên | Thua | Không còn ai, không có laptop |
 | Để dành tới cuối cùng | Thua | Không còn ai, còn từ 2 mì và 2 nước |
 | Chưa qua nổi hai tuần | Thua | Không còn ai, tới ngày 14 |
 | Cục pin cuối cùng | Thua | Không còn ai, progress từ 50, hết pin |
 | Phòng tối | Thua | Không còn ai, các trường hợp còn lại |
-| Cả dãy KTX ăn lẩu | Thắng | Cả 3 còn trụ, progress = 100, flag `da-mo-tiec-lau`, còn giữ nồi lẩu |
-| Đêm nhạc khu KTX | Thắng | Cả 3 còn trụ, progress = 100, flag `dem-nhac-xom-tro`, còn giữ loa |
-| Qua môn nhờ bùa | Thắng | Cả 3 còn trụ, progress = 100, flag `qua-mon-nho-bua`, còn giữ bùa |
-| Đồ án bốn tác giả | Thắng | Cả 3 còn trụ, progress = 100, flag `meo-o-lai`, còn từ 6 mì |
-| Chiến thần deadline | Thắng | Cả 3 còn trụ, progress = 100, flag `chay-kpi-qua-da`, nộp trước hết ngày 18 |
-| Khách VIP khu KTX | Thắng | Cả 3 còn trụ, progress = 100, flag `chu-tro-quy-men` và `da-giup-hang-xom` |
-| Huyền thoại khu KTX | Thắng | Cả 3 còn trụ, progress = 100, flag `du-tiec-xom-tro`, nộp từ ngày 30 |
-| Noel trọn vẹn | Thắng | Cả 3 còn trụ, progress = 100 |
-| Nộp bài thiếu người | Một phần | Progress = 100, còn 1-2 người |
-| Hiệp ước gói mì | Một phần | Nộp dở (progress 50-99), flag `hoi-nhin-doi-noi-day` |
-| Hẹn kỳ sau | Một phần | Nộp dở (progress 50-99) |
+| Cả dãy KTX ăn lẩu | Thắng | Cả 3 còn trụ, đã nộp bài, flag `da-mo-tiec-lau`, còn giữ nồi lẩu |
+| Đêm nhạc khu KTX | Thắng | Cả 3 còn trụ, đã nộp bài, flag `dem-nhac-xom-tro`, còn giữ loa |
+| Qua môn nhờ bùa | Thắng | Cả 3 còn trụ, đã nộp bài, flag `qua-mon-nho-bua`, còn giữ bùa |
+| Đồ án bốn tác giả | Thắng | Cả 3 còn trụ, đã nộp bài, flag `meo-o-lai`, còn từ 6 mì |
+| Chiến thần deadline | Thắng | Cả 3 còn trụ, đã nộp bài, flag `chay-kpi-qua-da`, được đón trước hết ngày 24 |
+| Khách VIP khu KTX | Thắng | Cả 3 còn trụ, đã nộp bài, flag `chu-tro-quy-men` và `da-giup-hang-xom` |
+| Huyền thoại khu KTX | Thắng | Cả 3 còn trụ, đã nộp bài, flag `du-tiec-xom-tro`, được đón từ ngày 30 |
+| Noel trọn vẹn | Thắng | Cả 3 còn trụ, đã nộp bài |
+| Liên minh KTX liên tòa | Thắng | Cả 3 còn trụ, đi đường tòa đối diện (xét trước mọi ending thắng khác) |
+| Đoàn xe phá băng tới cổng | Thắng | Cả 3 còn trụ, chưa nộp bài, đi đường xe phá băng |
+| Sống trước, học sau | Thắng | Cả 3 còn trụ, chưa nộp bài, flag `cuu-ho-da-ghi-ten` |
+| Nộp bài thiếu người | Một phần | Được cứu, đã nộp bài, còn 1-2 người |
+| Hiệp ước gói mì | Một phần | Được cứu, chưa nộp bài, còn 1-2 người, flag `hoi-nhin-doi-noi-day` |
+| Hẹn kỳ sau | Một phần | Được cứu, chưa nộp bài, còn 1-2 người |
 
 Ending đã đạt được ghi vào Bộ sưu tập (nút ở màn đầu và màn kết), nhớ theo `id` trong localStorage của từng trình duyệt. Đổi `id` của ending là người chơi mất ô đã mở. Ending chưa mở hiện thành ô "???" kèm `hint`.
 
@@ -168,7 +194,7 @@ Ending đã đạt được ghi vào Bộ sưu tập (nút ở màn đầu và m
 - Flag nào được đọc thì phải có chỗ bật. Event `scheduled` phải có chỗ gọi `scheduleEvent`. Event `grudge` phải có điều kiện `streak` ở tầng ngoài cùng của `conditions`.
 - Mỗi event có 2-4 choice, ít nhất một choice có `conditions` rỗng. Mỗi choice có ít nhất một outcome không có `conditions`.
 - Ending có `priority` thấp nhất, và chỉ ending đó, có `conditions` rỗng.
-- `target: "actor"` và effect `sick` chỉ dùng trong kết quả expedition. Effect `submit` chỉ dùng trong event của `balance.signal`.
+- `target: "actor"` và effect `sick` chỉ dùng trong kết quả expedition. Effect `rescue` chỉ dùng trong event, và phải có đường `scheduleEvent` từ event của `balance.signal` dẫn tới nó.
 - Biên độ một effect theo `balance.effectLimits`: resource tối đa ±2, stat ±20, progress ±10.
 - Item mới dùng một emoji làm `sprite`; chưa có tranh riêng trong `src/icons.ts` thì game vẽ thành gói giấy in emoji đó. Chỗ đặt trong phòng Phase 2 nằm ở `PLACES` của `src/scene.ts`. Tăng `spawnCount` thì phải đủ điểm trong `room.spawns` (đã dùng hết 28 điểm, tính cả 3 món đồ lạ).
 
@@ -244,11 +270,30 @@ Khi người chơi bấm một choice, engine bỏ các outcome không đạt đ
 |---|---|---|
 | `hungry` | Nhịn ăn trong khi có người khác ăn | Được ăn. Hôm không ai ăn thì giữ nguyên |
 | `work` | Làm đồ án | Làm việc khác |
+| `indoors` | Ở trong phòng qua đêm | Rời phòng, hoặc nghỉ khi có đồ giải trí |
 
 `streak` dùng được ở mọi chỗ nhận điều kiện. Event dùng `"trigger": { "type": "grudge", "weight": 1 }` thì được chen trước event random; `weight` chỉ so giữa các event thù dai với nhau.
 
 - Event thù dai trừ đồ thì nên trả lại thứ khác tương xứng. Khoảng một nửa nên vô hại hoặc có lợi, vì người bị nhịn đã chịu thiệt chỉ số rồi.
 - Mẫu để chép: `tieng-nhai-trong-dem` (hungry), `bon-muoi-trang-chu-j` (work), `ke-trom-mo-cua` (alive và outcome theo flag).
+
+### Ngáo: `stress`
+
+- Điều kiện `{ "stress": "nam" }` đúng khi Nam đang ở phòng và đang ngáo. Nó đã bao gồm `alive`.
+- Effect `{ "type": "stress", "target": "nam", "value": false }` cho tỉnh lại, `true` cho ngáo luôn. `target` nhận `all` hoặc id nhân vật (`actor` chỉ trong expedition). Áp vào sáng mai như các effect khác, engine không tự ghi câu nào nên lời dẫn phải kể.
+- Event giải stress nên khoá bằng `{ "stress": ... }` ở `conditions` của event và có một lựa chọn miễn phí. Mẫu: `nam-noi-chuyen-voi-file`.
+
+### Gõ cửa: `knock`
+
+Thêm `"knock": true` vào event (cùng cấp với `title`). Khi event hiện ra trong phòng, game phát `knock.mp3` và rung cửa. Chỉ dùng khi lời dẫn có người gõ cửa ngay lúc này. Mẫu: `go-cua-nua-dem`.
+
+### Chuỗi cứu hộ: `rescue`
+
+`{ "type": "rescue" }` kết thúc ván ngay, ending chọn theo `priority`. Mọi chuỗi nên kết ở event có sẵn `cuu-ho-toi-cong`: bước cuối chỉ cần `scheduleEvent` tới nó.
+
+- Mở đầu bằng event random, bật flag `cuu-ho-da-ghi-ten` (ending "Sống trước, học sau" cần flag này) rồi hẹn các bước sau.
+- Phải tốn hơn làm đồ án: ít nhất 10 ngày và 2-4 món từ lúc mở đầu. Rẻ hơn thì không ai làm đồ án nữa.
+- Bước hẹn trước mà không đạt `conditions` thì bị bỏ, chuỗi đứt luôn. Nên để `conditions` của bước giữa rỗng và cho một lựa chọn miễn phí hẹn lại chính nó, như `den-hieu-san-thuong`.
 
 ### Đồ lạ: viết chỗ dùng
 
@@ -311,7 +356,7 @@ Lệnh: `npm run dev`, `npm test`, `npm run validate:content`, `npm run build`. 
 - Âm thanh (`audio.ts`), file nằm trong `public/sfx/`:
   - Hiệu ứng: `page-flip,pickup,drop,power-out`. Thiếu file thì dùng tiếng tổng hợp. Tiếng "tay đầy" (`sfx.full`) chỉ có bản tổng hợp, chủ ý. Mức to nhỏ từng file nằm ở `LEVEL`.
   - Nhạc nền: `bgm-scavenge.mp3` từ lúc điện sập tới hết giờ, `bgm-shelter.mp3` lặp suốt Phase 2. Thiếu file thì im. Muốn thay nhạc chỉ cần chép đè file cùng tên. Sau đó chỉnh `LEVEL` cho vừa tai. Hai file hiện tại đều CC0 từ OpenGameArt, đã hạ sẵn còn khoảng -20 và -24 LUFS nên không cần `LEVEL`: "Countdown to Myocardial Infarction" (Peter Gresser) và "Wintery Loop" (Emma_MA). Mở Cài đặt thì nhạc dừng, đóng lại thì phát tiếp đúng chỗ.
-  - Nguồn hiệu ứng (đều CC0, OpenGameArt): StarNinjas, Kenney, CleytonKauffman. Trang duyệt: `/sfx-review/index.html` khi chạy dev (thêm `?cu` cho các âm đợt trước), không vào bản build.
+  - Nguồn hiệu ứng (đều CC0, OpenGameArt): StarNinjas, Kenney, CleytonKauffman. `knock.mp3` ghép từ ba tiếng `wood_hit_02` trong "[100 CC0 SFX #2](https://opengameart.org/content/100-cc0-sfx-2)" của rubberduck. Trang duyệt: `/sfx-review/index.html` khi chạy dev (thêm `?cu` cho các âm đợt trước), không vào bản build.
 
 ## 7. Chưa làm trong slice
 
