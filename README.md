@@ -6,13 +6,13 @@
 
 Game web 2D chơi một mình, tiếng Việt, lấy cảm hứng từ "60 Seconds!". Toàn bộ hình là nét mực vẽ bằng code trên Canvas.
 
-![Màn đầu: ba sinh viên trong phòng KTX tối, bên dưới là chỗ chọn người chạy](docs/man-dau.jpg)
+![Màn tiêu đề: logo đồng hồ 60 giây, menu, và ba sinh viên quanh ngọn nến trong phòng KTX](docs/man-dau.jpg)
 
 ## Cách chơi
 
 **Chọn người chạy.** Nam cân bằng, Minh nhanh mà ít tay, Chân ôm nhiều mà chậm. Chơi quen rồi thì bật thêm Thử thách: tối om từ giây 0, chỉ còn 35 giây, hoặc bão lạnh hơn 80%.
 
-![Màn chọn người chạy và khu Thử thách: chọn Chân, bật Tối om từ giây 0 và Bão cực đại](docs/chon-nguoi-chay.jpg)
+![Màn chọn người chạy: đang chọn Minh, bật thử thách Tối om từ giây 0](docs/chon-nguoi-chay.jpg)
 
 **Phase 1, vơ đồ trong 60 giây.** Cầm đèn pin mò trong bóng tối, ôm càng nhiều chạy càng chậm. Đồ mang về tới thảm PHÒNG KTX mới tính. Hết giờ mà chưa đứng ở cửa phòng là kẹt ngoài, thua luôn.
 

@@ -462,7 +462,7 @@ function drawFloor(p: Pen, c: Content): void {
 
 /** Hình đứng yên của một người, cho màn chọn người chạy. */
 export function heroPortrait(c: Content, who: number): HTMLCanvasElement {
-  const cv = bake(72, 78, 34, 68, 40 + who, (p) => drawHero(p, 0, 0, c.balance.characters[who]!.color, who, 1, 0, 0, 0), 2);
+  const cv = bake(72, 78, 34, 68, 40 + who, (p) => drawHero(p, 0, 0, c.balance.characters[who]!.color, who, 1, 0, 0, 0), 5);
   cv.setAttribute("aria-hidden", "true");
   return cv;
 }

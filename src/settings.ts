@@ -5,7 +5,7 @@ import { el } from "./dom.ts";
 
 const BUS: Record<Bus, string> = { sfx: "Hiệu ứng", music: "Nhạc nền" };
 
-const corner = el("button", { type: "button", class: "corner", click: open }, "Cài đặt (Esc)");
+const corner = el("button", { type: "button", class: "corner", click: openSettings }, "Cài đặt (Esc)");
 const panel = el("dialog", {
   class: "card settings", "aria-labelledby": "settings-title",
   click: (e) => e.target === panel && panel.close(),
@@ -14,7 +14,7 @@ const panel = el("dialog", {
 
 export const isPaused = (): boolean => panel.open;
 
-function open(): void {
+export function openSettings(): void {
   if (!panel.open) panel.showModal(), pauseMusic(true);
 }
 
@@ -35,7 +35,7 @@ export function mountSettings(): void {
     slider("sfx"),
     slider("music"),
     el("label", {}, el("input", { type: "checkbox", checked: isMuted(), change: () => void toggleMute() }), el("span", {}, "Tắt hết tiếng")),
-    el("div", {}, el("button", { type: "button", class: "primary", autofocus: true, click: () => panel.close() }, "Chơi tiếp")),
+    el("div", {}, el("button", { type: "button", class: "primary", autofocus: true, click: () => panel.close() }, "Xong")),
   );
   document.body.append(corner, panel);
   document.addEventListener("keydown", (e) => {
@@ -44,6 +44,6 @@ export function mountSettings(): void {
     if (e.repeat) return e.preventDefault();
     if (document.querySelector("dialog[open]")) return;
     e.preventDefault();
-    open();
+    openSettings();
   });
 }

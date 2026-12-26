@@ -11,7 +11,7 @@ import type { ChallengeId, CharacterId, GameState } from "./types.ts";
 import { clearSave, loadSave } from "./save.ts";
 import { heroPortrait, runScavenge } from "./scavenge.ts";
 import { sceneView } from "./scene.ts";
-import { mountSettings } from "./settings.ts";
+import { mountSettings, openSettings } from "./settings.ts";
 import { atDoor, slotsOf } from "./scavengeSim.ts";
 import { FONT } from "./sketch.ts";
 
@@ -26,52 +26,83 @@ const dares = new Set<ChallengeId>();
 
 const pct = (x: number) => `${Math.round(x * 100)}%`;
 
+const MAX_SPEED = Math.max(...c.balance.characters.map((x) => x.run.speed ?? 1));
+const MAX_SLOTS = Math.max(...c.balance.characters.map((x) => x.run.carrySlots ?? c.balance.scavenge.carrySlots));
+
 function runnerPicker(): HTMLElement {
-  return el("fieldset", { class: "runners" }, el("legend", {}, "Ai chạy gom đồ?"), ...c.balance.characters.map((x, i) => {
+  return el("fieldset", { class: "runners" }, el("legend", { class: "sr" }, "Ai chạy gom đồ?"), ...c.balance.characters.map((x, i) => {
     const { carrySlots, encumbrance } = tune(c, [], x.id).balance.scavenge;
+    const speed = x.run.speed ?? 1;
     return el("label", {},
-      el("input", { type: "radio", name: "runner", checked: x.id === runner, change: () => (runner = x.id) }),
-      el("span", {}, heroPortrait(c, i), el("strong", {}, x.name), el("em", {}, x.run.text), el("small", {}, `${carrySlots} slot tay`), el("small", {}, `Tốc độ ${pct(x.run.speed ?? 1)}`), el("small", {}, `Mỗi slot chậm ${pct(encumbrance)}`)),
+      el("input", { type: "radio", name: "runner", autofocus: x.id === runner, checked: x.id === runner, change: () => ((runner = x.id), sfx.pick()) }),
+      el("span", {}, heroPortrait(c, i), el("strong", {}, x.name), el("em", {}, x.run.text),
+        el("small", {}, "Ôm đồ", el("i", { class: "pips" }, ...Array.from({ length: MAX_SLOTS }, (_, n) => el("i", n < carrySlots ? { class: "on" } : {}))), `${carrySlots} slot`),
+        el("small", {}, "Tốc độ", el("i", { class: "track" }, el("i", { class: "fill", style: `width:${(speed / MAX_SPEED) * 100}%` })), pct(speed)),
+        el("small", { class: "slow" }, `Mỗi slot ôm trên tay chậm ${pct(encumbrance)}`)),
     );
   }));
 }
 
 function darePicker(): HTMLElement {
-  const label = () => `Thử thách: ${dares.size ? `đang bật ${dares.size}` : "tắt"}`;
-  const head = el("summary", {}, label());
-  return el("details", { class: "dares", open: dares.size > 0 }, head, ...c.balance.challenges.map((x) =>
-    el("label", {}, el("input", { type: "checkbox", checked: dares.has(x.id), change: () => (dares.delete(x.id) || dares.add(x.id), (head.textContent = label())) }), el("span", {}, el("strong", {}, x.name), ` ${x.text}`))));
+  return el("fieldset", { class: "dares" }, el("legend", {}, "Thử thách (tuỳ chọn)"), ...c.balance.challenges.map((x) =>
+    el("label", {}, el("input", { type: "checkbox", checked: dares.has(x.id), change: () => void (dares.delete(x.id) || dares.add(x.id)) }), el("span", {}, el("strong", {}, x.name), el("small", {}, x.text)))));
 }
 
+/** Màn phủ kín cửa sổ, nền là phòng KTX đang sống. */
+function stage(kind: string, cover: GameState, ...children: Node[]): void {
+  root.replaceChildren(el("section", { class: `stage ${kind}` }, sceneView(c, () => cover), el("div", { class: "snowfall", "aria-hidden": "true" }), ...children));
+  root.querySelector<HTMLElement>("[autofocus]")?.focus();
+}
+const turnTo = (screen: () => void) => () => (sfx.load(), sfx.page(), screen());
+
 function title(): void {
-  const names = c.balance.characters.map((x) => x.name).join(", ");
   const saved = loadSave(c);
   const cover = saved ?? newGame(c, 1);
-  show(
-    sceneView(c, () => cover),
-    el("h1", {}, "60 Giây KTX: Noel Đóng Băng"),
-    el("p", {}, `Đêm 24/12, siêu bão băng ập xuống, cả thành phố đóng băng không biết tới bao giờ. Loa KTX hú còi: ${c.balance.scavenge.seconds} giây nữa cắt cầu dao tổng, cửa chống băng ở khu sinh hoạt chung đóng sập.`),
-    el("p", {}, `Vơ đồ chạy về phòng KTX cho ${names}. Món có nhãn số chiếm nhiều slot tay hơn. Hết giờ mà chưa đứng ở cửa phòng là kẹt ngoài, thua luôn.`),
-    runnerPicker(),
-    darePicker(),
-    el("p", { class: "note" }, "WASD hoặc phím mũi tên để chạy, Space hoặc E để nhặt."),
-    el("div", { class: "actions" }, ...(saved ? [button(`Chơi tiếp (Ngày ${saved.day})`, () => (sfx.load(), shelter(saved))), restartButton(saved.day)] : [button("Bắt đầu", play)]), collectionButton(title)),
+  const item = (text: string, click: () => void, note = "") => el("button", { type: "button", click }, text, ...(note ? [el("small", {}, note)] : []));
+  const items = [
+    ...(saved ? [item("Chơi tiếp", () => (sfx.load(), shelter(saved)), `Ngày ${saved.day}`)] : []),
+    item(saved ? "Chơi mới" : "Bắt đầu", turnTo(() => pick(cover, saved?.day))),
+    item("Bộ sưu tập", turnTo(() => collection(title)), tally(c.endings)),
+    item("Cài đặt", openSettings),
+  ];
+  items[0]!.toggleAttribute("autofocus", true);
+  const move = (e: Event) => {
+    const step = { ArrowDown: 1, ArrowUp: -1 }[(e as KeyboardEvent).key];
+    if (!step) return;
+    e.preventDefault();
+    items[(items.indexOf(document.activeElement as HTMLElement) + step + items.length) % items.length]!.focus();
+  };
+  stage("title", cover,
+    el("div", { class: "menu" },
+      el("h1", { "aria-label": "60 Giây KTX: Noel Đóng Băng" }, el("span", { class: "clock" }, "60"), el("span", { class: "big" }, "Giây KTX"), el("span", { class: "ice" }, "Noel Đóng Băng")),
+      el("nav", { "aria-label": "Menu chính", keydown: move }, ...items)),
   );
 }
 
-const collectionButton = (back: () => void) =>
-  button(`Bộ sưu tập (${tally(c.endings)})`, () => show(el("h1", {}, `Bộ sưu tập ending: ${tally(c.endings)}`), collectionList(c.endings), button("Quay lại", back)), false);
-
-/** Chơi mới là mất ván đang dở, nên phải bấm hai lần. */
-function restartButton(day: number): HTMLElement {
-  let sure = false;
-  const b = button("Chơi mới", () => {
-    if (sure) return clearSave(), play();
-    sure = true;
-    b.textContent = `Bỏ ván ngày ${day}? Bấm lần nữa`;
-  }, false);
-  return b;
+/** Chọn người chạy và thử thách. Đang có ván dở (day) thì phải bấm Chạy hai lần mới bỏ ván đó. */
+function pick(cover: GameState, day?: number): void {
+  const go = el("button", { type: "submit", class: "primary" }, "Chạy!");
+  let sure = day === undefined;
+  stage("pick", cover, el("form", {
+    keydown: (e) => (e as KeyboardEvent).repeat && (e as KeyboardEvent).key === "Enter" && e.preventDefault(), // giữ Enter từ menu thì không được chạy luôn
+    submit: (e) => {
+      e.preventDefault();
+      if (sure) return clearSave(), play();
+      sure = true;
+      go.textContent = `Bỏ ván ngày ${day}? Bấm lần nữa`;
+    },
+  },
+  el("h1", {}, "Ai chạy gom đồ?"),
+  el("p", {}, `Siêu bão ập xuống, ${c.balance.scavenge.seconds} giây nữa KTX cắt điện và sập cửa chống băng. Vơ đồ về phòng, hết giờ mà chưa đứng ở cửa phòng là kẹt ngoài, thua luôn.`),
+  runnerPicker(),
+  darePicker(),
+  el("div", { class: "actions" }, el("button", { type: "button", click: turnTo(title) }, "Quay lại"), el("span", {}, "WASD hoặc phím mũi tên để chạy, Space hoặc E để nhặt"), go)));
 }
+
+function collection(back: () => void): void {
+  show(el("h1", {}, `Bộ sưu tập ending: ${tally(c.endings)}`), collectionList(c.endings), button("Quay lại", back));
+}
+const collectionButton = (back: () => void) => button(`Bộ sưu tập (${tally(c.endings)})`, () => collection(back), false);
 
 function shelter(state: GameState): void {
   runJournal(root, tune(c, state.challenges), state, finale);
