@@ -1,6 +1,6 @@
 # Các phiên bản
 
-## V1.1.0 (đang làm)
+## V1.1.0
 
 **Thắng là thoát được khỏi bão**
 - Nộp đồ án không còn kết thúc ván. Tin kêu cứu gửi kèm bài sẽ gọi đoàn cứu hộ tới sau vài ngày, đủ ba người lên xe mới là thắng.

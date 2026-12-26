@@ -30,7 +30,7 @@ Căn phòng thay đổi theo ván chơi: vỏ mì, chai rỗng và đồ hỏng 
 
 ![Phòng KTX ngày 9: laptop bốc khói, áo mưa rách, vỏ mì và chai rỗng](docs/phong.jpg)
 
-Phiên bản hiện tại: V1.0.0, xem [CHANGELOG.md](CHANGELOG.md). Hiện có 80 sự kiện và 19 ending, ending chưa mở có gợi ý trong Bộ sưu tập. Ván đang chơi tự lưu trong trình duyệt từ Phase 2.
+Phiên bản hiện tại: V1.1.0, xem [CHANGELOG.md](CHANGELOG.md). Hiện có 104 sự kiện và 23 ending, ending chưa mở có gợi ý trong Bộ sưu tập. Ván đang chơi tự lưu trong trình duyệt từ Phase 2.
 
 ![Màn kết: ending "Phòng tối" sau 18 ngày](docs/man-ket.jpg)
 
