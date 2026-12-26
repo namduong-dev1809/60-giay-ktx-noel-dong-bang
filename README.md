@@ -32,7 +32,7 @@ Căn phòng thay đổi theo ván chơi: vỏ mì, chai rỗng và đồ hỏng 
 
 ![Phòng KTX ngày 9: laptop bốc khói, áo mưa rách, vỏ mì và chai rỗng](docs/phong.jpg)
 
-Phiên bản hiện tại: V1.2.0, xem [CHANGELOG.md](CHANGELOG.md). Hiện có 110 sự kiện và 23 ending, ending chưa mở có gợi ý trong Bộ sưu tập. Ván đang chơi tự lưu trong trình duyệt từ Phase 2.
+Có 110 sự kiện và 23 ending, ending chưa mở có gợi ý trong Bộ sưu tập. Ván đang chơi tự lưu trong trình duyệt từ Phase 2.
 
 ![Màn kết: ending "Phòng tối" sau 18 ngày](docs/man-ket.jpg)
 
@@ -45,6 +45,16 @@ Phiên bản hiện tại: V1.2.0, xem [CHANGELOG.md](CHANGELOG.md). Hiện có 
 | Esc | Cài đặt, tạm dừng, đóng sổ |
 
 Phase 1 cần bàn phím nên chưa chơi được trên điện thoại.
+
+## Các phiên bản
+
+| Phiên bản | Có gì mới | Sự kiện | Ending |
+|---|---|---|---|
+| **V1.2.0** (hiện tại) | Chọn Nam, Minh hoặc Chân để chạy 60 giây; 3 thử thách bật tắt ở màn đầu; tích nhiều đồ thì bị đột kích | 110 | 23 |
+| **V1.1.0** | Thắng là phải được cứu khỏi bão, có 4 đường cứu hộ; trạng thái ngáo; điểm mạnh, điểm yếu riêng từng người; tiếng gõ cửa | 104 | 23 |
+| **V1.0.0** | Bản đầy đủ đầu tiên: vơ đồ trong 60 giây, sống từng ngày bằng sổ tay, bệnh, ra ngoài kiếm đồ, làm và nộp đồ án, Bộ sưu tập ending | 80 | 19 |
+
+Chi tiết từng bản nằm trong [CHANGELOG.md](CHANGELOG.md).
 
 ## Chạy trên máy
 

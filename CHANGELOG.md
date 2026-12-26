@@ -2,9 +2,22 @@
 
 ## V1.2.0
 
-- Chọn người chạy 60 giây: Nam cân bằng, Minh nhanh nhưng chỉ 3 slot tay, Chân 5 slot tay nhưng chậm. Mỗi người một dáng riêng.
-- Thử thách ở màn đầu, bật được nhiều cái cùng lúc: Tối om từ giây 0, Chạy nước rút 35s, Bão cực đại. Màn ending ghi tên thử thách đã bật.
-- Tích quá nhiều đồ thì bị để ý: 6 sự kiện đột kích, từ phòng cuối dãy sang "kiểm kho" tới hai kẻ bịt mặt cạy cửa. Tổng cộng 110 sự kiện.
+**Chọn người chạy 60 giây**
+- Nam cân bằng: 4 slot tay, tốc độ 100%.
+- Minh nhanh nhẹn: 3 slot tay, tốc độ 118%, ôm đồ ít bị chậm hơn Nam một chút.
+- Chân khỏe tay: 5 slot tay, tốc độ 85%, ôm được loa kẹo kéo với laptop trong một lượt.
+- Mỗi người có dáng, tóc và mũ riêng, giống lúc ngồi trong phòng KTX.
+
+**Thử thách**
+- Bật ở màn đầu, bao nhiêu cái cùng lúc cũng được, mặc định tắt hết.
+- Tối om từ giây 0: điện sập ngay, không được liếc trước xem đồ nằm đâu.
+- Chạy nước rút 35s: chỉ còn 35 giây để vơ đồ.
+- Bão cực đại: mỗi đêm mất ấm nhanh hơn 80%.
+- Màn ending ghi tên thử thách đã bật.
+
+**Đột kích**
+- Tích từ 7 món cùng loại trở lên là bị để ý. 6 sự kiện mới, từ phòng cuối dãy sang "kiểm kho" tới hai kẻ bịt mặt cạy cửa. Nộp đồ cho yên, dùng đồ lạ để đuổi khéo, hoặc chặn cửa rồi chịu rủi ro.
+- Tổng cộng 110 sự kiện và 23 ending.
 
 ## V1.1.0
 
