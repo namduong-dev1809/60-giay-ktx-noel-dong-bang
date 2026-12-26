@@ -150,12 +150,14 @@ Kho không bao giờ âm. Cả nhóm cùng làm vẫn chỉ tốn nửa power. �
 
 **Phòng trống.** Mọi người ở phòng đều gục mà còn một người ngoài đường thì các ngày tự trôi tới khi người đó về.
 
-**Ngưỡng cân bằng.** Bot chạy trên `rules.ts`, không phải người thật. "Mới chơi": 14 slot đồ, chọn event ngẫu nhiên, gần cạn đồ mới đi kiếm, 1.000 ván. "Khá": 16 slot có 5 pin, mỗi ngày thử vài phương án trên ván giả lập rồi mới chọn, 196 ván, sai số khoảng ±6 điểm. Cả hai đều có sẵn laptop và chăn, và luôn kịp về cửa ở Phase 1. Thắng là đủ cả ba người lúc được cứu. Bot khá bị ngáo trung bình 1,8 lần mỗi ván, mở được ít nhất một chuỗi cứu hộ ở 19% số ván, và 5% số ván thắng mà không nộp bài.
+**Ngưỡng cân bằng.** Bot chạy trên `rules.ts`, không phải người thật. "Mới chơi": 14 slot đồ, chọn event ngẫu nhiên, gần cạn đồ mới đi kiếm, 500 ván. "Khá": 16 slot có 5 pin, mỗi ngày thử vài phương án trên ván giả lập rồi mới chọn, 196 ván, sai số khoảng ±6 điểm. Cả hai đều có sẵn laptop và chăn, và luôn kịp về cửa ở Phase 1. Thắng là đủ cả ba người lúc được cứu. Bot khá bị ngáo trung bình 2,0 lần mỗi ván, mở được ít nhất một chuỗi cứu hộ ở 17% số ván, và 3% số ván thắng mà không nộp bài.
 
 | Cách chơi | Thắng | Một phần | Thua | Làm xong đồ án | Ngày thắng (p10 / trung vị / p90) | Ngày thua (trung vị) |
 |---|---|---|---|---|---|---|
-| Mới chơi | 1,4% | 4,4% | 94,2% | 5,5% | 23 / 30 / 39 | 33 |
-| Khá | 32,7% | 16,3% | 51,0% | 46% | 23 / 29 / 35 | 32 |
+| Mới chơi | 1,6% | 3,8% | 94,6% | 5,0% | 22 / 31 / 39 | 33 |
+| Khá | 33,7% | 19,9% | 46,4% | 54% | 23 / 28 / 38 | 32 |
+| Khá, Bão cực đại (98 ván, ±10 điểm) | 37,8% | 10,2% | 52,0% | 35% | | |
+| Khá, thử `cold.factor` 1,8 (102 ván, ±8 điểm) | 18,6% | 11,8% | 69,6% | 36% | | |
 
 Một chuyến tay không trung bình mang về 2,7 món (gồm cả phần của outcome), người đi mất khoảng 49 ấm, 25 no, 31 nước và 24% về là ốm.
 
