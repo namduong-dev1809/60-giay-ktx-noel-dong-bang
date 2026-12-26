@@ -10,7 +10,7 @@ Game web 2D chơi một mình, tiếng Việt, lấy cảm hứng từ "60 Secon
 
 ## Cách chơi
 
-**Phase 1, vơ đồ trong 60 giây.** Cầm đèn pin mò trong bóng tối, tay ôm tối đa 4 slot, ôm càng nhiều chạy càng chậm. Đồ mang về tới thảm PHÒNG KTX mới tính. Hết giờ mà chưa đứng ở cửa phòng là kẹt ngoài, thua luôn.
+**Phase 1, vơ đồ trong 60 giây.** Cầm đèn pin mò trong bóng tối, ôm càng nhiều chạy càng chậm. Chọn một trong ba người chạy: Nam cân bằng, Minh nhanh mà ít tay, Chân ôm nhiều mà chậm. Đồ mang về tới thảm PHÒNG KTX mới tính. Hết giờ mà chưa đứng ở cửa phòng là kẹt ngoài, thua luôn.
 
 ![Phase 1: đèn pin rọi trong khu sinh hoạt chung tối om](docs/vo-do.jpg)
 
@@ -20,9 +20,11 @@ Game web 2D chơi một mình, tiếng Việt, lấy cảm hứng từ "60 Secon
 - Không có laptop thì không làm đồ án được.
 - Cử một người ra ngoài kiếm đồ, mang theo được một món. Món đó giúp chuyến đi nhưng có thể hỏng hoặc mất. Vừa về thì phải ở phòng một đêm mới đi tiếp được.
 - Để lạnh quá hoặc dầm tuyết là ốm. Người ốm chỉ nằm nghỉ, phải có túi sưởi hoặc thuốc mới khỏi.
-- Thắng là được đoàn cứu hộ đón đủ ba người. Nộp đồ án xong vẫn còn kẹt trong bão, nhưng tin kêu cứu gửi kèm sẽ gọi được xe tới. Còn một đường khác không cần đồ án.
+- Thắng là được đoàn cứu hộ đón đủ ba người. Nộp đồ án xong vẫn còn kẹt trong bão, nhưng tin kêu cứu gửi kèm sẽ gọi được xe tới. Còn ba đường khác không cần đồ án.
 - Làm đồ án liên tục hoặc bị nhốt lâu thì dễ ngáo: cho nghỉ, có bộ bài Uno hay gấu bông thì mau tỉnh hơn.
 - Càng để lâu trời càng lạnh và đồ càng khó kiếm.
+
+Chơi quen rồi thì bật Thử thách ở màn đầu: tối om từ giây 0, chỉ còn 35 giây, hoặc bão lạnh hơn 80%.
 
 ![Phase 2: trang Sự kiện trong sổ tay, mỗi lựa chọn có nhãn giá](docs/so-tay.jpg)
 
@@ -30,7 +32,7 @@ Căn phòng thay đổi theo ván chơi: vỏ mì, chai rỗng và đồ hỏng 
 
 ![Phòng KTX ngày 9: laptop bốc khói, áo mưa rách, vỏ mì và chai rỗng](docs/phong.jpg)
 
-Phiên bản hiện tại: V1.1.0, xem [CHANGELOG.md](CHANGELOG.md). Hiện có 104 sự kiện và 23 ending, ending chưa mở có gợi ý trong Bộ sưu tập. Ván đang chơi tự lưu trong trình duyệt từ Phase 2.
+Phiên bản hiện tại: V1.2.0, xem [CHANGELOG.md](CHANGELOG.md). Hiện có 110 sự kiện và 23 ending, ending chưa mở có gợi ý trong Bộ sưu tập. Ván đang chơi tự lưu trong trình duyệt từ Phase 2.
 
 ![Màn kết: ending "Phòng tối" sau 18 ngày](docs/man-ket.jpg)
 

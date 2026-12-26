@@ -13,6 +13,7 @@ export type ItemId = string;
 export type EventId = string;
 export type EndingId = string;
 export type FlagId = string;
+export type ChallengeId = string;
 /** Engine tự bật khi hết giờ Phase 1 mà chưa đứng ở cửa phòng. */
 export const LOCKED_OUT: FlagId = "ket-ngoai-cua";
 /** Event có sóng bật khi nộp xong đồ án. Ván vẫn chạy tiếp, chờ cứu hộ. */
@@ -80,7 +81,7 @@ interface ItemBase {
   name: string;
   description: string;
   sprite: string; // một emoji
-  slots: number; // 1..balance.scavenge.carrySlots
+  slots: number; // 1..số slot của người chạy ít tay nhất
   spawnCount: number;
 }
 
@@ -144,7 +145,25 @@ export interface Character {
   color: string; // màu áo, dạng #rrggbb
   start: Record<StatId, number>;
   trait: Trait;
+  run: Run;
 }
+
+/** Chạy Phase 1 thì khác mọi người chỗ nào. Bỏ trống = dùng số chung trong balance.scavenge. */
+export interface Run {
+  text: string; // hai ba chữ, hiện ở màn chọn người chạy
+  carrySlots?: number;
+  speed?: number; // nhân vào moveSpeed
+  encumbrance?: number;
+}
+
+/** Thử thách tuỳ chọn ở màn đầu: đè tạm vài con số của balance trong đúng ván đó. */
+export interface Challenge {
+  id: ChallengeId;
+  name: string;
+  text: string;
+  set: Override; // chỉ đè được số đã có sẵn trong balance.json
+}
+export interface Override { [key: string]: number | Override }
 
 /** Nội tại: một điểm mạnh, một điểm yếu. Số bỏ trống = như mọi người. */
 export interface Trait {
@@ -193,6 +212,7 @@ export interface Balance {
     light: { beamLength: number; beamHalfAngle: number; haloRadius: number; doorRadius: number }; // px, radian
   };
   characters: Character[];
+  challenges: Challenge[];
   decay: Record<StatId, number>; // trừ mỗi người mỗi đêm
   rationGain: { food: number; water: number }; // food -> satiety, water -> hydration
   heat: { powerCost: number; warmthGain: number }; // warmthGain cho mỗi người
@@ -228,7 +248,7 @@ export interface Balance {
     slipChance: number; // mỗi buổi làm lúc đang ngáo: lơ đễnh làm hỏng mất một món trong kho
   };
   signal: { event: EventId; days: { min: number; max: number }; text: string }; // đồ án đủ progressMax thì chờ từng này ngày mới có sóng để nộp
-  cold: { everyDays: number; max: number }; // mỗi everyDays ngày, warmth mất thêm 1 mỗi đêm, tối đa max
+  cold: { everyDays: number; max: number; factor: number }; // mỗi everyDays ngày, warmth mất thêm 1 mỗi đêm, tối đa max. factor nhân vào cả phần mất mỗi đêm
   quietChance: number; // 0..1, ngày không có event dù còn event để bốc
   eventCooldown: number; // số ngày tối thiểu trước khi một event được gặp lại
   grudgeChance: number; // 0..1, mỗi ngày có event thù dai đủ điều kiện
@@ -302,6 +322,7 @@ export interface JournalEntry {
  */
 export interface GameState {
   phase: "scavenge" | "journal" | "ended";
+  challenges: ChallengeId[]; // đang bật trong ván này
   day: number; // từ 1, không có giới hạn trên
   resources: Record<ResourceId, number>;
   items: ItemId[]; // chỉ item kind "tool", không trùng
