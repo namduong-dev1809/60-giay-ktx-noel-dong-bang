@@ -135,7 +135,7 @@ test("tai nạn sụt hố băng: về tay không, chắc chắn ốm, không g�
 
 test("hết giờ mà kẹt ngoài cửa thì thua ngay", () => {
   const c = realContent();
-  const s = lockedOut(newGame(c, 1), c);
+  const s = lockedOut(newGame(c, 1), "nam", c);
   assert.deepEqual([s.phase, s.ending], ["ended", "ket-ngoai-cua"]);
 });
 

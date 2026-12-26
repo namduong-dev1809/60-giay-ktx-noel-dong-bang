@@ -262,7 +262,7 @@ export function runJournal(root: HTMLElement, c: Content, start: GameState, onEn
         el("h2", {}, "Kế hoạch hôm nay"),
         ...rows,
         check("heat", `Bật túi sưởi cho cả phòng (${b.heat.powerCost} pin, ấm +${b.heat.warmthGain})`, plan.heat, (v) => (plan.heat = v)),
-        el("p", { class: "note" }, `Mì: no +${b.rationGain.food}. Nước: +${b.rationGain.water}. Làm đồ án tốn ${b.work.powerCost} pin cho cả nhóm, mỗi người thêm ${b.work.progress}% (một nửa nếu có chỉ số dưới ${b.work.tiredBelow}), mất thêm ${b.work.warmthCost} ấm. Ra ngoài mất ${tripCold(c)} ấm, đi ${b.expedition.days.min} tới ${b.expedition.days.max} ngày. Tay không thì dễ về trắng tay, không có đồ giữ ấm thì dễ ốm. Ấm dưới ${b.sick.coldBelow} qua đêm cũng dễ ốm. Mỗi đêm mất: no ${b.decay.satiety}, nước ${b.decay.hydration}, ấm ${nightCold(s, c)}.`),
+        el("p", { class: "note" }, `Mì: no +${b.rationGain.food}. Nước: +${b.rationGain.water}. Làm đồ án tốn ${b.work.powerCost} pin cho cả nhóm, mỗi người thêm ${b.work.progress}% (một nửa nếu có chỉ số dưới ${b.work.tiredBelow}), mất thêm ${b.work.warmthCost} ấm. Ra ngoài mất ${tripCold(c)} ấm, đi ${b.expedition.days.min} tới ${b.expedition.days.max} ngày. Tay không thì dễ về trắng tay, không có đồ giữ ấm thì dễ ốm. Ấm dưới ${b.sick.coldBelow} qua đêm cũng dễ ốm. Mỗi đêm mất: no ${b.decay.satiety}, nước ${b.decay.hydration}, ấm ${nightCold(s, c).toLocaleString("vi")}.`),
       ],
       foot: [
         el("button", { type: "button", class: "primary", disabled: err !== null || !alive(s).length, click: pass }, "Qua ngày"),

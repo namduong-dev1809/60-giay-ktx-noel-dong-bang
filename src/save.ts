@@ -24,6 +24,7 @@ export function loadSave(c: Content): GameState | null {
     s.wrecks ??= []; // bản lưu từ trước khi có đồ hỏng
     s.used ??= { food: 0, water: 0, power: 0 };
     s.arriving ??= [];
+    s.challenges ??= []; // bản lưu từ trước khi có thử thách
     for (const x of s.survivors) (x.sick ??= null), (x.stress ??= null), (x.streaks.indoors ??= 0); // bản lưu từ trước khi có bệnh, ngáo
     return playable(s, c) ? s : null;
   } catch {
@@ -38,6 +39,7 @@ function playable(s: GameState, c: Content): boolean {
   return (
     s.phase === "journal" &&
     num(s.day, s.progress, s.rngState, ...RESOURCES.flatMap((r) => [s.resources[r], s.used[r]]), ...Object.values(s.lastSeen)) &&
+    s.challenges.every((id) => c.balance.challenges.some((x) => x.id === id)) &&
     typeof s.flags === "object" && s.flags !== null &&
     [...s.items, ...s.wrecks, ...s.arriving.flatMap((e) => (e.type === "addItem" ? [e.item] : [])), ...s.survivors.flatMap((x) => x.away?.gear ?? [])].every((id) => c.items.some((it) => it.id === id)) &&
     s.scheduled.every((x) => event(x.event) && num(x.day)) &&

@@ -11166,5 +11166,193 @@
         ]
       }
     ]
+  },
+  {
+    "id": "dot-kich-phong-cuoi-day",
+    "title": "Phòng cuối dãy sang kiểm kho",
+    "text": "Ba tiếng gõ cộc lốc, rồi cả đám phòng cuối dãy đứng chật cửa, đứa đi đầu rọi đèn pin thẳng qua vai người ra mở. Đống đồ chất cao trong góc phòng đập ngay vào mắt. \"Ghê ha, phòng này sống như siêu thị. Tụi này đói ba hôm rồi, chia đều cho nó công bằng đi!\" Miệng thì cười mà một chân đã chèn sẵn vào khe cửa.",
+    "knock": true,
+    "trigger": {
+      "type": "random",
+      "weight": 4
+    },
+    "conditions": [
+      {
+        "var": "day",
+        "op": ">=",
+        "value": 8
+      },
+      {
+        "any": [
+          {
+            "var": "res.food",
+            "op": ">=",
+            "value": 7
+          },
+          {
+            "var": "res.water",
+            "op": ">=",
+            "value": 7
+          },
+          {
+            "var": "res.power",
+            "op": ">=",
+            "value": 7
+          }
+        ]
+      }
+    ],
+    "choices": [
+      {
+        "id": "chia-mi",
+        "text": "Đưa hai gói mì cho xong chuyện",
+        "conditions": [
+          {
+            "var": "res.food",
+            "op": ">=",
+            "value": 2
+          }
+        ],
+        "outcomes": [
+          {
+            "weight": 1,
+            "text": "Hai gói mì vừa chìa ra là cái chân ở khe cửa rút lại ngay. Đứa đi đầu còn quay lại nói \"phòng này biết điều\", nghe không rõ là khen hay hẹn.",
+            "effects": [
+              {
+                "type": "resource",
+                "resource": "food",
+                "delta": -2
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "moi-lau",
+        "text": "Bắc nồi lẩu mini, mời cả đám vào ăn chung",
+        "conditions": [
+          {
+            "hasItem": "noi-lau-mini"
+          },
+          {
+            "var": "res.food",
+            "op": ">=",
+            "value": 1
+          },
+          {
+            "var": "res.water",
+            "op": ">=",
+            "value": 1
+          }
+        ],
+        "outcomes": [
+          {
+            "weight": 1,
+            "text": "Một gói mì, một bình nước, bảy cái miệng. Ăn xong đám phòng cuối dãy ngượng ra mặt, tự rửa nồi rồi ngồi chen cho ấm tới khuya mới chịu về.",
+            "effects": [
+              {
+                "type": "resource",
+                "resource": "food",
+                "delta": -1
+              },
+              {
+                "type": "resource",
+                "resource": "water",
+                "delta": -1
+              },
+              {
+                "type": "stat",
+                "stat": "warmth",
+                "target": "all",
+                "delta": 10
+              }
+            ]
+          }
+        ]
+      },
+      {
+        "id": "chan-cua",
+        "text": "Chặn cửa, một món cũng không đưa",
+        "conditions": [],
+        "outcomes": [
+          {
+            "weight": 2,
+            "text": "Hai bên giằng co cánh cửa cả buổi, gió hành lang lùa vào buốt tận xương. Cuối cùng đám kia chửi thề một câu rồi bỏ đi, kho đồ còn nguyên.",
+            "effects": [
+              {
+                "type": "stat",
+                "stat": "warmth",
+                "target": "all",
+                "delta": -10
+              }
+            ]
+          },
+          {
+            "weight": 2,
+            "conditions": [
+              {
+                "var": "res.food",
+                "op": ">=",
+                "value": 4
+              }
+            ],
+            "text": "Đang lo giữ cửa thì một đứa luồn tay qua khe, vơ luôn hai gói mì trên kệ rồi cả đám cười hô hố chạy về cuối dãy.",
+            "effects": [
+              {
+                "type": "resource",
+                "resource": "food",
+                "delta": -2
+              },
+              {
+                "type": "stat",
+                "stat": "warmth",
+                "target": "all",
+                "delta": -5
+              }
+            ]
+          },
+          {
+            "weight": 2,
+            "conditions": [
+              {
+                "var": "res.power",
+                "op": ">=",
+                "value": 4
+              }
+            ],
+            "text": "Giữ được đống mì thì mất cảnh giác chỗ ổ cắm. Đám kia đi rồi mới thấy dây sạc nằm trơ, hai cục pin không cánh mà bay.",
+            "effects": [
+              {
+                "type": "resource",
+                "resource": "power",
+                "delta": -2
+              },
+              {
+                "type": "stat",
+                "stat": "warmth",
+                "target": "all",
+                "delta": -5
+              }
+            ]
+          },
+          {
+            "weight": 3,
+            "conditions": [
+              {
+                "alive": "nam"
+              },
+              {
+                "alive": "minh"
+              },
+              {
+                "alive": "chan"
+              }
+            ],
+            "text": "Nam, Minh và Chân đứng dàn hàng ngang ngay cửa, không ai nói câu nào. Đám kia nhìn nhau, lầm bầm \"giỡn chút thôi\" rồi rút chân ra.",
+            "effects": []
+          }
+        ]
+      }
+    ]
   }
 ]

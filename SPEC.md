@@ -13,16 +13,16 @@ Phase 1 (điện chớp tắt 3s -> 60s) --resources, items--> [Ngày: Event -> 
 ```
 
 ### Phase 1: Scavenge
-- Nhặt đồ, mang về cửa để cất. Tay chứa 4 slot mỗi lượt. Không đủ slot thì không nhặt được.
+- Nhặt đồ, mang về cửa để cất. Tay chứa 3 tới 5 slot tuỳ người chạy. Không đủ slot thì không nhặt được.
 - Mở màn: điện sáng hai lần trong `blackoutSeconds` rồi sập, sau đó đồng hồ mới chạy. Trong lúc này chưa di chuyển được.
 - Bóng tối: chỉ thấy đồ trong nón đèn pin, quầng nhỏ quanh người và quầng ở thảm cất đồ (`lightAt` trong `scavengeSim.ts`). Ngoài vùng sáng chỉ còn viền mờ của nội thất. Vách ngăn chắn cả đèn lẫn tầm với (`sees`), đồ nội thất thì không. Nhặt đồ tính theo khoảng cách; bán kính nhặt nằm gọn trong quầng quanh người.
 - Đèn pin rọi theo hướng chạy; di chuột thì theo con trỏ trong `mouseAimSeconds`.
 - Bản đồ chia bốn khu bằng vách: khu cửa và để xe, khu ngủ, gác lửng (chỉ có một lối cầu thang), bếp. Cùng một màn hình. Trong `room.json`, vật cản có `label` bắt đầu bằng "Vách" là vách; `floors` là các mảng sàn chỉ để vẽ.
 - Món từ 2 slot trở lên có nhãn tròn ghi số slot ngay trên món, vẽ trên lớp tối.
-- Trọng lượng: mỗi slot trên tay giảm `encumbrance` (12%) tốc độ, đầy tay còn 52%.
+- Trọng lượng: mỗi slot trên tay giảm `encumbrance` (12%, Minh và Chân có số riêng) tốc độ.
 - Từ `rushSeconds` (20s) cuối đồng hồ đỏ và rung nhẹ. Từ `panicSeconds` (10s) cuối đồng hồ và viền đỏ đập theo nhịp, rung mạnh hơn. Cả hai chỉ là hình, không có tiếng đếm ngược.
 - Hết 60 giây: đang đứng ở cửa phòng (thảm cất đồ cộng thêm một tầm với, `atDoor`) thì vào phòng với đồ đã cất. Đứng chỗ khác là kẹt ngoài, ván kết thúc với ending `ket-ngoai-cua`. 10 giây cuối có nhãn nhắc chạy về.
-- Người chơi điều khiển nhân vật đầu tiên trong `balance.characters` (Nam).
+- Màn đầu cho chọn ai chạy, mặc định là người đầu tiên trong `balance.characters` (Nam). Khác biệt nằm ở `characters[].run`, bỏ trống số nào thì dùng số chung trong `balance.scavenge`. Chỉ ảnh hưởng Phase 1. Món nào cũng phải vừa tay người ít slot nhất, validator kiểm tra.
 - Tổng đồ thường trong phòng là 27 slot, tức ít nhất 7 lượt. Mỗi ván có thêm 3 món đồ lạ, mỗi món 1-3 slot. Mốc cân bằng là 4 lượt. Bot chỉ biết món đã rọi đèn tới, nhặt chậm 0,7 giây mỗi món, bỏ qua đồ lạ (120 seed mỗi dòng, riêng dòng cuối 80). Người thật chơi thử 2 ván ở tốc độ 160: 5 lượt, 19-20 slot, sát với bot vơ cả đồ lạ (19,3). Ở mức đang dùng, bot đó cất 14,1 slot.
 
 | Bản đồ | `moveSpeed` / `encumbrance` | Slot cất được (trung bình) | Cất từ 16 slot | Tìm được laptop |
@@ -32,6 +32,16 @@ Phase 1 (điện chớp tắt 3s -> 60s) --resources, items--> [Ngày: Event -> 
 | Chia phòng | 160 / 0,07 | 17,4 | 99% | 74% |
 | Chia phòng, laptop không lên gác | 160 / 0,07 | 17,5 | 99% | 85% |
 | **Như trên, siết nhịp (đang dùng)** | **120 / 0,12** | **13,1** | **0%** | **79%** |
+
+Ba người chạy, đo bằng cùng con bot (nhặt chậm 0,7 giây, bỏ qua đồ lạ, 120 seed, sai số ±0,2 slot):
+
+| Người | Slot tay | Tốc độ | Chậm mỗi slot | Tốc độ khi đầy tay | Slot cất được | Số lượt | Mang được laptop | Slot khi bật "Chạy nước rút 35s" |
+|---|---|---|---|---|---|---|---|---|
+| Nam | 4 | 100% | 12% | 62 px/s | 13,0 | 3,7 | 70% | 8,2 |
+| Minh | 3 | 118% | 11% | 95 px/s | 14,5 | 5,0 | 68% | 9,3 |
+| Chân | 5 | 85% | 8% | 61 px/s | 13,6 | 3,0 | 71% | 8,4 |
+
+Chân mà cũng chậm 12% mỗi slot thì chỉ cất được 11,2 slot, nên phải có số riêng.
 
 | Item | Slot | Số lượng | Tác dụng |
 |---|---|---|---|
@@ -129,6 +139,14 @@ Kho không bao giờ âm. Cả nhóm cùng làm vẫn chỉ tốn nửa power. �
 | Chân | Mỗi đêm bớt mất 1 ấm | Mỗi đêm tụt thêm 1 nước |
 
 **Khó dần.** Từ ngày 15 (`loot.fadeFrom`), đồ kiếm thêm giảm 1% mỗi ngày, thấp nhất còn 40%. Mỗi 15 ngày, mỗi đêm mất thêm 1 warmth, tối đa 9. Bỏ phần này thì bot khéo gần như bất tử (95% ván qua ngày 100).
+
+**Thử thách.** `balance.challenges`: mỗi mục có `set` đè tạm vài con số của `balance` trong đúng ván đó (`tune` trong `rules.ts`). Mặc định tắt hết, bật chung bao nhiêu cũng được. Chỉ đè được số đã có sẵn trong `balance.json`, validator báo nếu gõ sai tên. Tên thử thách đang bật lưu trong `GameState.challenges` và hiện ở màn ending. `cold.factor` nhân vào toàn bộ phần ấm mất mỗi đêm, sau khi đã cộng trời lạnh dần và trừ phần chăn đỡ, cả với người đang đi đường.
+
+| Thử thách | Đè | Tác dụng |
+|---|---|---|
+| Tối om từ giây 0 | `scavenge.blackoutSeconds` = 0 | Bỏ màn chớp đèn, đồng hồ chạy ngay |
+| Chạy nước rút 35s | `scavenge.seconds` = 35 | Phase 1 còn 35 giây |
+| Bão cực đại | `cold.factor` = 1,3 | Mỗi đêm mất ấm nhanh hơn 30% |
 
 **Phòng trống.** Mọi người ở phòng đều gục mà còn một người ngoài đường thì các ngày tự trôi tới khi người đó về.
 
@@ -287,6 +305,15 @@ Khi người chơi bấm một choice, engine bỏ các outcome không đạt đ
 
 Thêm `"knock": true` vào event (cùng cấp với `title`). Khi event hiện ra trong phòng, game phát `knock.mp3` và rung cửa. Chỉ dùng khi lời dẫn có người gõ cửa ngay lúc này. Mẫu: `go-cua-nua-dem`.
 
+### Đột kích: phòng nhiều đồ thì bị để ý
+
+Không có loại condition riêng, dùng `{ "var": "res.food", "op": ">=", "value": 7 }` (tương tự `res.water`, `res.power`), gộp nhiều loại bằng `any`. Mẫu: `dot-kich-phong-cuoi-day`.
+
+- **Ngưỡng:** mỗi loại thường chỉ có 3 món, 7 món trở lên là khoảng 10% số ngày giàu nhất. Dưới 5 thì gần như ván nào cũng dính, không còn là phạt tích trữ nữa.
+- Mất tối đa 2 món mỗi loại (`effectLimits.resource`). Kết quả lấy món nào thì đặt điều kiện còn đủ món đó, vì phòng có thể giàu nước mà hết mì.
+- Lựa chọn không điều kiện là chống trả: có kết quả giữ được đồ, có kết quả mất.
+- Khác với `go-cua-dam-xin-deu` (tòa bên, nửa đêm, không cần phòng giàu). Đừng kể lại cùng một cảnh.
+
 ### Chuỗi cứu hộ: `rescue`
 
 `{ "type": "rescue" }` kết thúc ván ngay, ending chọn theo `priority`. Mọi chuỗi nên kết ở event có sẵn `cuu-ho-toi-cong`: bước cuối chỉ cần `scheduleEvent` tới nó.
@@ -360,4 +387,4 @@ Lệnh: `npm run dev`, `npm test`, `npm run validate:content`, `npm run build`. 
 
 ## 7. Chưa làm trong slice
 
-Trait riêng cho nhân vật, nhiều ô lưu, đa ngôn ngữ, mobile.
+Nhiều ô lưu, đa ngôn ngữ, mobile.

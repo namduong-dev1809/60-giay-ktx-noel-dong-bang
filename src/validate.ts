@@ -58,7 +58,7 @@ export function validateContent(raw: RawContent): { errors: string[]; warnings: 
   };
 
   // ----- Balance trước, vì các file khác cần giới hạn của nó -----
-  const b = obj(raw.balance, "balance", ["statMax", "progressMax", "scavenge", "characters", "decay", "rationGain", "heat", "work", "expedition", "sick", "stress", "signal", "cold", "quietChance", "eventCooldown", "grudgeChance", "effectLimits"]);
+  const b = obj(raw.balance, "balance", ["statMax", "progressMax", "scavenge", "characters", "challenges", "decay", "rationGain", "heat", "work", "expedition", "sick", "stress", "signal", "cold", "quietChance", "eventCooldown", "grudgeChance", "effectLimits"]);
   num(b.grudgeChance, "balance.grudgeChance", 0, 1);
   num(b.quietChance, "balance.quietChance", 0, 1);
   int(b.eventCooldown, "balance.eventCooldown", 1);
@@ -70,16 +70,17 @@ export function validateContent(raw: RawContent): { errors: string[]; warnings: 
   };
   const sc = obj(b.scavenge, "balance.scavenge", ["seconds", "carrySlots", "oddities", "moveSpeed", "maxStep", "pickupRadius", "hitbox", "encumbrance", "blackoutSeconds", "mouseAimSeconds", "rushSeconds", "panicSeconds", "light"]);
   for (const k of ["seconds", "moveSpeed", "maxStep", "pickupRadius"]) num(sc[k], `balance.scavenge.${k}`, 0.001);
-  const carrySlots = int(sc.carrySlots, "balance.scavenge.carrySlots", 1);
+  const baseSlots = int(sc.carrySlots, "balance.scavenge.carrySlots", 1);
   const oddities = int(sc.oddities, "balance.scavenge.oddities", 0);
   numbers(sc.hitbox, "balance.scavenge.hitbox", ["w", "h"], 1);
   numbers(sc.light, "balance.scavenge.light", ["beamLength", "beamHalfAngle", "haloRadius", "doorRadius"], 0.001);
   for (const k of ["blackoutSeconds", "mouseAimSeconds", "rushSeconds", "panicSeconds"]) num(sc[k], `balance.scavenge.${k}`, 0);
-  if (num(sc.encumbrance, "balance.scavenge.encumbrance", 0) * carrySlots >= 1) fail("balance.scavenge.encumbrance", "cầm đầy tay thì không đi được nữa");
+  if (num(sc.encumbrance, "balance.scavenge.encumbrance", 0) * baseSlots >= 1) fail("balance.scavenge.encumbrance", "cầm đầy tay thì không đi được nữa");
   numbers(b.decay, "balance.decay", STATS);
   numbers(b.rationGain, "balance.rationGain", ["food", "water"]);
   numbers(b.heat, "balance.heat", ["powerCost", "warmthGain"]);
-  const cold = obj(b.cold, "balance.cold", ["everyDays", "max"]);
+  const cold = obj(b.cold, "balance.cold", ["everyDays", "max", "factor"]);
+  num(cold.factor, "balance.cold.factor", 0);
   int(cold.everyDays, "balance.cold.everyDays", 1);
   num(cold.max, "balance.cold.max", 0);
   const sk = obj(b.sick, "balance.sick", ["cureItem", "careNights", "decay", "coldBelow", "coldChance", "tripChance", "spreadBelow", "spreadChance"]);
@@ -106,9 +107,10 @@ export function validateContent(raw: RawContent): { errors: string[]; warnings: 
   ref(sk.cureItem, itemIds, "item", "balance.sick.cureItem");
   ref(sig.event, eventIds, "event", "balance.signal.event");
 
+  let carrySlots = Infinity; // của người ít tay nhất: món nào cũng phải có ai chạy cũng ôm nổi
   for (const [i, v] of list(b.characters, "balance.characters", 1).entries()) {
     const at = `balance.characters[${i}]`;
-    const o = obj(v, at, ["id", "name", "color", "start", "trait"]);
+    const o = obj(v, at, ["id", "name", "color", "start", "trait", "run"]);
     str(o.name, `${at}.name`);
     if (!/^#[0-9a-f]{6}$/i.test(String(o.color))) fail(`${at}.color`, "phải có dạng #rrggbb");
     const start = obj(o.start, `${at}.start`, [...STATS]);
@@ -117,6 +119,28 @@ export function validateContent(raw: RawContent): { errors: string[]; warnings: 
     if (str(trait.text, `${at}.trait.text`).length > 90) fail(`${at}.trait.text`, "dài quá 90 ký tự, phải gọn trong một dòng");
     for (const k of ["work", "stress", "risk", "loot"]) if (k in trait) num(trait[k], `${at}.trait.${k}`, 0);
     if ("decay" in trait) for (const [k, n] of Object.entries(obj(trait.decay, `${at}.trait.decay`, [...STATS]))) num(n, `${at}.trait.decay.${k}`);
+    const run = obj(o.run, `${at}.run`, ["text", "carrySlots", "speed", "encumbrance"]);
+    str(run.text, `${at}.run.text`);
+    const slots = "carrySlots" in run ? int(run.carrySlots, `${at}.run.carrySlots`, 1) : baseSlots;
+    if ("speed" in run) num(run.speed, `${at}.run.speed`, 0.1);
+    if (("encumbrance" in run ? num(run.encumbrance, `${at}.run.encumbrance`, 0) : Number(sc.encumbrance)) * slots >= 1) fail(`${at}.run`, "cầm đầy tay thì không đi được nữa");
+    carrySlots = Math.min(carrySlots, slots);
+  }
+  ids(b.challenges, "balance.challenges");
+  for (const [i, v] of list(b.challenges, "balance.challenges", 0).entries()) {
+    const at = `balance.challenges[${i}]`;
+    const o = obj(v, at, ["id", "name", "text", "set"]);
+    str(o.name, `${at}.name`);
+    str(o.text, `${at}.text`);
+    const known = (set: unknown, now: unknown, path: string): void => {
+      for (const [k, n] of Object.entries((set ?? {}) as Obj)) {
+        const old = Array.isArray(now) ? undefined : (now as Obj | undefined)?.[k];
+        if (typeof n === "object" && n !== null) known(n, old, `${path}.${k}`);
+        else if (typeof old !== "number") fail(`${path}.${k}`, "không phải một con số có trong balance.json");
+        else num(n, `${path}.${k}`, 0);
+      }
+    };
+    known(o.set, b, `${at}.set`);
   }
   const work = obj(b.work, "balance.work", ["requiresItem", "powerCost", "progress", "warmthCost", "tiredBelow", "tiredMultiplier"]);
   ref(work.requiresItem, itemIds, "item", "balance.work.requiresItem");

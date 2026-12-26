@@ -1,11 +1,27 @@
 // Luật chơi Phase 2. Không đụng DOM, không có hằng số cân bằng: mọi con số lấy từ balance.json.
 // Hàm export nhận state và trả state mới, không sửa state truyền vào.
 import { LOCKED_OUT, RESOURCES, STATS, SUBMITTED } from "./types.ts";
-import type { Change, Condition, Conditions, Content, DayAction, DayPlan, Effect, EffectTarget, Ending, GameEvent, GameState, Item, ItemId, JournalEntry, ModifierId, StatId, Survivor, Trait, Trip } from "./types.ts";
+import type { Balance, ChallengeId, Change, CharacterId, Condition, Conditions, Content, DayAction, DayPlan, Effect, EffectTarget, Ending, GameEvent, GameState, Item, ItemId, JournalEntry, ModifierId, Override, StatId, Survivor, Trait, Trip } from "./types.ts";
 
-export function newGame(c: Content, seed: number): GameState {
+/** Content riêng cho một ván: balance đã đè thử thách và, ở Phase 1, thông số của người chạy. Mọi luật cứ đọc balance như thường. */
+export function tune(c: Content, challenges: ChallengeId[], runner?: CharacterId): Content {
+  const balance: Balance = structuredClone(c.balance);
+  const override = (to: Override, from: Override): void => {
+    for (const [k, v] of Object.entries(from)) typeof v === "number" ? (to[k] = v) : override(to[k] as Override, v);
+  };
+  for (const ch of balance.challenges) if (challenges.includes(ch.id)) override(balance as unknown as Override, ch.set);
+  const run = balance.characters.find((x) => x.id === runner)?.run;
+  const sc = balance.scavenge;
+  sc.carrySlots = run?.carrySlots ?? sc.carrySlots;
+  sc.encumbrance = run?.encumbrance ?? sc.encumbrance;
+  sc.moveSpeed *= run?.speed ?? 1;
+  return { ...c, balance };
+}
+
+export function newGame(c: Content, seed: number, challenges: ChallengeId[] = []): GameState {
   return {
     phase: "scavenge",
+    challenges,
     day: 1,
     resources: { food: 0, water: 0, power: 0 },
     items: [],
@@ -208,10 +224,10 @@ function quietDay(s: GameState, c: Content): void {
 }
 
 /** Hết Phase 1 mà người đi vơ đồ chưa về tới cửa: ván kết thúc ngay. */
-export function lockedOut(prev: GameState, c: Content): GameState {
+export function lockedOut(prev: GameState, runner: CharacterId, c: Content): GameState {
   const s = structuredClone(prev);
   s.flags[LOCKED_OUT] = true;
-  s.survivors[0]!.away = { days: 1, left: 1 }; // người chơi điều khiển nhân vật đầu tiên
+  s.survivors.find((x) => x.id === runner)!.away = { days: 1, left: 1 };
   return finish(s, c);
 }
 
@@ -300,7 +316,8 @@ export const tripCold = (c: Content, gear?: ItemId): number => Math.max(0, c.bal
 /** Warmth mỗi người ở phòng mất đêm nay. Càng về sau càng lạnh. */
 export function nightCold(s: GameState, c: Content, who?: string): number {
   const { decay, cold } = c.balance;
-  return Math.max(0, (who ? decayOf(c, who, "warmth") : decay.warmth) + Math.min(cold.max, Math.floor(s.day / cold.everyDays)) + modifier(s, c, "warmthDecay"));
+  const lost = (who ? decayOf(c, who, "warmth") : decay.warmth) + Math.min(cold.max, Math.floor(s.day / cold.everyDays)) + modifier(s, c, "warmthDecay");
+  return Math.round(Math.max(0, lost) * cold.factor * 10) / 10;
 }
 
 /**
@@ -411,7 +428,7 @@ function night(s: GameState, plan: DayPlan, c: Content): void {
 
   for (const x of alive(s)) {
     if (!x.away) continue;
-    wear(x, c, () => STATS.forEach((k) => (x.stats[k] -= decayOf(c, x.id, k) * b.expedition.roadDecay)));
+    wear(x, c, () => STATS.forEach((k) => (x.stats[k] -= decayOf(c, x.id, k) * b.expedition.roadDecay * (k === "warmth" ? b.cold.factor : 1))));
     if (--x.away.left <= 0) comeBack(s, x, c);
   }
   settle(s, c);

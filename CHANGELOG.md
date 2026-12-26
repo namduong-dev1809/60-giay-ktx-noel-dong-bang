@@ -1,5 +1,11 @@
 # Các phiên bản
 
+## V1.2.0 (đang làm)
+
+- Chọn người chạy 60 giây: Nam cân bằng, Minh nhanh nhưng chỉ 3 slot tay, Chân 5 slot tay nhưng chậm. Mỗi người một dáng riêng.
+- Thử thách ở màn đầu, bật được nhiều cái cùng lúc: Tối om từ giây 0, Chạy nước rút 35s, Bão cực đại. Màn ending ghi tên thử thách đã bật.
+- Tích quá nhiều đồ thì bị để ý: phòng cuối dãy sang "kiểm kho".
+
 ## V1.1.0
 
 **Thắng là thoát được khỏi bão**

@@ -6,10 +6,10 @@ import { content as c, contentErrors } from "./content.ts";
 import { curtain, el } from "./dom.ts";
 import { iconEl } from "./icons.ts";
 import { journalLog, runJournal } from "./journal.ts";
-import { lockedOut, newGame, startJournal } from "./rules.ts";
-import type { GameState } from "./types.ts";
+import { lockedOut, newGame, startJournal, tune } from "./rules.ts";
+import type { ChallengeId, CharacterId, GameState } from "./types.ts";
 import { clearSave, loadSave } from "./save.ts";
-import { runScavenge } from "./scavenge.ts";
+import { heroPortrait, runScavenge } from "./scavenge.ts";
 import { sceneView } from "./scene.ts";
 import { mountSettings } from "./settings.ts";
 import { atDoor, slotsOf } from "./scavengeSim.ts";
@@ -20,6 +20,29 @@ const card = (...children: (Node | string)[]) => root.replaceChildren(el("sectio
 const button = (text: string, click: () => void, autofocus = true) => el("button", { type: "button", class: "primary", autofocus, click }, text);
 const show = (...children: (Node | string)[]) => (card(...children), root.querySelector<HTMLElement>("[autofocus]")?.focus());
 
+// Lựa chọn ở màn đầu, giữ nguyên qua các lần Chơi lại.
+let runner: CharacterId = c.balance.characters[0]?.id ?? "";
+const dares = new Set<ChallengeId>();
+
+const pct = (x: number) => `${Math.round(x * 100)}%`;
+
+function runnerPicker(): HTMLElement {
+  return el("fieldset", { class: "runners" }, el("legend", {}, "Ai chạy gom đồ?"), ...c.balance.characters.map((x, i) => {
+    const { carrySlots, encumbrance } = tune(c, [], x.id).balance.scavenge;
+    return el("label", {},
+      el("input", { type: "radio", name: "runner", checked: x.id === runner, change: () => (runner = x.id) }),
+      el("span", {}, heroPortrait(c, i), el("strong", {}, x.name), el("em", {}, x.run.text), el("small", {}, `${carrySlots} slot tay`), el("small", {}, `Tốc độ ${pct(x.run.speed ?? 1)}`), el("small", {}, `Mỗi slot chậm ${pct(encumbrance)}`)),
+    );
+  }));
+}
+
+function darePicker(): HTMLElement {
+  const label = () => `Thử thách: ${dares.size ? `đang bật ${dares.size}` : "tắt"}`;
+  const head = el("summary", {}, label());
+  return el("details", { class: "dares", open: dares.size > 0 }, head, ...c.balance.challenges.map((x) =>
+    el("label", {}, el("input", { type: "checkbox", checked: dares.has(x.id), change: () => (dares.delete(x.id) || dares.add(x.id), (head.textContent = label())) }), el("span", {}, el("strong", {}, x.name), ` ${x.text}`))));
+}
+
 function title(): void {
   const names = c.balance.characters.map((x) => x.name).join(", ");
   const saved = loadSave(c);
@@ -28,7 +51,9 @@ function title(): void {
     sceneView(c, () => cover),
     el("h1", {}, "60 Giây KTX: Noel Đóng Băng"),
     el("p", {}, `Đêm 24/12, siêu bão băng ập xuống, cả thành phố đóng băng không biết tới bao giờ. Loa KTX hú còi: ${c.balance.scavenge.seconds} giây nữa cắt cầu dao tổng, cửa chống băng ở khu sinh hoạt chung đóng sập.`),
-    el("p", {}, `Vơ đồ chạy về phòng KTX cho ${names}. Mỗi lượt cầm tối đa ${c.balance.scavenge.carrySlots} slot, món có nhãn số chiếm nhiều slot hơn. Hết giờ mà chưa đứng ở cửa phòng là kẹt ngoài, thua luôn.`),
+    el("p", {}, `Vơ đồ chạy về phòng KTX cho ${names}. Món có nhãn số chiếm nhiều slot tay hơn. Hết giờ mà chưa đứng ở cửa phòng là kẹt ngoài, thua luôn.`),
+    runnerPicker(),
+    darePicker(),
     el("p", { class: "note" }, "WASD hoặc phím mũi tên để chạy, Space hoặc E để nhặt."),
     el("div", { class: "actions" }, ...(saved ? [button(`Chơi tiếp (Ngày ${saved.day})`, () => (sfx.load(), shelter(saved))), restartButton(saved.day)] : [button("Bắt đầu", play)]), collectionButton(title)),
   );
@@ -49,7 +74,7 @@ function restartButton(day: number): HTMLElement {
 }
 
 function shelter(state: GameState): void {
-  runJournal(root, c, state, finale);
+  runJournal(root, tune(c, state.challenges), state, finale);
 }
 
 function finale(s: GameState): void {
@@ -58,7 +83,9 @@ function finale(s: GameState): void {
   const ending = () => show(
     sceneView(c, () => s),
     el("p", { class: `result ${e.result}` }, RESULT[e.result], ...(fresh ? [el("strong", { class: "fresh" }, "Mới mở khóa!")] : [])),
-    el("h1", {}, e.title), el("p", {}, e.text), el("p", { class: "note" }, `Trụ được ${s.day} ngày. Đồ án: ${s.progress}%.`), journalLog(s, c),
+    el("h1", {}, e.title), el("p", {}, e.text), el("p", { class: "note" }, `Trụ được ${s.day} ngày. Đồ án: ${s.progress}%.`),
+    ...(s.challenges.length ? [el("p", { class: "dared" }, el("strong", {}, "Thử thách:"), ...c.balance.challenges.filter((x) => s.challenges.includes(x.id)).map((x) => el("span", { class: "tag" }, x.name)))] : []),
+    journalLog(s, c),
     el("div", { class: "actions" }, button("Chơi lại", title), collectionButton(ending)),
   );
   ending();
@@ -68,9 +95,11 @@ function finale(s: GameState): void {
 function play(): void {
   const seed = Number(new URLSearchParams(location.search).get("seed")) || Date.now(); // ?seed=1 để chơi lại đúng một ván
   sfx.load();
-  runScavenge(root, c, seed, (g) => {
-    if (!atDoor(g, c)) return finale(lockedOut(newGame(c, seed), c));
-    const state = startJournal(newGame(c, seed), g.stored, c);
+  const who = runner, run = tune(c, [...dares], who);
+  const fresh = newGame(run, seed, [...dares]);
+  runScavenge(root, run, who, seed, (g) => {
+    if (!atDoor(g, c)) return finale(lockedOut(fresh, who, c));
+    const state = startJournal(fresh, g.stored, c);
     const count = c.items.map((it) => ({ it, n: g.stored.filter((id) => id === it.id).length })).filter((x) => x.n);
     show(
       el("h1", {}, "Hết giờ!"),

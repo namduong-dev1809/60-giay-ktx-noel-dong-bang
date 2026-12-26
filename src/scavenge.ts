@@ -7,7 +7,7 @@ import { atDoor, beamAt, ease, grab, isWall, lightAt, nearest, newScavenge, sees
 import type { Scavenge } from "./scavengeSim.ts";
 import { isPaused } from "./settings.ts";
 import { bake, calm, INK, oval, Pen, RATIO, rect } from "./sketch.ts";
-import type { Content, Room } from "./types.ts";
+import type { CharacterId, Content, Room } from "./types.ts";
 
 const KEYS: Record<string, [number, number]> = {
   KeyW: [0, -1], ArrowUp: [0, -1], KeyS: [0, 1], ArrowDown: [0, 1],
@@ -16,7 +16,8 @@ const KEYS: Record<string, [number, number]> = {
 const WALL = 104; // dải tường phía trên phòng, cũng là chỗ dán HUD
 const PAD = { x: 16, top: 70, bottom: 14 };
 
-export function runScavenge(root: HTMLElement, c: Content, seed: number, onDone: (g: Scavenge) => void): void {
+/** c đã qua tune() cho đúng người chạy. */
+export function runScavenge(root: HTMLElement, c: Content, runner: CharacterId, seed: number, onDone: (g: Scavenge) => void): void {
   const { room, balance: b } = c;
   const sc = b.scavenge;
   const g = newScavenge(c, seed);
@@ -32,6 +33,7 @@ export function runScavenge(root: HTMLElement, c: Content, seed: number, onDone:
   const ctx = canvas.getContext("2d")!;
   ctx.scale(RATIO, RATIO);
 
+  const who = b.characters.findIndex((x) => x.id === runner);
   const item = (id: string) => c.items.find((x) => x.id === id)!;
   const pieces = room.obstacles.map((o, i) => {
     const f = furniture(o.label);
@@ -85,6 +87,7 @@ export function runScavenge(root: HTMLElement, c: Content, seed: number, onDone:
     mouse.until = clock + sc.mouseAimSeconds;
   });
 
+  if (intro <= 0) sfx.blackout(), music("bgm-scavenge"); // không có màn chớp đèn thì điện sập luôn
   let last = performance.now();
   const frame = (now: number) => {
     // Chuyển tab thì trình duyệt ngừng vẽ; chặn dt để đồng hồ không nhảy cóc.
@@ -167,7 +170,7 @@ export function runScavenge(root: HTMLElement, c: Content, seed: number, onDone:
     const shown = g.loot.map((l) => ({ l, a: Math.max(lit, sees(room, g.pos, l) ? Math.min(1, lightAt(eye(), aim, l, c) / 0.3) : 0) })).filter((q) => q.a > 0.02);
     for (const q of shown) (ctx.globalAlpha = q.a), drawLoot(q.l, q.l === target);
     ctx.globalAlpha = 1;
-    drawHero(new Pen(ctx, 40 + (Math.floor(walk * 1.3) % 4)), x, y, b.characters[0]!.color, facing, walk, aim, slotsOf(g.carry, c));
+    drawHero(new Pen(ctx, 40 + (Math.floor(walk * 1.3) % 4)), x, y, b.characters[who]!.color, who, facing, walk, aim, slotsOf(g.carry, c));
     sorted.filter((p) => depth(p) > y).forEach(place);
 
     if (!lit) drawDark(x, y);
@@ -396,7 +399,7 @@ function rimOf(img: HTMLCanvasElement): HTMLCanvasElement {
   return cv;
 }
 
-/** Giấy note cố định của HUD: 4 ô slot và bảng đếm. */
+/** Giấy note cố định của HUD: các ô slot và bảng đếm. */
 function drawNotes(p: Pen, c: Content): void {
   const n = c.balance.scavenge.carrySlots;
   p.shape(rect(slotX(0) - 34 + 5, 15, n * 60 + 10, 86), { fill: "rgba(20,10,20,.4)", line: 0 });
@@ -457,8 +460,15 @@ function drawFloor(p: Pen, c: Content): void {
   for (const o of obstacles) p.shape([[o.x + 6, o.y + o.h], [o.x + 6, o.y + 14], [o.x + o.w, o.y + 2], [o.x + o.w + 15, o.y + 14], [o.x + o.w + 15, o.y + o.h + 12], [o.x + 18, o.y + o.h + 12]], { fill: "rgba(38,18,28,.5)", line: 0 });
 }
 
-/** Nhân vật, chân ở (x, y). Hai chân là đúng tâm hitbox. */
-function drawHero(p: Pen, x: number, y: number, shirt: string, facing: number, walk: number, aim: number, load: number): void {
+/** Hình đứng yên của một người, cho màn chọn người chạy. */
+export function heroPortrait(c: Content, who: number): HTMLCanvasElement {
+  const cv = bake(72, 78, 34, 68, 40 + who, (p) => drawHero(p, 0, 0, c.balance.characters[who]!.color, who, 1, 0, 0, 0), 2);
+  cv.setAttribute("aria-hidden", "true");
+  return cv;
+}
+
+/** Nhân vật, chân ở (x, y). Hai chân là đúng tâm hitbox. who chọn dáng, tóc và mũ, giống ba người ngồi trong phòng ở scene.ts. */
+function drawHero(p: Pen, x: number, y: number, shirt: string, who: number, facing: number, walk: number, aim: number, load: number): void {
   const c = p.ctx;
   const swing = Math.sin(walk);
   const bob = Math.abs(swing) * 2.6;
@@ -483,16 +493,15 @@ function drawHero(p: Pen, x: number, y: number, shirt: string, facing: number, w
   }
   p.line([[-7, -23], [-11, -16 + swing * 3], [-9, -11 + swing * 3]], 6);
   p.line([[-7, -23], [-11, -16 + swing * 3], [-9, -12 + swing * 3]], 3, shirt);
-  p.shape([[-8, -27], [8, -27], [10, -9], [-10, -9]], { fill: shirt, line: 2.4 });
-  p.line([[-8, -15], [9, -15]], 2.2, "#fbf1da");
+  const fat = [0, -1.5, 3][who % 3]!; // Minh mảnh, Chân đô con
+  p.shape([[-8 - fat, -27], [8 + fat, -27], [10 + fat, -9], [-10 - fat, -9]], { fill: shirt, line: 2.4 });
+  p.line([[-8 - fat, -15], [9 + fat, -15]], 2.2, "#fbf1da");
   p.shape(oval(1, -35, 10.5, 10), { fill: "#f3c79a", line: 2.4 });
   p.shape(oval(5, -36, 1.4, 2.2), { fill: INK, line: 0.6 });
   p.shape(oval(-1.5, -36, 1.4, 2.2), { fill: INK, line: 0.6 });
   p.shape(oval(10.5, -33.5, 2.6, 2.2), { fill: "#eba981", line: 1.4 });
   p.line([[2, -30], [7, -30]], 1.6);
-  p.shape([[-10, -41], [11, -42], [4, -54], [-13, -51], [-17, -43]], { fill: "#c8323c", line: 2.4 });
-  p.shape([[-11, -44], [12, -45], [12, -39], [-11, -38]], { fill: "#fffaf0", line: 2 });
-  p.shape(oval(-17, -43, 4), { fill: "#fffaf0", line: 1.8 });
+  headwear(p, who, shirt);
   // Tay cầm đèn pin xoay theo hướng chiếu
   const a = facing > 0 ? aim : Math.PI - aim;
   c.translate(5, -20);
@@ -502,4 +511,23 @@ function drawHero(p: Pen, x: number, y: number, shirt: string, facing: number, w
   p.shape([[8, -2.6], [16, -2.6], [21, -5], [21, 5], [16, 2.6], [8, 2.6]], { fill: "#4a5262", line: 1.8 });
   p.shape(rect(20, -4.5, 2.6, 9), { fill: "#fff0a8", line: 1.2 });
   c.restore();
+}
+
+/** Nam đội mũ Noel, Minh tóc đen, đeo kính và băng đô, Chân tóc bù xù quấn khăn vàng. */
+function headwear(p: Pen, who: number, shirt: string): void {
+  if (who % 3 === 0) {
+    p.shape([[-10, -41], [11, -42], [4, -54], [-13, -51], [-17, -43]], { fill: "#c8323c", line: 2.4 });
+    p.shape([[-11, -44], [12, -45], [12, -39], [-11, -38]], { fill: "#fffaf0", line: 2 });
+    p.shape(oval(-17, -43, 4), { fill: "#fffaf0", line: 1.8 });
+  } else if (who % 3 === 1) {
+    p.shape([[-11, -34], [-12, -43], [-6, -49], [4, -50], [11, -45], [12, -40], [-6, -39], [-8, -34]], { fill: "#292327", line: 2.2 });
+    p.line([[-1, -49], [0, -55], [4, -55]], 2.2);
+    for (const x of [-1.5, 5]) p.line(oval(x, -35.5, 3.6), 1.3); // kính
+    p.shape([[-12, -43], [12, -44], [12, -39], [-12, -38]], { fill: shirt, line: 2 });
+    p.shape([[-12, -42], [-20, -45], [-19, -38]], { fill: shirt, line: 1.8 }); // đuôi băng đô bay phía sau
+  } else {
+    p.shape([[-11, -33], [-14, -41], [-9, -43], [-10, -49], [-3, -47], [0, -53], [4, -47], [10, -50], [9, -44], [13, -40], [6, -39], [2, -41], [-3, -38], [-7, -39]], { fill: "#5a3d2a", line: 2.2 });
+    p.shape([[-10, -29], [10, -29], [11, -23], [-11, -23]], { fill: "#d9b04a", line: 2 });
+    p.shape([[-8, -24], [-3, -24], [-5, -13], [-10, -14]], { fill: "#d9b04a", line: 1.8 });
+  }
 }
