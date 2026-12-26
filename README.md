@@ -6,13 +6,17 @@
 
 Game web 2D chơi một mình, tiếng Việt, lấy cảm hứng từ "60 Seconds!". Toàn bộ hình là nét mực vẽ bằng code trên Canvas.
 
-![Màn đầu: ba sinh viên trong phòng KTX tối, chỉ có một ngọn nến](docs/man-dau.jpg)
+![Màn đầu: ba sinh viên trong phòng KTX tối, bên dưới là chỗ chọn người chạy](docs/man-dau.jpg)
 
 ## Cách chơi
 
-**Phase 1, vơ đồ trong 60 giây.** Cầm đèn pin mò trong bóng tối, ôm càng nhiều chạy càng chậm. Chọn một trong ba người chạy: Nam cân bằng, Minh nhanh mà ít tay, Chân ôm nhiều mà chậm. Đồ mang về tới thảm PHÒNG KTX mới tính. Hết giờ mà chưa đứng ở cửa phòng là kẹt ngoài, thua luôn.
+**Chọn người chạy.** Nam cân bằng, Minh nhanh mà ít tay, Chân ôm nhiều mà chậm. Chơi quen rồi thì bật thêm Thử thách: tối om từ giây 0, chỉ còn 35 giây, hoặc bão lạnh hơn 80%.
 
-![Phase 1: đèn pin rọi trong khu sinh hoạt chung tối om](docs/vo-do.jpg)
+![Màn chọn người chạy và khu Thử thách: chọn Chân, bật Tối om từ giây 0 và Bão cực đại](docs/chon-nguoi-chay.jpg)
+
+**Phase 1, vơ đồ trong 60 giây.** Cầm đèn pin mò trong bóng tối, ôm càng nhiều chạy càng chậm. Đồ mang về tới thảm PHÒNG KTX mới tính. Hết giờ mà chưa đứng ở cửa phòng là kẹt ngoài, thua luôn.
+
+![Phase 1: Chân ôm loa kẹo kéo với laptop, đèn pin rọi trúng con gấu bông](docs/vo-do.jpg)
 
 **Phase 2, sống qua từng ngày.** Mọi việc nằm trong cuốn sổ tay: đọc nhật ký, chọn cách xử lý sự kiện, rồi chia mì, nước, pin và phân việc cho từng người.
 
@@ -24,9 +28,7 @@ Game web 2D chơi một mình, tiếng Việt, lấy cảm hứng từ "60 Secon
 - Làm đồ án liên tục hoặc bị nhốt lâu thì dễ ngáo: cho nghỉ, có bộ bài Uno hay gấu bông thì mau tỉnh hơn.
 - Càng để lâu trời càng lạnh và đồ càng khó kiếm.
 
-Chơi quen rồi thì bật Thử thách ở màn đầu: tối om từ giây 0, chỉ còn 35 giây, hoặc bão lạnh hơn 80%.
-
-![Phase 2: trang Sự kiện trong sổ tay, mỗi lựa chọn có nhãn giá](docs/so-tay.jpg)
+![Phase 2: đàn anh khóa trên sang "mượn" kho, mỗi lựa chọn có nhãn giá](docs/so-tay.jpg)
 
 Căn phòng thay đổi theo ván chơi: vỏ mì, chai rỗng và đồ hỏng cứ dồn lại dưới sàn.
 
@@ -34,7 +36,7 @@ Căn phòng thay đổi theo ván chơi: vỏ mì, chai rỗng và đồ hỏng 
 
 Có 110 sự kiện và 23 ending, ending chưa mở có gợi ý trong Bộ sưu tập. Ván đang chơi tự lưu trong trình duyệt từ Phase 2.
 
-![Màn kết: ending "Phòng tối" sau 18 ngày](docs/man-ket.jpg)
+![Màn kết: thắng với ending "Đoàn xe phá băng tới cổng", có ghi thử thách đã bật](docs/man-ket.jpg)
 
 | Phím | Tác dụng |
 |---|---|
