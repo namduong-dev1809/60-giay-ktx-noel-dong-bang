@@ -44,9 +44,9 @@ test("thử thách đè đúng thông số, bật chung được", () => {
   assert.equal(newScavenge(t, 1).timeLeft, 35);
   const s = startJournal(newGame(t, 1, all), [], t);
   assert.equal(nightCold(s, c), 4);
-  assert.equal(nightCold(s, t), 5.2);
+  assert.equal(nightCold(s, t), 7.2);
   const quilt = { ...s, items: ["chan-bong"] }; // hệ số nhân sau khi đã trừ phần chăn đỡ
-  assert.equal(nightCold(quilt, t), Math.round(nightCold(quilt, c) * 13) / 10);
+  assert.equal(nightCold(quilt, t), Math.round(nightCold(quilt, c) * 18) / 10);
 });
 
 test("bão cực đại làm cả người đi đường lạnh nhanh hơn", () => {

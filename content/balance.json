@@ -18,7 +18,7 @@
   "challenges": [
     { "id": "toi-om", "name": "Tối om từ giây 0", "text": "Điện sập ngay, không được liếc trước xem đồ nằm đâu.", "set": { "scavenge": { "blackoutSeconds": 0 } } },
     { "id": "nuoc-rut", "name": "Chạy nước rút 35s", "text": "Chỉ còn 35 giây để vơ đồ thay vì 60.", "set": { "scavenge": { "seconds": 35 } } },
-    { "id": "bao-cuc-dai", "name": "Bão cực đại", "text": "Mỗi đêm mất ấm nhanh hơn 30%, ngay từ ngày 1.", "set": { "cold": { "factor": 1.3 } } }
+    { "id": "bao-cuc-dai", "name": "Bão cực đại", "text": "Mỗi đêm mất ấm nhanh hơn 80%, ngay từ ngày 1.", "set": { "cold": { "factor": 1.8 } } }
   ],
   "decay": { "satiety": 4, "hydration": 5, "warmth": 4 },
   "rationGain": { "food": 40, "water": 45 },

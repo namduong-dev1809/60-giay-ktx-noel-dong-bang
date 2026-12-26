@@ -24,7 +24,7 @@ Game web 2D chơi một mình, tiếng Việt, lấy cảm hứng từ "60 Secon
 - Làm đồ án liên tục hoặc bị nhốt lâu thì dễ ngáo: cho nghỉ, có bộ bài Uno hay gấu bông thì mau tỉnh hơn.
 - Càng để lâu trời càng lạnh và đồ càng khó kiếm.
 
-Chơi quen rồi thì bật Thử thách ở màn đầu: tối om từ giây 0, chỉ còn 35 giây, hoặc bão lạnh hơn 30%.
+Chơi quen rồi thì bật Thử thách ở màn đầu: tối om từ giây 0, chỉ còn 35 giây, hoặc bão lạnh hơn 80%.
 
 ![Phase 2: trang Sự kiện trong sổ tay, mỗi lựa chọn có nhãn giá](docs/so-tay.jpg)
 

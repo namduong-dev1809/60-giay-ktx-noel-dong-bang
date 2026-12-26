@@ -146,7 +146,7 @@ Kho không bao giờ âm. Cả nhóm cùng làm vẫn chỉ tốn nửa power. �
 |---|---|---|
 | Tối om từ giây 0 | `scavenge.blackoutSeconds` = 0 | Bỏ màn chớp đèn, đồng hồ chạy ngay |
 | Chạy nước rút 35s | `scavenge.seconds` = 35 | Phase 1 còn 35 giây |
-| Bão cực đại | `cold.factor` = 1,3 | Mỗi đêm mất ấm nhanh hơn 30% |
+| Bão cực đại | `cold.factor` = 1,8 | Mỗi đêm mất ấm nhanh hơn 80% |
 
 **Phòng trống.** Mọi người ở phòng đều gục mà còn một người ngoài đường thì các ngày tự trôi tới khi người đó về.
 
@@ -156,8 +156,8 @@ Kho không bao giờ âm. Cả nhóm cùng làm vẫn chỉ tốn nửa power. �
 |---|---|---|---|---|---|---|
 | Mới chơi | 1,6% | 3,8% | 94,6% | 5,0% | 22 / 31 / 39 | 33 |
 | Khá | 33,7% | 19,9% | 46,4% | 54% | 23 / 28 / 38 | 32 |
-| Khá, Bão cực đại (98 ván, ±10 điểm) | 37,8% | 10,2% | 52,0% | 35% | | |
-| Khá, thử `cold.factor` 1,8 (102 ván, ±8 điểm) | 18,6% | 11,8% | 69,6% | 36% | | |
+| Khá, thử `cold.factor` 1,3 (98 ván, ±10 điểm) | 37,8% | 10,2% | 52,0% | 35% | | |
+| Khá, Bão cực đại (102 ván, ±8 điểm) | 18,6% | 11,8% | 69,6% | 36% | | |
 
 Một chuyến tay không trung bình mang về 2,7 món (gồm cả phần của outcome), người đi mất khoảng 49 ấm, 25 no, 31 nước và 24% về là ốm.
 
