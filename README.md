@@ -6,13 +6,13 @@
 
 Game web 2D chơi một mình, tiếng Việt, lấy cảm hứng từ "60 Seconds!". Toàn bộ hình là nét mực vẽ bằng code trên Canvas.
 
-![Màn đầu: ba sinh viên trong phòng KTX tối, bên dưới là chỗ chọn người chạy](docs/man-dau.jpg)
+![Màn tiêu đề: logo đồng hồ 60 giây, menu, và ba sinh viên quanh ngọn nến trong phòng KTX](docs/man-dau.jpg)
 
 ## Cách chơi
 
 **Chọn người chạy.** Nam cân bằng, Minh nhanh mà ít tay, Chân ôm nhiều mà chậm. Chơi quen rồi thì bật thêm Thử thách: tối om từ giây 0, chỉ còn 35 giây, hoặc bão lạnh hơn 80%.
 
-![Màn chọn người chạy và khu Thử thách: chọn Chân, bật Tối om từ giây 0 và Bão cực đại](docs/chon-nguoi-chay.jpg)
+![Màn chọn người chạy: đang chọn Minh, bật thử thách Tối om từ giây 0](docs/chon-nguoi-chay.jpg)
 
 **Phase 1, vơ đồ trong 60 giây.** Cầm đèn pin mò trong bóng tối, ôm càng nhiều chạy càng chậm. Đồ mang về tới thảm PHÒNG KTX mới tính. Hết giờ mà chưa đứng ở cửa phòng là kẹt ngoài, thua luôn.
 
@@ -52,7 +52,8 @@ Phase 1 cần bàn phím nên chưa chơi được trên điện thoại.
 
 | Phiên bản | Có gì mới | Sự kiện | Ending |
 |---|---|---|---|
-| **V1.2.0** (hiện tại) | Chọn Nam, Minh hoặc Chân để chạy 60 giây; 3 thử thách bật tắt ở màn đầu; tích nhiều đồ thì bị đột kích | 110 | 23 |
+| **V1.2.1** (hiện tại) | Màn tiêu đề toàn màn hình có menu, màn chọn người chạy riêng | 110 | 23 |
+| **V1.2.0** | Chọn Nam, Minh hoặc Chân để chạy 60 giây; 3 thử thách bật tắt ở màn đầu; tích nhiều đồ thì bị đột kích | 110 | 23 |
 | **V1.1.0** | Thắng là phải được cứu khỏi bão, có 4 đường cứu hộ; trạng thái ngáo; điểm mạnh, điểm yếu riêng từng người; tiếng gõ cửa | 104 | 23 |
 | **V1.0.0** | Bản đầy đủ đầu tiên: vơ đồ trong 60 giây, sống từng ngày bằng sổ tay, bệnh, ra ngoài kiếm đồ, làm và nộp đồ án, Bộ sưu tập ending | 80 | 19 |
 

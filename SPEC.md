@@ -22,7 +22,8 @@ Phase 1 (điện chớp tắt 3s -> 60s) --resources, items--> [Ngày: Event -> 
 - Trọng lượng: mỗi slot trên tay giảm `encumbrance` (12%, Minh và Chân có số riêng) tốc độ.
 - Từ `rushSeconds` (20s) cuối đồng hồ đỏ và rung nhẹ. Từ `panicSeconds` (10s) cuối đồng hồ và viền đỏ đập theo nhịp, rung mạnh hơn. Cả hai chỉ là hình, không có tiếng đếm ngược.
 - Hết 60 giây: đang đứng ở cửa phòng (thảm cất đồ cộng thêm một tầm với, `atDoor`) thì vào phòng với đồ đã cất. Đứng chỗ khác là kẹt ngoài, ván kết thúc với ending `ket-ngoai-cua`. 10 giây cuối có nhãn nhắc chạy về.
-- Màn đầu cho chọn ai chạy, mặc định là người đầu tiên trong `balance.characters` (Nam). Khác biệt nằm ở `characters[].run`, bỏ trống số nào thì dùng số chung trong `balance.scavenge`. Chỉ ảnh hưởng Phase 1. Món nào cũng phải vừa tay người ít slot nhất, validator kiểm tra.
+- Màn tiêu đề là menu (Chơi tiếp, Bắt đầu hoặc Chơi mới, Bộ sưu tập, Cài đặt), bấm chơi mới tới màn chọn người chạy và thử thách. Đi được hết bằng phím.
+- Màn chọn người chạy cho chọn ai chạy, mặc định là người đầu tiên trong `balance.characters` (Nam). Khác biệt nằm ở `characters[].run`, bỏ trống số nào thì dùng số chung trong `balance.scavenge`. Chỉ ảnh hưởng Phase 1. Món nào cũng phải vừa tay người ít slot nhất, validator kiểm tra.
 - Tổng đồ thường trong phòng là 27 slot, tức ít nhất 7 lượt. Mỗi ván có thêm 3 món đồ lạ, mỗi món 1-3 slot. Mốc cân bằng là 4 lượt. Bot chỉ biết món đã rọi đèn tới, nhặt chậm 0,7 giây mỗi món, bỏ qua đồ lạ (120 seed mỗi dòng, riêng dòng cuối 80). Người thật chơi thử 2 ván ở tốc độ 160: 5 lượt, 19-20 slot, sát với bot vơ cả đồ lạ (19,3). Ở mức đang dùng, bot đó cất 14,1 slot.
 
 | Bản đồ | `moveSpeed` / `encumbrance` | Slot cất được (trung bình) | Cất từ 16 slot | Tìm được laptop |
@@ -205,7 +206,7 @@ Người đang đi vắng lúc xe tới vẫn được đón. Xét ending theo `
 
 Ending đã đạt được ghi vào Bộ sưu tập (nút ở màn đầu và màn kết), nhớ theo `id` trong localStorage của từng trình duyệt. Đổi `id` của ending là người chơi mất ô đã mở. Ending chưa mở hiện thành ô "???" kèm `hint`.
 
-**Tự lưu.** Một ô duy nhất trong localStorage (`save.ts`), ghi lúc vào Phase 2, mỗi khi sang ngày và ngay sau khi chọn event. Phase 1 không lưu. Có bản lưu thì màn đầu hiện "Chơi tiếp (Ngày N)"; bấm "Chơi mới" hai lần hoặc hết ván thì bản lưu bị xoá. Bản lưu nhắc tới event, item hay nhân vật không còn trong content thì bị bỏ qua, nên gỡ hoặc đổi `id` của chúng là mất ván đang dở của người chơi.
+**Tự lưu.** Một ô duy nhất trong localStorage (`save.ts`), ghi lúc vào Phase 2, mỗi khi sang ngày và ngay sau khi chọn event. Phase 1 không lưu. Có bản lưu thì màn tiêu đề hiện "Chơi tiếp" kèm số ngày; vào "Chơi mới" rồi bấm "Chạy!" hai lần, hoặc hết ván, thì bản lưu mới bị xoá. Bản lưu nhắc tới event, item hay nhân vật không còn trong content thì bị bỏ qua, nên gỡ hoặc đổi `id` của chúng là mất ván đang dở của người chơi.
 
 ## 4. Quy tắc cho người viết content
 

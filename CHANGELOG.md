@@ -1,5 +1,10 @@
 # Các phiên bản
 
+## V1.2.1
+
+- Màn tiêu đề phủ kín cửa sổ: logo đồng hồ báo thức, tuyết rơi, menu đi bằng phím mũi tên và Enter.
+- Chọn người chạy và Thử thách tách ra màn riêng, có hình lớn và thanh so sánh từng người.
+
 ## V1.2.0
 
 **Chọn người chạy 60 giây**
